@@ -1,0 +1,13 @@
+{
+  "name": "jt-collections-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "JT Collections — Luxury Fashion Ecommerce (React.js Frontend + WordPress PHP WooCommerce Theme)",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "lint": "npm --prefix frontend run lint",
+    "preview": "npm --prefix frontend run preview",
+    "package:theme": "powershell -ExecutionPolicy Bypass -File scripts/package-wp-theme.ps1"
+  }
+}

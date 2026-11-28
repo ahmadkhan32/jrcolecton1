@@ -1,0 +1,110 @@
+import React, { useState } from 'react';
+import { Mail, MapPin, Phone } from 'lucide-react';
+import { Navbar } from '../components/Navbar';
+import { Footer } from '../components/Footer';
+import { useStore } from '../context/StoreContext';
+
+export const ContactPage: React.FC = () => {
+  const { showToast } = useStore();
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setSubmitted(true);
+    showToast('Your message has been sent to JT Collections Concierge.');
+    e.currentTarget.reset();
+  };
+
+  return (
+    <div className="flex flex-col min-h-screen bg-white">
+      <Navbar />
+      <main className="flex-1">
+        <section className="bg-ivory border-b border-stone-border py-14">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6">
+            <span className="text-[11px] font-extrabold uppercase tracking-[0.22em] text-plum-700 block mb-2">
+              Client Concierge
+            </span>
+            <h1 className="font-display text-4xl sm:text-5xl font-bold text-slate-900">
+              Contact Us
+            </h1>
+            <p className="text-slate-600 mt-2 max-w-xl">
+              Questions about sizing, unstitched yardage, or an active order? Reach our team anytime.
+            </p>
+          </div>
+        </section>
+
+        <section className="py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div className="lg:col-span-5 space-y-5">
+              <div className="p-6 rounded-2xl bg-ivory border border-stone-border flex items-start gap-4">
+                <Mail className="text-plum-700 shrink-0 mt-1" size={20} />
+                <div>
+                  <h3 className="font-bold text-slate-900">Email Support</h3>
+                  <p className="text-sm text-slate-600">concierge@jtcolections.com</p>
+                </div>
+              </div>
+              <div className="p-6 rounded-2xl bg-ivory border border-stone-border flex items-start gap-4">
+                <Phone className="text-plum-700 shrink-0 mt-1" size={20} />
+                <div>
+                  <h3 className="font-bold text-slate-900">Phone &amp; WhatsApp</h3>
+                  <p className="text-sm text-slate-600">+92 300 1234567 (Mon–Sat, 10am–8pm PKT)</p>
+                </div>
+              </div>
+              <div className="p-6 rounded-2xl bg-ivory border border-stone-border flex items-start gap-4">
+                <MapPin className="text-plum-700 shrink-0 mt-1" size={20} />
+                <div>
+                  <h3 className="font-bold text-slate-900">Atelier Studio</h3>
+                  <p className="text-sm text-slate-600">Gulberg III, Lahore · Nationwide Delivery</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 bg-white border border-stone-border rounded-3xl p-6 sm:p-8">
+              <h2 className="font-display text-3xl font-bold mb-5">Send an Inquiry</h2>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <input
+                    type="text"
+                    required
+                    placeholder="Full Name"
+                    className="w-full border border-stone-border rounded-xl px-4 py-3 text-sm"
+                  />
+                  <input
+                    type="email"
+                    required
+                    placeholder="Email Address"
+                    className="w-full border border-stone-border rounded-xl px-4 py-3 text-sm"
+                  />
+                </div>
+                <input
+                  type="text"
+                  required
+                  placeholder="Subject (e.g. Khadar Suit Sizing)"
+                  className="w-full border border-stone-border rounded-xl px-4 py-3 text-sm"
+                />
+                <textarea
+                  rows={5}
+                  required
+                  placeholder="How can we assist you?"
+                  className="w-full border border-stone-border rounded-xl px-4 py-3 text-sm"
+                />
+                <button
+                  type="submit"
+                  className="bg-plum-950 hover:bg-plum-700 text-white px-8 py-3.5 rounded-full text-sm font-bold cursor-pointer"
+                >
+                  Send Message
+                </button>
+                {submitted && (
+                  <p className="text-sm font-semibold text-emerald-700">
+                    Thank you! Our team will respond within 24 hours.
+                  </p>
+                )}
+              </form>
+            </div>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </div>
+  );
+};

@@ -1,0 +1,73 @@
+/* ==========================================================================
+   JT Collections — Responsive Stylesheet
+   ========================================================================== */
+
+@media (max-width: 1240px) {
+	.jt-brand-text small {
+		display: none;
+	}
+	.jt-nav-link {
+		padding: 8px 7px;
+		font-size: 12.5px;
+	}
+}
+
+@media (max-width: 1120px) {
+	.jt-desktop-nav {
+		display: none;
+	}
+	.jt-mobile-toggle {
+		display: inline-flex;
+	}
+	.jt-grid-4 {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 900px) {
+	.jt-grid-3,
+	.jt-about-grid,
+	.jt-cat-hero-grid,
+	.jt-single-grid,
+	.jt-footer-grid {
+		grid-template-columns: 1fr;
+	}
+	.jt-about-pillars {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 640px) {
+	.jt-container {
+		padding: 0 16px;
+	}
+	.jt-hide-xs,
+	.jt-cart-label {
+		display: none;
+	}
+	.jt-grid-4 {
+		grid-template-columns: 1fr;
+	}
+	.jt-section {
+		padding: 52px 0;
+	}
+	.jt-section-head {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+	.jt-hero {
+		min-height: 480px;
+	}
+	.jt-hero-scrim {
+		background: linear-gradient(180deg, rgba(24, 6, 46, 0.45) 0%, rgba(24, 6, 46, 0.92) 70%);
+	}
+	.jt-newsletter-box {
+		padding: 28px 20px;
+	}
+	.jt-newsletter-form,
+	.jt-form-row,
+	.jt-single-cta-row {
+		grid-template-columns: 1fr;
+		flex-direction: column;
+	}
+}
