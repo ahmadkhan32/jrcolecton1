@@ -116,17 +116,40 @@ a {
 	line-height: 1 !important;
 }
 
+/* ===== LOGO HARD-CONSTRAINT: catches ALL WordPress logo renderers ===== */
 .jt-brand-logo,
 .jt-custom-logo img,
-.jt-site-header img.custom-logo {
-	height: 80px !important;
-	max-height: 82px !important;
+.jt-custom-logo .custom-logo,
+.jt-site-header img.custom-logo,
+.jt-site-header .custom-logo-link img,
+.jt-site-header .custom-logo-link .custom-logo,
+.site-header img.custom-logo,
+header img.custom-logo,
+.jt-brand img,
+.custom-logo-link img,
+img.custom-logo {
+	height: 72px !important;
+	max-height: 72px !important;
 	width: auto !important;
-	max-width: 240px !important;
+	max-width: 220px !important;
+	min-width: 60px !important;
 	object-fit: contain !important;
 	display: block !important;
 	margin: 0 auto !important;
 	transition: transform 0.2s ease;
+	flex-shrink: 0 !important;
+}
+
+/* Prevent the logo LINK from expanding beyond logo size */
+.jt-custom-logo,
+.jt-custom-logo .custom-logo-link,
+.jt-site-header .custom-logo-link {
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	max-height: 72px !important;
+	overflow: hidden !important;
+	line-height: 1 !important;
 }
 
 .jt-brand-link:hover .jt-brand-logo {

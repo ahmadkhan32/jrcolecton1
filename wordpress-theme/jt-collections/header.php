@@ -28,6 +28,55 @@ $cart_count   = ( function_exists( 'WC' ) && WC() && WC()->cart ) ? WC()->cart->
 	<meta charset="<?php bloginfo( 'charset' ); ?>" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<?php wp_head(); ?>
+	<?php /* Emergency inline logo-size cap — overrides Customizer & WP core */ ?>
+	<style id="jt-logo-inline-override">
+		/* Catch every selector WordPress or Customizer might inject */
+		img.custom-logo,
+		.custom-logo-link img,
+		.jt-custom-logo img,
+		.jt-custom-logo .custom-logo,
+		.jt-site-header img.custom-logo,
+		.jt-site-header .custom-logo-link img,
+		header .custom-logo-link img,
+		.site-branding img.custom-logo {
+			height: 72px !important;
+			max-height: 72px !important;
+			width: auto !important;
+			max-width: 220px !important;
+			object-fit: contain !important;
+			display: block !important;
+			flex-shrink: 0 !important;
+		}
+		.jt-custom-logo,
+		.jt-custom-logo .custom-logo-link,
+		header .custom-logo-link {
+			display: inline-flex !important;
+			align-items: center !important;
+			justify-content: center !important;
+			max-height: 72px !important;
+			overflow: hidden !important;
+		}
+		@media (max-width: 1024px) {
+			img.custom-logo,
+			.custom-logo-link img,
+			.jt-custom-logo img,
+			header .custom-logo-link img {
+				height: 60px !important;
+				max-height: 60px !important;
+				max-width: 190px !important;
+			}
+		}
+		@media (max-width: 640px) {
+			img.custom-logo,
+			.custom-logo-link img,
+			.jt-custom-logo img,
+			header .custom-logo-link img {
+				height: 50px !important;
+				max-height: 50px !important;
+				max-width: 160px !important;
+			}
+		}
+	</style>
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
