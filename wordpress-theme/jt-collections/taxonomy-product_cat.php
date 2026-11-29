@@ -28,11 +28,28 @@ foreach ( $all_cats as $c ) {
 		break;
 	}
 }
+if ( ! $active_cat && is_tax( 'product_cat' ) ) {
+	$term = get_queried_object();
+	if ( $term && ! empty( $term->slug ) ) {
+		$t_img_id   = get_term_meta( $term->term_id, 'thumbnail_id', true );
+		$t_img_url  = $t_img_id ? wp_get_attachment_image_url( $t_img_id, 'jt-category-card' ) : ( JT_THEME_URI . '/assets/images/products/ap-1512-dhanak-ivory-blue.jpg' );
+		$active_cat = array(
+			'term_id'     => $term->term_id,
+			'name'        => $term->name,
+			'slug'        => $term->slug,
+			'description' => ! empty( $term->description ) ? $term->description : ( 'Explore ' . $term->name . ' unstitched designs.' ),
+			'fabric'      => $term->name,
+			'image_url'   => $t_img_url,
+			'url'         => get_term_link( $term ),
+			'count'       => (int) $term->count,
+		);
+	}
+}
 if ( ! $active_cat ) {
 	$active_cat = $all_cats[0];
 }
 
-$products = jt_get_catalog_products( array( 'category' => $active_cat['slug'], 'limit' => 50 ) );
+$products = jt_get_catalog_products( array( 'category' => $active_cat['slug'], 'limit' => 100 ) );
 ?>
 <section class="jt-cat-hero">
 	<div class="jt-container jt-cat-hero-grid">

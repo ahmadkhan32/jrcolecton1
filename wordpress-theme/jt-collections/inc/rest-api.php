@@ -116,7 +116,7 @@ function jt_rest_get_catalog() {
 			'tagline'      => get_theme_mod( 'jt_hero_title', 'Your Identity, Our Design' ),
 			'currency'     => 'PKR',
 			'categories'   => jt_get_primary_categories(),
-			'products'     => jt_rest_strip_wc_obj( jt_get_catalog_products( array( 'limit' => 50 ) ) ),
+			'products'     => jt_rest_strip_wc_obj( jt_get_catalog_products( array( 'limit' => 100 ) ) ),
 			'testimonials' => jt_get_testimonials(),
 		)
 	);
@@ -136,7 +136,7 @@ function jt_rest_get_products( WP_REST_Request $request ) {
 			'category' => $category,
 			'filter'   => $filter,
 			'search'   => $search,
-			'limit'    => 50,
+			'limit'    => 100,
 		)
 	);
 	return rest_ensure_response( jt_rest_strip_wc_obj( $items ) );

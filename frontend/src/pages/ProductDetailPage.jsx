@@ -53,17 +53,24 @@ export function ProductDetailPage() {
   }, [reviews]);
 
   const inBagForProduct = useMemo(
-    () => cart.filter((c) => c.productId === product.id),
-    [cart, product.id]
+    () => cart.filter((c) => c.slug === product.slug || c.productId === product.id),
+    [cart, product.id, product.slug]
   );
   const inBagQty = useMemo(
     () => inBagForProduct.reduce((s, item) => s + item.quantity, 0),
     [inBagForProduct]
   );
 
+  const safeImages = Array.isArray(product.image_urls) && product.image_urls.length > 0
+    ? product.image_urls
+    : ['/images/products/ap-1512-dhanak-ivory-blue.jpg'];
+  const safeColors = Array.isArray(product.colors) && product.colors.length > 0
+    ? product.colors
+    : ['As Shown'];
+
   const [mediaMode, setMediaMode] = useState('image'); // 'image' | 'video'
   const [activeImageIdx, setActiveImageIdx] = useState(0);
-  const [selectedColor, setSelectedColor] = useState(product.colors[0] || 'As Shown');
+  const [selectedColor, setSelectedColor] = useState(safeColors[0]);
   const [quantity, setQuantity] = useState(1);
   const [zoomOpen, setZoomOpen] = useState(false);
 
@@ -78,11 +85,11 @@ export function ProductDetailPage() {
   useEffect(() => {
     setMediaMode('image');
     setActiveImageIdx(0);
-    setSelectedColor(product.colors[0] || 'As Shown');
+    setSelectedColor((Array.isArray(product.colors) && product.colors[0]) || 'As Shown');
     setQuantity(1);
     setEditingReviewId(null);
     window.scrollTo(0, 0);
-  }, [product]);
+  }, [product.slug]);
 
   const handleBuyNow = () => {
     if (!product.in_stock || product.price === null) return;
@@ -130,7 +137,7 @@ export function ProductDetailPage() {
                   <video
                     key={videoUrl}
                     src={videoUrl}
-                    poster={product.image_urls[activeImageIdx] || product.image_urls[0]}
+                    poster={safeImages[activeImageIdx] || safeImages[0]}
                     controls
                     playsInline
                     preload="metadata"
@@ -139,7 +146,7 @@ export function ProductDetailPage() {
                 ) : (
                   <>
                     <img
-                      src={product.image_urls[activeImageIdx] || product.image_urls[0]}
+                      src={safeImages[activeImageIdx] || safeImages[0]}
                       alt={`${product.code} — ${product.name}`}
                       className="w-full h-full object-contain"
                     />
@@ -164,7 +171,7 @@ export function ProductDetailPage() {
                         : 'text-slate-700 hover:text-plum-700'
                     }`}
                   >
-                    Photos ({product.image_urls.length})
+                    Photos ({safeImages.length})
                   </button>
                   <button
                     type="button"
@@ -181,7 +188,7 @@ export function ProductDetailPage() {
               </div>
 
               <div className="flex flex-wrap gap-3 mt-3">
-                {product.image_urls.map((img, idx) => (
+                {safeImages.map((img, idx) => (
                   <button
                     key={img + idx}
                     type="button"
@@ -274,7 +281,7 @@ export function ProductDetailPage() {
                   Available Colors: <span className="text-plum-700">{selectedColor}</span>
                 </span>
                 <div className="flex flex-wrap gap-2">
-                  {product.colors.map((color) => (
+                  {safeColors.map((color) => (
                     <button
                       key={color}
                       type="button"
@@ -410,7 +417,7 @@ export function ProductDetailPage() {
                 </dl>
 
                 <div className="flex flex-wrap gap-2 pt-1">
-                  {product.fabric_specs.map((spec) => (
+                  {(product.fabric_specs || []).map((spec) => (
                     <span
                       key={spec}
                       className="text-[11px] font-bold bg-white border border-stone-border px-3 py-1 rounded-full text-slate-700"
@@ -683,13 +690,13 @@ export function ProductDetailPage() {
           >
             <X size={20} />
           </button>
-          {product.image_urls.length > 1 && (
+          {safeImages.length > 1 && (
             <>
               <button
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  setActiveImageIdx((i) => (i - 1 + product.image_urls.length) % product.image_urls.length);
+                  setActiveImageIdx((i) => (i - 1 + safeImages.length) % safeImages.length);
                 }}
                 aria-label="Previous image"
                 className="absolute left-4 sm:left-8 bg-white/95 text-slate-900 p-3 rounded-full shadow-lg cursor-pointer"
@@ -700,7 +707,7 @@ export function ProductDetailPage() {
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  setActiveImageIdx((i) => (i + 1) % product.image_urls.length);
+                  setActiveImageIdx((i) => (i + 1) % safeImages.length);
                 }}
                 aria-label="Next image"
                 className="absolute right-4 sm:right-8 bg-white/95 text-slate-900 p-3 rounded-full shadow-lg cursor-pointer"
@@ -710,7 +717,7 @@ export function ProductDetailPage() {
             </>
           )}
           <img
-            src={product.image_urls[activeImageIdx] || product.image_urls[0]}
+            src={safeImages[activeImageIdx] || safeImages[0]}
             alt={product.name}
             className="max-h-[90vh] max-w-full rounded-xl object-contain bg-white"
             onClick={(e) => e.stopPropagation()}

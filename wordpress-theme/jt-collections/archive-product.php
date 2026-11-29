@@ -19,7 +19,7 @@ $products   = jt_get_catalog_products(
 	array(
 		'category' => $active_cat,
 		'search'   => $search_query,
-		'limit'    => 50,
+		'limit'    => 100,
 	)
 );
 ?>

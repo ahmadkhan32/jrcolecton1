@@ -413,6 +413,32 @@ function jt_virtual_template_include( $template ) {
 add_filter( 'template_include', 'jt_virtual_template_include', 99 );
 
 /**
+ * Guarantee JT Collections exact design templates override default WooCommerce/Block templates automatically.
+ */
+function jt_enforce_theme_woocommerce_templates( $template ) {
+	if ( function_exists( 'is_singular' ) && is_singular( 'product' ) ) {
+		$custom = JT_THEME_DIR . '/single-product.php';
+		if ( file_exists( $custom ) ) {
+			return $custom;
+		}
+	}
+	if ( function_exists( 'is_shop' ) && is_shop() ) {
+		$custom = JT_THEME_DIR . '/archive-product.php';
+		if ( file_exists( $custom ) ) {
+			return $custom;
+		}
+	}
+	if ( function_exists( 'is_product_taxonomy' ) && is_product_taxonomy() ) {
+		$custom = JT_THEME_DIR . '/taxonomy-product_cat.php';
+		if ( file_exists( $custom ) ) {
+			return $custom;
+		}
+	}
+	return $template;
+}
+add_filter( 'template_include', 'jt_enforce_theme_woocommerce_templates', 999 );
+
+/**
  * Show all 34 unstitched products cleanly on Shop and Category pages without pagination cutoff.
  */
 function jt_wc_show_all_products_on_archive( $query ) {

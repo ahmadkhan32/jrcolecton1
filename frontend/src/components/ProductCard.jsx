@@ -5,10 +5,14 @@ import { formatPKR } from '../data/catalog';
 
 export function ProductCard({ product }) {
   const { addToCart, openQuickBuy } = useStore();
+  const images = Array.isArray(product.image_urls) && product.image_urls.length > 0
+    ? product.image_urls
+    : ['/images/products/ap-1512-dhanak-ivory-blue.jpg'];
+  const defaultColor = (Array.isArray(product.colors) && product.colors[0]) || 'As Shown';
 
   const handleBuyNow = () => {
     if (!product.in_stock || product.price === null) return;
-    openQuickBuy(product, { color: product.colors[0], quantity: 1 });
+    openQuickBuy(product, { color: defaultColor, quantity: 1 });
   };
 
   return (
@@ -16,14 +20,14 @@ export function ProductCard({ product }) {
       <div className="relative aspect-[3/4] bg-white p-1.5 border-b border-stone-border/60 overflow-hidden">
         <Link to={`/product/${product.slug}/`} className="block w-full h-full relative">
           <img
-            src={product.image_urls[0]}
+            src={images[0]}
             alt={`${product.code} - ${product.name}`}
             className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
             loading="lazy"
           />
-          {product.image_urls.length > 1 && (
+          {images.length > 1 && (
             <img
-              src={product.image_urls[1]}
+              src={images[1]}
               alt=""
               className="hidden sm:block absolute inset-0 w-full h-full object-contain bg-white opacity-0 transition-opacity duration-300 group-hover:opacity-100"
               loading="lazy"
@@ -35,9 +39,9 @@ export function ProductCard({ product }) {
           <span className="bg-plum-950/90 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
             {product.pieces}
           </span>
-          {product.image_urls.length > 1 && (
+          {images.length > 1 && (
             <span className="bg-white/95 text-slate-800 border border-stone-border text-[10px] font-bold px-2 py-1 rounded-full">
-              {product.image_urls.length} Photos
+              {images.length} Photos
             </span>
           )}
         </div>

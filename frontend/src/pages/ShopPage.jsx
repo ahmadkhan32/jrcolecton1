@@ -44,7 +44,7 @@ export function ShopPage() {
       if (piecesFilter && p.pieces !== piecesFilter) return false;
       if (
         q &&
-        !`${p.name} ${p.code} ${p.category} ${p.fabric} ${p.colors.join(' ')} ${p.description}`
+        !`${p.name} ${p.code} ${p.category} ${p.fabric} ${(p.colors || []).join(' ')} ${p.description}`
           .toLowerCase()
           .includes(q)
       ) {

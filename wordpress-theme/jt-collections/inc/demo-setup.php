@@ -187,6 +187,38 @@ function jt_on_theme_switch() {
 }
 add_action( 'after_switch_theme', 'jt_on_theme_switch' );
 
+/**
+ * Automatic lightweight post-upload upgrade sync (runs once per theme version).
+ * Refreshes changed product attachments (e.g. fixed D-6717/D-6848) & deduplicates identical copies
+ * while preserving any custom products created manually in WooCommerce Admin.
+ */
+function jt_maybe_auto_upgrade_theme() {
+	if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
+		return;
+	}
+	$synced_ver = get_option( 'jt_synced_theme_version', '' );
+	if ( JT_THEME_VERSION === $synced_ver ) {
+		return;
+	}
+
+	update_option( 'jt_synced_theme_version', JT_THEME_VERSION );
+	jt_provision_theme_defaults( false );
+
+	if ( function_exists( 'jt_attach_theme_product_image' ) ) {
+		foreach ( array( 'd-6717-khaddar-sage-coral-1.jpg', 'd-6717-khaddar-sage-coral-2.jpg', 'd-6848-khaddar-black-red.jpg' ) as $fname ) {
+			jt_attach_theme_product_image( JT_THEME_URI . '/assets/images/products/' . $fname );
+		}
+	}
+
+	if ( class_exists( 'WooCommerce' ) && function_exists( 'jt_cleanup_duplicate_wc_products' ) ) {
+		jt_cleanup_duplicate_wc_products( false );
+	}
+
+	flush_rewrite_rules( false );
+	do_action( 'litespeed_purge_all' );
+}
+add_action( 'init', 'jt_maybe_auto_upgrade_theme', 20 );
+
 function jt_admin_setup_notice() {
 	if ( ! current_user_can( 'manage_options' ) || ! class_exists( 'WooCommerce' ) ) {
 		return;
@@ -197,8 +229,8 @@ function jt_admin_setup_notice() {
 	}
 	$counts = wp_count_posts( 'product' );
 	$pub    = isset( $counts->publish ) ? (int) $counts->publish : 0;
-	if ( 34 !== $pub ) {
-		echo '<div class="notice notice-info is-dismissible"><p><strong>JT Collections:</strong> Currently <strong>' . esc_html( $pub ) . '</strong> products published in WooCommerce (target: <strong>34</strong> unique unstitched suits). Open <a href="' . esc_url( admin_url( 'themes.php?page=jt-theme-setup' ) ) . '"><strong>Appearance &rarr; JT Theme Setup</strong></a> to clean duplicates or batch-sync all 34 suits in seconds.</p></div>';
+	if ( $pub < 34 ) {
+		echo '<div class="notice notice-info is-dismissible"><p><strong>JT Collections:</strong> Currently <strong>' . esc_html( $pub ) . '</strong> products published in WooCommerce (starter pack: <strong>34</strong> unstitched suits). Open <a href="' . esc_url( admin_url( 'themes.php?page=jt-theme-setup' ) ) . '"><strong>Appearance &rarr; JT Theme Setup</strong></a> to batch-sync all suits cleanly.</p></div>';
 	}
 }
 add_action( 'admin_notices', 'jt_admin_setup_notice' );

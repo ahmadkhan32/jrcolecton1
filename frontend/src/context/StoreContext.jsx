@@ -100,17 +100,24 @@ export function StoreProvider({ children }) {
   };
 
   const addToCart = (product, options = {}, openDrawer = true) => {
-    if (!product.in_stock || product.price === null) return;
-    const color = options.color || product.colors[0] || 'As Shown';
+    if (!product || !product.in_stock || product.price === null) return;
+    const color = options.color || product.colors?.[0] || 'As Shown';
     const qty = Math.max(1, options.quantity || 1);
 
     setCart((prev) => {
       const idx = prev.findIndex(
-        (item) => item.productId === product.id && item.color === color
+        (item) =>
+          (item.slug && product.slug ? item.slug === product.slug : item.productId === product.id) &&
+          item.color === color
       );
       if (idx >= 0) {
         const updated = [...prev];
-        updated[idx] = { ...updated[idx], quantity: updated[idx].quantity + qty };
+        updated[idx] = {
+          ...updated[idx],
+          productId: product.id || updated[idx].productId,
+          price: product.price,
+          quantity: updated[idx].quantity + qty,
+        };
         return updated;
       }
       return [
@@ -123,7 +130,7 @@ export function StoreProvider({ children }) {
           category: product.category,
           pieces: product.pieces,
           price: product.price,
-          image_url: product.image_urls[0],
+          image_url: product.image_urls?.[0] || '/images/products/ap-1512-dhanak-ivory-blue.jpg',
           color,
           quantity: qty,
         },
