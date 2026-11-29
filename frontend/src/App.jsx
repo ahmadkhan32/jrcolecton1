@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { StoreProvider } from './context/StoreContext.jsx';
 import { CartDrawer } from './components/CartDrawer.jsx';
+import { QuickBuyModal } from './components/QuickBuyModal.jsx';
 import { Toast } from './components/Toast.jsx';
 import { HomePage } from './pages/HomePage.jsx';
 import { ShopPage } from './pages/ShopPage.jsx';
@@ -32,6 +33,7 @@ export function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         <CartDrawer />
+        <QuickBuyModal />
         <Toast />
       </StoreProvider>
     </BrowserRouter>

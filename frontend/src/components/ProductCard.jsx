@@ -1,16 +1,14 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { MessageCircle, ShoppingBag } from 'lucide-react';
 import { useStore } from '../hooks/useStore';
 import { formatPKR } from '../data/catalog';
 
 export function ProductCard({ product }) {
-  const { addToCart } = useStore();
-  const navigate = useNavigate();
+  const { addToCart, openQuickBuy } = useStore();
 
   const handleBuyNow = () => {
     if (!product.in_stock || product.price === null) return;
-    addToCart(product, { color: product.colors[0], quantity: 1 }, false);
-    navigate('/checkout/');
+    openQuickBuy(product, { color: product.colors[0], quantity: 1 });
   };
 
   return (

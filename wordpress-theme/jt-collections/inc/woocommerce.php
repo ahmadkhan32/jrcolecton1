@@ -276,8 +276,14 @@ function jt_get_catalog_products( $args = array() ) {
 
 		$wc_products = wc_get_products( $query_args );
 		$normalized  = array();
+		$seen_slugs  = array();
 		foreach ( $wc_products as $p ) {
-			$normalized[] = jt_normalize_wc_product( $p );
+			$item = jt_normalize_wc_product( $p );
+			if ( isset( $seen_slugs[ $item['slug'] ] ) ) {
+				continue;
+			}
+			$seen_slugs[ $item['slug'] ] = true;
+			$normalized[]                = $item;
 		}
 		return $normalized;
 	}
@@ -372,3 +378,173 @@ function jt_virtual_template_include( $template ) {
 	return $template;
 }
 add_filter( 'template_include', 'jt_virtual_template_include', 99 );
+
+/**
+ * Show all 34 unstitched products cleanly on Shop and Category pages without pagination cutoff.
+ */
+function jt_wc_show_all_products_on_archive( $query ) {
+	if ( is_admin() || ! $query->is_main_query() ) {
+		return;
+	}
+	if ( ( function_exists( 'is_shop' ) && is_shop() ) || ( function_exists( 'is_product_taxonomy' ) && is_product_taxonomy() ) ) {
+		$query->set( 'posts_per_page', 50 );
+	}
+}
+add_action( 'pre_get_posts', 'jt_wc_show_all_products_on_archive' );
+
+/**
+ * Complete Pakistan States / Provinces and City lists for Quick Buy & WooCommerce Checkout.
+ */
+function jt_get_pakistan_states_cities() {
+	return array(
+		'PB' => array(
+			'name'   => 'Punjab',
+			'cities' => array(
+				'Attock', 'Bahawalnagar', 'Bahawalpur', 'Bhakkar', 'Chakwal', 'Chiniot',
+				'Dera Ghazi Khan', 'Faisalabad', 'Gujranwala', 'Gujrat', 'Hafizabad', 'Jhang',
+				'Jhelum', 'Kamoke', 'Kasur', 'Khanewal', 'Khushab', 'Lahore', 'Layyah',
+				'Lodhran', 'Mandi Bahauddin', 'Mianwali', 'Multan', 'Murree', 'Muzaffargarh',
+				'Nankana Sahib', 'Narowal', 'Okara', 'Pakpattan', 'Rahim Yar Khan', 'Rajanpur',
+				'Rawalpindi', 'Sahiwal', 'Sargodha', 'Sheikhupura', 'Sialkot', 'Taxila',
+				'Toba Tek Singh', 'Vehari', 'Wah Cantt', 'Wazirabad',
+			),
+		),
+		'SD' => array(
+			'name'   => 'Sindh',
+			'cities' => array(
+				'Badin', 'Dadu', 'Ghotki', 'Hyderabad', 'Jacobabad', 'Jamshoro', 'Kandhkot',
+				'Karachi', 'Khairpur', 'Larkana', 'Matiari', 'Mirpur Khas', 'Moro',
+				'Nawabshah (Shaheed Benazirabad)', 'Sanghar', 'Shikarpur', 'Sukkur',
+				'Tando Adam', 'Tando Allahyar', 'Thatta', 'Umerkot',
+			),
+		),
+		'KP' => array(
+			'name'   => 'Khyber Pakhtunkhwa',
+			'cities' => array(
+				'Abbottabad', 'Bannu', 'Batkhela', 'Charsadda', 'Chitral', 'Dera Ismail Khan',
+				'Hangu', 'Haripur', 'Karak', 'Kohat', 'Lakki Marwat', 'Mansehra', 'Mardan',
+				'Mingora (Swat)', 'Nowshera', 'Peshawar', 'Swabi', 'Tank', 'Timergara',
+			),
+		),
+		'IS' => array(
+			'name'   => 'Islamabad Capital Territory (ICT)',
+			'cities' => array( 'Islamabad' ),
+		),
+		'BA' => array(
+			'name'   => 'Balochistan',
+			'cities' => array(
+				'Chaman', 'Dera Murad Jamali', 'Gwadar', 'Hub', 'Khuzdar', 'Loralai',
+				'Nasirabad', 'Pishin', 'Quetta', 'Sibi', 'Turbat', 'Zhob',
+			),
+		),
+		'JK' => array(
+			'name'   => 'Azad Jammu & Kashmir',
+			'cities' => array(
+				'Bagh', 'Bhimber', 'Hattian Bala', 'Kotli', 'Mirpur', 'Muzaffarabad',
+				'Pallandri', 'Rawalakot',
+			),
+		),
+		'GB' => array(
+			'name'   => 'Gilgit-Baltistan',
+			'cities' => array(
+				'Astore', 'Chilas', 'Ghizer', 'Gilgit', 'Hunza', 'Khaplu', 'Nagar', 'Skardu',
+			),
+		),
+	);
+}
+
+function jt_wc_pakistan_default_country() {
+	return 'PK';
+}
+add_filter( 'default_checkout_billing_country', 'jt_wc_pakistan_default_country' );
+add_filter( 'default_checkout_shipping_country', 'jt_wc_pakistan_default_country' );
+
+function jt_wc_pakistan_states( $states ) {
+	$pk = array();
+	foreach ( jt_get_pakistan_states_cities() as $code => $info ) {
+		$pk[ $code ] = $info['name'];
+	}
+	$states['PK'] = $pk;
+	return $states;
+}
+add_filter( 'woocommerce_states', 'jt_wc_pakistan_states' );
+
+function jt_wc_minimal_pakistan_checkout_fields( $fields ) {
+	if ( empty( $fields['billing'] ) ) {
+		return $fields;
+	}
+
+	unset(
+		$fields['billing']['billing_last_name'],
+		$fields['billing']['billing_company'],
+		$fields['billing']['billing_address_2'],
+		$fields['billing']['billing_postcode'],
+		$fields['billing']['billing_email'],
+		$fields['shipping']['shipping_last_name'],
+		$fields['shipping']['shipping_company'],
+		$fields['shipping']['shipping_address_2'],
+		$fields['shipping']['shipping_postcode']
+	);
+
+	if ( isset( $fields['billing']['billing_first_name'] ) ) {
+		$fields['billing']['billing_first_name']['label']       = __( 'Full Name', 'jt-collections' );
+		$fields['billing']['billing_first_name']['placeholder'] = 'Ayesha Khan';
+		$fields['billing']['billing_first_name']['priority']    = 10;
+		$fields['billing']['billing_first_name']['class']       = array( 'form-row-first' );
+	}
+	if ( isset( $fields['billing']['billing_phone'] ) ) {
+		$fields['billing']['billing_phone']['label']       = __( 'Pakistani Phone Number', 'jt-collections' );
+		$fields['billing']['billing_phone']['placeholder'] = '0300-1234567 or +92 300 1234567';
+		$fields['billing']['billing_phone']['required']    = true;
+		$fields['billing']['billing_phone']['priority']    = 20;
+		$fields['billing']['billing_phone']['class']       = array( 'form-row-last' );
+	}
+	if ( isset( $fields['billing']['billing_country'] ) ) {
+		$fields['billing']['billing_country']['default']  = 'PK';
+		$fields['billing']['billing_country']['class']    = array( 'jt-hidden-country-field' );
+		$fields['billing']['billing_country']['priority'] = 25;
+	}
+	if ( isset( $fields['billing']['billing_state'] ) ) {
+		$fields['billing']['billing_state']['label']    = __( 'Select State / Province (Pakistan)', 'jt-collections' );
+		$fields['billing']['billing_state']['required'] = true;
+		$fields['billing']['billing_state']['priority'] = 30;
+		$fields['billing']['billing_state']['class']    = array( 'form-row-first', 'address-field', 'update_totals_on_change' );
+	}
+	if ( isset( $fields['billing']['billing_city'] ) ) {
+		$fields['billing']['billing_city']['label']    = __( 'Select City', 'jt-collections' );
+		$fields['billing']['billing_city']['required'] = true;
+		$fields['billing']['billing_city']['priority'] = 40;
+		$fields['billing']['billing_city']['class']    = array( 'form-row-last', 'address-field' );
+	}
+	if ( isset( $fields['billing']['billing_address_1'] ) ) {
+		$fields['billing']['billing_address_1']['label']       = __( 'Complete Delivery Address', 'jt-collections' );
+		$fields['billing']['billing_address_1']['placeholder'] = 'House No, Street, Block / Sector, Landmark';
+		$fields['billing']['billing_address_1']['required']    = true;
+		$fields['billing']['billing_address_1']['priority']    = 50;
+		$fields['billing']['billing_address_1']['class']       = array( 'form-row-wide', 'address-field' );
+	}
+
+	return $fields;
+}
+add_filter( 'woocommerce_checkout_fields', 'jt_wc_minimal_pakistan_checkout_fields' );
+
+function jt_wc_autofill_guest_email( $data ) {
+	if ( empty( $data['billing_country'] ) ) {
+		$data['billing_country'] = 'PK';
+	}
+	if ( empty( $data['billing_email'] ) ) {
+		$digits                = preg_replace( '/\D+/', '', (string) ( $data['billing_phone'] ?? '03000000000' ) );
+		$data['billing_email'] = 'orders+' . ( $digits ? $digits : wp_rand( 1000, 9999 ) ) . '@jtcolections.com';
+	}
+	return $data;
+}
+add_filter( 'woocommerce_checkout_posted_data', 'jt_wc_autofill_guest_email' );
+
+function jt_wc_validate_pakistan_phone_checkout() {
+	$raw    = isset( $_POST['billing_phone'] ) ? sanitize_text_field( wp_unslash( $_POST['billing_phone'] ) ) : '';
+	$clean  = preg_replace( '/[^\d+]/', '', $raw );
+	if ( ! preg_match( '/^(\+92|92|0)?3\d{9}$/', $clean ) ) {
+		wc_add_notice( __( 'Please enter a valid Pakistani mobile number (e.g. 0300-1234567 or +92 300 1234567).', 'jt-collections' ), 'error' );
+	}
+}
+add_action( 'woocommerce_checkout_process', 'jt_wc_validate_pakistan_phone_checkout' );

@@ -75,10 +75,13 @@ $buy_now_url   = $wc_product_id
 				<a
 					href="<?php echo esc_url( $buy_now_url ); ?>"
 					class="jt-btn jt-btn-outline jt-btn-sm jt-buy-now-trigger"
+					data-product-id="<?php echo esc_attr( $product['id'] ); ?>"
+					data-product-code="<?php echo esc_attr( $product['code'] ?? '' ); ?>"
 					data-product-slug="<?php echo esc_attr( $product['slug'] ); ?>"
 					data-product-name="<?php echo esc_attr( $product['name'] ); ?>"
 					data-product-price="<?php echo esc_attr( $price ); ?>"
 					data-product-image="<?php echo esc_attr( $img_main ); ?>"
+					data-product-color="<?php echo esc_attr( $product['colors'][0] ?? 'As Shown' ); ?>"
 					data-wc-id="<?php echo esc_attr( $wc_product_id ); ?>"
 				>
 					Buy Now

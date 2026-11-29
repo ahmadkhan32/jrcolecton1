@@ -97,3 +97,36 @@ export async function submitProductReview(slug, review) {
     return null;
   }
 }
+
+export async function submitOrderToWordPress(orderInput) {
+  if (!WP_BASE_URL) {
+    return null;
+  }
+  try {
+    const res = await fetch(`${WP_BASE_URL}/wp-json/jt/v1/orders`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        customerName: orderInput.customerName,
+        phone: orderInput.phone,
+        address: orderInput.address,
+        state: orderInput.state,
+        city: orderInput.city,
+        paymentMethod: orderInput.paymentMethod || 'COD',
+        items: (orderInput.items || []).map((item) => ({
+          productId: item.productId,
+          code: item.code,
+          slug: item.slug,
+          name: item.name,
+          color: item.color,
+          quantity: item.quantity,
+          price: item.price,
+        })),
+      }),
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}

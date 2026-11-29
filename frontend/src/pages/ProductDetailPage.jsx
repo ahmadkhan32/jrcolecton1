@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import {
   Check,
   Film,
@@ -23,8 +23,7 @@ import { formatPKR, getProductVideoUrl } from '../data/catalog';
 
 export function ProductDetailPage() {
   const { slug } = useParams();
-  const { products, addToCart, getProductReviews, addProductReview } = useStore();
-  const navigate = useNavigate();
+  const { products, addToCart, openQuickBuy, getProductReviews, addProductReview } = useStore();
 
   const product = products.find((p) => p.slug === slug) || products[0];
   const related = products
@@ -60,8 +59,7 @@ export function ProductDetailPage() {
 
   const handleBuyNow = () => {
     if (!product.in_stock || product.price === null) return;
-    addToCart(product, { color: selectedColor, quantity }, false);
-    navigate('/checkout/');
+    openQuickBuy(product, { color: selectedColor, quantity });
   };
 
   const handleReviewSubmit = async (e) => {

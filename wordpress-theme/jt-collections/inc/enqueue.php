@@ -61,6 +61,7 @@ function jt_collections_enqueue_assets() {
 			'restUrl'     => esc_url( rest_url( 'jt/v1/' ) ),
 			'nonce'       => wp_create_nonce( 'wp_rest' ),
 			'currency'    => 'PKR',
+			'pkStates'    => jt_get_pakistan_states_cities(),
 		)
 	);
 }

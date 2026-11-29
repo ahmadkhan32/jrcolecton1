@@ -5,7 +5,11 @@ import {
   DEFAULT_PRODUCT_REVIEWS,
   PRIMARY_CATEGORIES,
 } from '../data/catalog';
-import { fetchStorefrontData, submitProductReview } from '../services/catalogService';
+import {
+  fetchStorefrontData,
+  submitOrderToWordPress,
+  submitProductReview,
+} from '../services/catalogService';
 
 export const StoreContext = createContext(undefined);
 
@@ -47,6 +51,7 @@ export function StoreProvider({ children }) {
   });
 
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [quickBuyItem, setQuickBuyItem] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
 
   useEffect(() => {
@@ -153,15 +158,36 @@ export function StoreProvider({ children }) {
 
   const clearCart = () => setCart([]);
 
-  const placeOrder = (orderInput) => {
+  const openQuickBuy = (product, options = {}) => {
+    if (!product || !product.in_stock || product.price === null) return;
+    setIsCartOpen(false);
+    setQuickBuyItem({
+      product,
+      color: options.color || product.colors?.[0] || 'As Shown',
+      quantity: Math.max(1, options.quantity || 1),
+    });
+  };
+
+  const placeOrder = async (orderInput) => {
+    const remoteRes = await submitOrderToWordPress(orderInput);
+    const orderId =
+      remoteRes && remoteRes.order_number
+        ? String(remoteRes.order_number)
+        : `JT-${Math.floor(100000 + Math.random() * 900000)}`;
+
     const newOrder = {
       ...orderInput,
-      id: `JT-${Math.floor(100000 + Math.random() * 900000)}`,
+      id: orderId,
+      wcOrderId: remoteRes?.order_id || null,
+      wcOrderNumber: remoteRes?.order_number || null,
       createdAt: new Date().toISOString(),
-      status: 'Confirmed',
+      status: remoteRes?.status || 'Confirmed',
     };
     setOrders((prev) => [newOrder, ...prev]);
-    setCart([]);
+    if (orderInput.clearExistingCart !== false) {
+      setCart([]);
+    }
+    showToast(`Order #${orderId} confirmed!`);
     return newOrder;
   };
 
@@ -211,6 +237,9 @@ export function StoreProvider({ children }) {
         cartSubtotal,
         isCartOpen,
         setIsCartOpen,
+        quickBuyItem,
+        setQuickBuyItem,
+        openQuickBuy,
         addToCart,
         updateQuantity,
         removeFromCart,

@@ -1,35 +1,45 @@
 /* ==========================================================================
-   JT Collections — Responsive Stylesheet
+   JT Collections — Responsive & Cross-Browser Stylesheet
    ========================================================================== */
 
 @media (max-width: 1240px) {
+	.jt-header-inner {
+		gap: 12px;
+	}
 	.jt-brand-text small {
 		display: none;
 	}
 	.jt-nav-link {
-		padding: 8px 7px;
+		padding: 7px 7px;
 		font-size: 12.5px;
 	}
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1080px) {
+	.jt-grid-4 {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 1024px) {
 	.jt-desktop-nav {
 		display: none;
 	}
 	.jt-mobile-toggle {
 		display: inline-flex;
 	}
-	.jt-grid-4 {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
 }
 
 @media (max-width: 900px) {
+	.jt-grid-4 {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
 	.jt-grid-3,
 	.jt-hero-split-grid,
 	.jt-about-grid,
 	.jt-cat-hero-grid,
 	.jt-single-grid,
+	.jt-reviews-grid,
 	.jt-footer-grid,
 	.jt-footer-grid-3 {
 		grid-template-columns: 1fr;
@@ -37,34 +47,45 @@
 	.jt-about-pillars {
 		grid-template-columns: 1fr;
 	}
+	.jt-prose-card {
+		padding: 24px 18px;
+	}
 }
 
 @media (max-width: 640px) {
 	.jt-container {
-		padding: 0 16px;
+		padding: 0 14px;
+	}
+	.jt-header-inner {
+		height: 66px;
+		gap: 8px;
+	}
+	.jt-brand-logo,
+	.jt-custom-logo img {
+		height: 38px;
+	}
+	.jt-brand-text strong {
+		font-size: 16px;
 	}
 	.jt-hide-xs,
 	.jt-cart-label {
 		display: none;
 	}
-	.jt-grid-4 {
-		grid-template-columns: 1fr;
-	}
 	.jt-section {
-		padding: 52px 0;
+		padding: 46px 0;
 	}
 	.jt-section-head {
 		flex-direction: column;
 		align-items: flex-start;
 	}
 	.jt-hero {
-		min-height: 480px;
+		min-height: 460px;
 	}
 	.jt-hero-scrim {
 		background: linear-gradient(180deg, rgba(24, 6, 46, 0.45) 0%, rgba(24, 6, 46, 0.92) 70%);
 	}
 	.jt-newsletter-box {
-		padding: 28px 20px;
+		padding: 28px 18px;
 	}
 	.jt-newsletter-form,
 	.jt-form-row,
@@ -72,5 +93,25 @@
 	.jt-specs-dl > div {
 		grid-template-columns: 1fr;
 		flex-direction: column;
+	}
+	.jt-qb-body {
+		padding: 16px;
+	}
+	.jt-gallery-thumbs {
+		flex-wrap: wrap;
+	}
+}
+
+@media (max-width: 480px) {
+	.jt-grid-4 {
+		grid-template-columns: 1fr;
+	}
+	.jt-announcement-bar {
+		font-size: 10.5px;
+		padding: 8px 10px;
+	}
+	.jt-product-actions {
+		grid-template-columns: 1fr 1fr;
+		gap: 6px;
 	}
 }

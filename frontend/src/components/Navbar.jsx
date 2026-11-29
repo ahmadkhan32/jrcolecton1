@@ -22,25 +22,25 @@ export function Navbar() {
 
   return (
     <>
-      <div className="bg-plum-950 text-purple-100 py-2 px-4 text-center text-[11px] font-semibold uppercase tracking-[0.14em]">
-        JT Collections · Unstitched Winter &amp; Luxury Fabrics · Nationwide Cash on Delivery
+      <div className="bg-plum-950 text-purple-100 py-2 px-3 sm:px-4 text-center text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.1em] sm:tracking-[0.14em] leading-snug">
+        JT Collections &middot; Unstitched Winter Fabrics &middot; Nationwide Cash on Delivery
       </div>
 
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <img src="/logo.png" alt="JT Collections" className="h-11 w-auto object-contain" />
-            <div className="hidden sm:flex flex-col leading-none">
-              <span className="font-display text-xl font-bold tracking-[0.1em] text-plum-950 whitespace-nowrap">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md [-webkit-backdrop-filter:blur(12px)] border-b border-stone-border">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
+          <Link to="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0 min-w-0">
+            <img src="/logo.png" alt="JT Collections" className="h-9 sm:h-11 w-auto object-contain shrink-0" />
+            <div className="flex flex-col leading-none">
+              <span className="font-display text-base sm:text-xl font-bold tracking-[0.08em] sm:tracking-[0.1em] text-plum-950 whitespace-nowrap">
                 JT COLLECTIONS
               </span>
-              <span className="hidden lg:block text-[9.5px] font-bold uppercase tracking-[0.18em] text-gold-600 mt-1">
+              <span className="hidden lg:block text-[9.5px] font-bold uppercase tracking-[0.18em] text-gold-600 mt-1 whitespace-nowrap">
                 Unstitched Couture
               </span>
             </div>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
+          <nav className="hidden lg:flex items-center justify-center gap-0.5 xl:gap-1 min-w-0" aria-label="Main navigation">
             {navMenu.map((item) => {
               const hasChildren = Boolean(item.children && item.children.length > 0);
               const normPath = location.pathname.replace(/\/+$/, '') || '/';
@@ -60,7 +60,7 @@ export function Navbar() {
                 >
                   <Link
                     to={item.url}
-                    className={`inline-flex items-center gap-1 px-3 py-2 rounded-lg text-[13.5px] font-semibold transition-colors whitespace-nowrap ${
+                    className={`inline-flex items-center gap-1 px-2.5 xl:px-3 py-2 rounded-lg text-[13px] xl:text-[13.5px] font-semibold transition-colors whitespace-nowrap ${
                       isActive
                         ? 'text-plum-700 bg-plum-50'
                         : 'text-slate-800 hover:text-plum-700 hover:bg-plum-50/60'

@@ -5,49 +5,70 @@ import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { useStore } from '../hooks/useStore';
 import { formatPKR } from '../data/catalog';
+import {
+  PAKISTAN_STATES,
+  getCitiesForState,
+  isValidPakistaniPhone,
+} from '../data/pakistanLocations';
 
 export function CheckoutPage() {
   const { cart, cartSubtotal, placeOrder } = useStore();
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
+  const [stateName, setStateName] = useState('Punjab');
   const [city, setCity] = useState('Lahore');
   const [address, setAddress] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('COD');
+  const [phoneError, setPhoneError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [confirmedOrder, setConfirmedOrder] = useState(null);
 
+  const availableCities = getCitiesForState(stateName);
   const shippingFee = cartSubtotal >= 5000 || cartSubtotal === 0 ? 0 : 250;
   const total = cartSubtotal + shippingFee;
 
-  const handleSubmit = (e) => {
+  const handleStateChange = (nextState) => {
+    setStateName(nextState);
+    const nextCities = getCitiesForState(nextState);
+    setCity(nextCities[0] || '');
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (cart.length === 0) return;
-    const order = placeOrder({
-      customerName,
-      phone,
-      email,
+    if (!isValidPakistaniPhone(phone)) {
+      setPhoneError('Enter a valid Pakistani mobile number (e.g. 0300-1234567 or +92 300 1234567).');
+      return;
+    }
+    setPhoneError('');
+    setSubmitting(true);
+
+    const order = await placeOrder({
+      customerName: customerName.trim(),
+      phone: phone.trim(),
+      state: stateName,
       city,
-      address,
-      paymentMethod,
+      address: address.trim(),
+      paymentMethod: 'Cash on Delivery (COD)',
       items: cart,
       subtotal: cartSubtotal,
       shippingFee,
       total,
     });
+    setSubmitting(false);
     setConfirmedOrder(order);
   };
 
   return (
     <div className="flex flex-col min-h-screen bg-white">
       <Navbar />
-      <main className="flex-1 py-12">
+      <main className="flex-1 py-10 sm:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <h1 className="font-display text-4xl sm:text-5xl font-bold text-slate-900 mb-8">
             Checkout
           </h1>
 
           {confirmedOrder ? (
-            <div className="max-w-2xl mx-auto bg-ivory border border-stone-border rounded-3xl p-8 sm:p-10 text-center">
+            <div className="max-w-2xl mx-auto bg-ivory border border-stone-border rounded-3xl p-6 sm:p-10 text-center">
               <CheckCircle2 size={54} className="mx-auto text-emerald-600 mb-4" />
               <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-plum-700">
                 Order Confirmed
@@ -56,20 +77,22 @@ export function CheckoutPage() {
                 Thank You, {confirmedOrder.customerName}
               </h2>
               <p className="text-sm text-slate-600 mb-6">
-                Order <strong>{confirmedOrder.id}</strong> ({confirmedOrder.paymentMethod}) has been
-                received for delivery to {confirmedOrder.address}, {confirmedOrder.city}.
+                Order <strong>#{confirmedOrder.wcOrderNumber || confirmedOrder.id}</strong> (
+                {confirmedOrder.paymentMethod}) has been received for delivery to{' '}
+                <strong>{confirmedOrder.address}</strong>, <strong>{confirmedOrder.city}</strong>,{' '}
+                <strong>{confirmedOrder.state}</strong>.
               </p>
               <div className="bg-white border border-stone-border rounded-2xl p-5 text-left text-sm space-y-2 mb-6">
                 {confirmedOrder.items.map((item) => (
-                  <div key={`${item.productId}-${item.color}`} className="flex justify-between">
+                  <div key={`${item.productId}-${item.color}`} className="flex justify-between gap-2">
                     <span>
-                      {item.code} ({item.pieces}) × {item.quantity}
+                      {item.code} ({item.pieces}) &times; {item.quantity}
                     </span>
                     <strong>{formatPKR(item.price * item.quantity)}</strong>
                   </div>
                 ))}
                 <div className="border-t border-stone-border pt-2 flex justify-between font-extrabold">
-                  <span>Total</span>
+                  <span>Total (Cash on Delivery)</span>
                   <span>{formatPKR(confirmedOrder.total)}</span>
                 </div>
               </div>
@@ -91,98 +114,98 @@ export function CheckoutPage() {
               </Link>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-              <div className="lg:col-span-7 bg-ivory border border-stone-border rounded-3xl p-6 sm:p-8 space-y-5">
-                <h2 className="font-display text-2xl font-bold text-slate-900">
-                  Customer Information &amp; Delivery
-                </h2>
+            <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+              <div className="lg:col-span-7 bg-ivory border border-stone-border rounded-3xl p-5 sm:p-8 space-y-5">
+                <div>
+                  <span className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-plum-700 block mb-1">
+                    Cash on Delivery Across Pakistan
+                  </span>
+                  <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+                    Delivery Information
+                  </h2>
+                </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    Full Name
+                    Full Name *
                     <input
                       type="text"
                       required
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
-                      placeholder="Ayesha Mansoor"
-                      className="mt-1.5 w-full bg-white border border-stone-border rounded-xl px-4 py-3 text-sm font-normal"
+                      placeholder="e.g. Ayesha Mansoor"
+                      className="mt-1.5 w-full bg-white border border-stone-border rounded-xl px-4 py-3 text-sm font-normal focus:outline-none focus:border-plum-600"
                     />
                   </label>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    Phone / WhatsApp
+                    Pakistani Phone Number *
                     <input
                       type="tel"
                       required
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+92 300 1234567"
-                      className="mt-1.5 w-full bg-white border border-stone-border rounded-xl px-4 py-3 text-sm font-normal"
+                      onChange={(e) => {
+                        setPhone(e.target.value);
+                        if (phoneError) setPhoneError('');
+                      }}
+                      placeholder="0300-1234567 or +92 300 1234567"
+                      className="mt-1.5 w-full bg-white border border-stone-border rounded-xl px-4 py-3 text-sm font-normal focus:outline-none focus:border-plum-600"
                     />
+                    {phoneError && (
+                      <span className="block text-[11px] font-semibold text-red-600 normal-case tracking-normal mt-1">
+                        {phoneError}
+                      </span>
+                    )}
                   </label>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    Email Address
-                    <input
-                      type="email"
+                    Select State / Province (Pakistan) *
+                    <select
                       required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
-                      className="mt-1.5 w-full bg-white border border-stone-border rounded-xl px-4 py-3 text-sm font-normal"
-                    />
+                      value={stateName}
+                      onChange={(e) => handleStateChange(e.target.value)}
+                      className="mt-1.5 w-full bg-white border border-stone-border rounded-xl px-4 py-3 text-sm font-normal focus:outline-none focus:border-plum-600"
+                    >
+                      {PAKISTAN_STATES.map((st) => (
+                        <option key={st.code} value={st.name}>
+                          {st.name}
+                        </option>
+                      ))}
+                    </select>
                   </label>
                   <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                    City
-                    <input
-                      type="text"
+                    Select City *
+                    <select
                       required
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      className="mt-1.5 w-full bg-white border border-stone-border rounded-xl px-4 py-3 text-sm font-normal"
-                    />
+                      className="mt-1.5 w-full bg-white border border-stone-border rounded-xl px-4 py-3 text-sm font-normal focus:outline-none focus:border-plum-600"
+                    >
+                      {availableCities.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
                   </label>
                 </div>
 
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                  Complete Shipping Address
+                  Complete Delivery Address *
                   <textarea
                     rows={3}
                     required
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    placeholder="House / Street / Sector"
-                    className="mt-1.5 w-full bg-white border border-stone-border rounded-xl px-4 py-3 text-sm font-normal"
+                    placeholder="House No, Street, Block / Sector, Landmark"
+                    className="mt-1.5 w-full bg-white border border-stone-border rounded-xl px-4 py-3 text-sm font-normal focus:outline-none focus:border-plum-600"
                   />
                 </label>
-
-                <div>
-                  <span className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
-                    Payment Method
-                  </span>
-                  <div className="grid grid-cols-2 gap-3">
-                    {['COD', 'Bank Transfer'].map((method) => (
-                      <button
-                        key={method}
-                        type="button"
-                        onClick={() => setPaymentMethod(method)}
-                        className={`py-3 px-4 rounded-xl border text-sm font-bold cursor-pointer ${
-                          paymentMethod === method
-                            ? 'bg-plum-950 text-white border-plum-950'
-                            : 'bg-white text-slate-700 border-stone-border'
-                        }`}
-                      >
-                        {method === 'COD' ? 'Cash on Delivery (COD)' : 'Bank Transfer / IBFT'}
-                      </button>
-                    ))}
-                  </div>
-                </div>
               </div>
 
               <div className="lg:col-span-5">
-                <div className="bg-white border border-stone-border rounded-3xl p-6 sm:p-8 sticky top-28">
+                <div className="bg-white border border-stone-border rounded-3xl p-5 sm:p-8 lg:sticky lg:top-28">
                   <h2 className="font-display text-2xl font-bold text-slate-900 mb-5">
                     Order Summary
                   </h2>
@@ -201,7 +224,7 @@ export function CheckoutPage() {
                           <div className="min-w-0">
                             <p className="font-semibold text-slate-900 truncate">{item.name}</p>
                             <p className="text-xs text-slate-500">
-                              {item.code} · {item.color} × {item.quantity}
+                              {item.code} &middot; {item.color} &times; {item.quantity}
                             </p>
                           </div>
                         </div>
@@ -224,16 +247,17 @@ export function CheckoutPage() {
                       </span>
                     </div>
                     <div className="flex justify-between text-base font-extrabold pt-2 border-t border-stone-border">
-                      <span>Total</span>
+                      <span>Total (Cash on Delivery)</span>
                       <span>{formatPKR(total)}</span>
                     </div>
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full bg-gold-500 hover:bg-gold-600 text-white py-4 rounded-full font-bold text-sm uppercase tracking-wider cursor-pointer"
+                    disabled={submitting}
+                    className="w-full bg-gold-500 hover:bg-gold-600 disabled:opacity-60 text-white py-4 rounded-full font-bold text-sm uppercase tracking-wider cursor-pointer"
                   >
-                    Place Order — {formatPKR(total)}
+                    {submitting ? 'Placing Order...' : `Place Order — ${formatPKR(total)}`}
                   </button>
                 </div>
               </div>

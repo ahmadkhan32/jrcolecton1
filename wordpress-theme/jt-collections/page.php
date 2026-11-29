@@ -33,7 +33,7 @@ while ( have_posts() ) :
 			<?php elseif ( 'checkout' === $slug && ! class_exists( 'WooCommerce' ) ) : ?>
 				<div id="jt-local-checkout-root" class="jt-wc-fallback-box"></div>
 			<?php else : ?>
-				<div class="jt-prose-card">
+				<div class="jt-prose-card <?php echo in_array( $slug, array( 'cart', 'checkout' ), true ) ? 'jt-prose-wide' : ''; ?>">
 					<?php the_content(); ?>
 					<?php if ( in_array( $slug, array( 'contact', 'contact-us' ), true ) ) : ?>
 						<p style="margin-top:16px;">

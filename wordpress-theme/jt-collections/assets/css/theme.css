@@ -1692,3 +1692,245 @@ a {
 		grid-template-columns: 1fr;
 	}
 }
+
+/* Cross-Browser Header Blur, Checkout & Quick Buy Now Modal */
+html {
+	overflow-x: clip;
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+body {
+	overflow-x: clip;
+}
+
+.jt-site-header {
+	-webkit-backdrop-filter: blur(12px);
+}
+
+.jt-prose-wide {
+	max-width: 1120px;
+}
+
+.jt-hidden-country-field {
+	display: none !important;
+}
+
+.jt-qb-overlay {
+	position: fixed;
+	inset: 0;
+	z-index: 150;
+	background: rgba(17, 24, 39, 0.68);
+	backdrop-filter: blur(4px);
+	-webkit-backdrop-filter: blur(4px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	overflow-y: auto;
+}
+
+.jt-qb-overlay[hidden] {
+	display: none !important;
+}
+
+.jt-qb-dialog {
+	width: 100%;
+	max-width: 520px;
+	max-height: 92vh;
+	background: #fff;
+	border-radius: 22px;
+	border: 1px solid var(--jt-border);
+	box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+}
+
+.jt-qb-header {
+	background: var(--jt-primary-dark);
+	color: #fff;
+	padding: 16px 22px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-shrink: 0;
+}
+
+.jt-qb-kicker {
+	display: block;
+	font-size: 10px;
+	font-weight: 800;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: #f3d078;
+}
+
+.jt-qb-title {
+	margin: 2px 0 0;
+	font-family: "Cormorant Garamond", Georgia, serif;
+	font-size: 1.55rem;
+	font-weight: 700;
+}
+
+.jt-qb-close {
+	background: rgba(255, 255, 255, 0.14);
+	border: none;
+	color: #fff;
+	width: 34px;
+	height: 34px;
+	border-radius: 999px;
+	font-size: 22px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.jt-qb-body {
+	padding: 20px 22px;
+	overflow-y: auto;
+	display: grid;
+	gap: 16px;
+}
+
+.jt-qb-summary {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 12px;
+	border-radius: 14px;
+	background: var(--jt-ivory);
+	border: 1px solid var(--jt-border);
+	margin-bottom: 14px;
+}
+
+.jt-qb-summary img {
+	width: 64px;
+	height: 80px;
+	border-radius: 10px;
+	object-fit: contain;
+	background: #fff;
+	border: 1px solid var(--jt-border);
+	flex-shrink: 0;
+}
+
+.jt-qb-summary-info {
+	flex: 1;
+	min-width: 0;
+}
+
+.jt-qb-code {
+	display: block;
+	font-size: 11px;
+	font-weight: 800;
+	text-transform: uppercase;
+	color: var(--jt-primary);
+}
+
+.jt-qb-summary-info h4 {
+	margin: 2px 0 8px;
+	font-size: 14px;
+	line-height: 1.3;
+}
+
+.jt-qb-price-qty {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.jt-qb-qty-ctrl {
+	display: inline-flex;
+	align-items: center;
+	border: 1px solid var(--jt-border);
+	border-radius: 999px;
+	background: #fff;
+	padding: 2px 8px;
+	gap: 10px;
+}
+
+.jt-qb-qty-ctrl button {
+	background: none;
+	border: none;
+	font-size: 16px;
+	font-weight: 700;
+	cursor: pointer;
+	padding: 2px 4px;
+}
+
+.jt-qb-form {
+	display: grid;
+	gap: 12px;
+}
+
+.jt-qb-form label {
+	display: grid;
+	gap: 5px;
+	font-size: 11.5px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--jt-ink);
+}
+
+.jt-qb-form input,
+.jt-qb-form select,
+.jt-qb-form textarea,
+.jt-contact-form select {
+	width: 100%;
+	padding: 10px 12px;
+	border-radius: 10px;
+	border: 1px solid var(--jt-border);
+	background: #fff;
+	font-size: 14px;
+	font-weight: 400;
+	font-family: inherit;
+}
+
+.jt-field-error {
+	font-size: 11.5px;
+	color: #dc2626;
+	text-transform: none;
+	letter-spacing: normal;
+}
+
+.jt-qb-totals {
+	background: var(--jt-ivory);
+	border: 1px solid var(--jt-border);
+	border-radius: 12px;
+	padding: 12px 14px;
+	display: grid;
+	gap: 6px;
+	font-size: 13px;
+}
+
+.jt-qb-totals > div {
+	display: flex;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.jt-qb-total-row {
+	padding-top: 6px;
+	border-top: 1px solid var(--jt-border);
+	font-size: 15px;
+	color: var(--jt-primary-dark);
+}
+
+/* Clean WooCommerce Cart & Checkout Tables */
+.woocommerce-checkout .form-row input.input-text,
+.woocommerce-checkout .form-row select,
+.woocommerce-checkout .form-row textarea {
+	width: 100%;
+	padding: 10px 12px;
+	border-radius: 10px;
+	border: 1px solid var(--jt-border);
+	background: #fff;
+	font-family: inherit;
+}
+
+.woocommerce-cart .woocommerce,
+.woocommerce-checkout .woocommerce {
+	overflow-x: auto;
+}

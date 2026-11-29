@@ -167,10 +167,22 @@ $related = array_values(
 				<?php if ( $wc_product && class_exists( 'WooCommerce' ) ) : ?>
 					<div class="jt-wc-native-cart">
 						<?php woocommerce_template_single_add_to_cart(); ?>
-						<?php if ( $wc_product->is_in_stock() && $wc_product->is_type( 'simple' ) ) : ?>
-							<a href="<?php echo esc_url( add_query_arg( array( 'add-to-cart' => $wc_product->get_id(), 'jt_buy_now' => '1' ), home_url( '/checkout/' ) ) ); ?>" class="jt-btn jt-btn-gold" style="margin-top:12px;">
-								Buy Now &rarr;
-							</a>
+						<?php if ( $wc_product->is_in_stock() && $wc_product->is_type( 'simple' ) && null !== $product_data['price'] ) : ?>
+							<button
+								type="button"
+								class="jt-btn jt-btn-gold jt-buy-now-trigger"
+								style="margin-top:12px;"
+								data-product-id="<?php echo esc_attr( $wc_product->get_id() ); ?>"
+								data-product-code="<?php echo esc_attr( $product_data['code'] ); ?>"
+								data-product-slug="<?php echo esc_attr( $product_data['slug'] ); ?>"
+								data-product-name="<?php echo esc_attr( $product_data['name'] ); ?>"
+								data-product-price="<?php echo esc_attr( $product_data['price'] ); ?>"
+								data-product-image="<?php echo esc_attr( $gallery[0] ); ?>"
+								data-product-color="<?php echo esc_attr( $product_data['colors'][0] ?? 'As Shown' ); ?>"
+								data-wc-id="<?php echo esc_attr( $wc_product->get_id() ); ?>"
+							>
+								Quick Buy Now &rarr;
+							</button>
 						<?php endif; ?>
 					</div>
 				<?php elseif ( ! empty( $product_data['in_stock'] ) && null !== $product_data['price'] ) : ?>
@@ -178,6 +190,7 @@ $related = array_values(
 						<button
 							type="button"
 							class="jt-btn jt-btn-primary jt-add-cart-trigger"
+							data-product-code="<?php echo esc_attr( $product_data['code'] ); ?>"
 							data-product-slug="<?php echo esc_attr( $product_data['slug'] ); ?>"
 							data-product-name="<?php echo esc_attr( $product_data['name'] ); ?>"
 							data-product-price="<?php echo esc_attr( $product_data['price'] ); ?>"
@@ -188,12 +201,15 @@ $related = array_values(
 						<button
 							type="button"
 							class="jt-btn jt-btn-gold jt-buy-now-trigger"
+							data-product-id="<?php echo esc_attr( $product_data['id'] ); ?>"
+							data-product-code="<?php echo esc_attr( $product_data['code'] ); ?>"
 							data-product-slug="<?php echo esc_attr( $product_data['slug'] ); ?>"
 							data-product-name="<?php echo esc_attr( $product_data['name'] ); ?>"
 							data-product-price="<?php echo esc_attr( $product_data['price'] ); ?>"
 							data-product-image="<?php echo esc_attr( $gallery[0] ); ?>"
+							data-product-color="<?php echo esc_attr( $product_data['colors'][0] ?? 'As Shown' ); ?>"
 						>
-							Buy Now &rarr;
+							Quick Buy Now &rarr;
 						</button>
 					</div>
 				<?php else : ?>
