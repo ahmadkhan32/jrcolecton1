@@ -170,9 +170,12 @@ function jt_normalize_wc_product( $product ) {
 	$image_urls  = array();
 	$main_img_id = $product->get_image_id();
 	if ( $main_img_id ) {
-		$image_urls[] = wp_get_attachment_image_url( $main_img_id, 'large' );
+		$main_url = wp_get_attachment_image_url( $main_img_id, 'large' );
+		if ( $main_url ) {
+			$image_urls[] = $main_url;
+		}
 	}
-	foreach ( $gallery_ids as $gid ) {
+	foreach ( (array) $gallery_ids as $gid ) {
 		$url = wp_get_attachment_image_url( $gid, 'large' );
 		if ( $url ) {
 			$image_urls[] = $url;
@@ -258,7 +261,7 @@ function jt_get_catalog_products( $args = array() ) {
 	if ( $use_wc ) {
 		$query_args = array(
 			'status'  => 'publish',
-			'limit'   => (int) $args['limit'],
+			'limit'   => max( 150, (int) $args['limit'] ),
 			'orderby' => 'menu_order date',
 			'order'   => 'ASC',
 		);
@@ -277,13 +280,29 @@ function jt_get_catalog_products( $args = array() ) {
 		$wc_products = wc_get_products( $query_args );
 		$normalized  = array();
 		$seen_slugs  = array();
+		$seen_skus   = array();
+		$seen_names  = array();
 		foreach ( $wc_products as $p ) {
-			$item = jt_normalize_wc_product( $p );
-			if ( isset( $seen_slugs[ $item['slug'] ] ) ) {
+			if ( ! ( $p instanceof WC_Product ) ) {
+				continue;
+			}
+			$item    = jt_normalize_wc_product( $p );
+			$sku_key = ! empty( $item['sku'] ) ? strtolower( trim( (string) $item['sku'] ) ) : '';
+			$nm_key  = strtolower( trim( (string) $item['name'] ) );
+			if ( isset( $seen_slugs[ $item['slug'] ] ) || ( $sku_key && isset( $seen_skus[ $sku_key ] ) ) || ( $nm_key && isset( $seen_names[ $nm_key ] ) ) ) {
 				continue;
 			}
 			$seen_slugs[ $item['slug'] ] = true;
-			$normalized[]                = $item;
+			if ( $sku_key ) {
+				$seen_skus[ $sku_key ] = true;
+			}
+			if ( $nm_key ) {
+				$seen_names[ $nm_key ] = true;
+			}
+			$normalized[] = $item;
+		}
+		if ( (int) $args['limit'] > 0 ) {
+			$normalized = array_slice( $normalized, 0, (int) $args['limit'] );
 		}
 		return $normalized;
 	}
@@ -355,7 +374,7 @@ function jt_buy_now_redirect( $url ) {
 add_filter( 'woocommerce_add_to_cart_redirect', 'jt_buy_now_redirect' );
 
 function jt_header_cart_fragment( $fragments ) {
-	$count = ( class_exists( 'WooCommerce' ) && WC()->cart ) ? WC()->cart->get_cart_contents_count() : 0;
+	$count = ( function_exists( 'WC' ) && WC() && WC()->cart ) ? WC()->cart->get_cart_contents_count() : 0;
 	ob_start();
 	?>
 	<span class="jt-cart-count" id="jt-header-cart-count"><?php echo esc_html( $count ); ?></span>

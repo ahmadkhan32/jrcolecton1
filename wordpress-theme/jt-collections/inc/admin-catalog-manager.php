@@ -191,7 +191,7 @@ function jt_persist_suit_media_and_price( $data ) {
 	);
 
 	// Resolve URLs for custom DB table + REST API consistency.
-	$main_img_url = $main_img_id ? (string) wp_get_attachment_image_url( $main_img_id, 'large' ) : sanitize_url( (string) ( $data['main_image_url'] ?? '' ) );
+	$main_img_url = $main_img_id ? (string) wp_get_attachment_image_url( $main_img_id, 'large' ) : esc_url_raw( (string) ( $data['main_image_url'] ?? '' ) );
 	$gallery_urls = array();
 	foreach ( $gallery_ids as $gid ) {
 		$u = wp_get_attachment_image_url( $gid, 'large' );
@@ -325,10 +325,11 @@ function jt_render_catalog_manager_page() {
 			<tbody>
 				<?php
 				foreach ( $products as $p ) :
-					$wc_obj        = $p['wc_product'] ?? null;
+					$raw_wc        = $p['wc_product'] ?? null;
+					$wc_obj        = ( class_exists( 'WC_Product' ) && $raw_wc instanceof WC_Product ) ? $raw_wc : null;
 					$wc_id         = $wc_obj ? $wc_obj->get_id() : 0;
 					$main_img_id   = $wc_obj ? $wc_obj->get_image_id() : 0;
-					$gallery_ids   = $wc_obj ? $wc_obj->get_gallery_image_ids() : array();
+					$gallery_ids   = $wc_obj ? (array) $wc_obj->get_gallery_image_ids() : array();
 					$reg_price     = $wc_obj ? $wc_obj->get_regular_price() : ( $p['regular_price'] ? $p['regular_price'] : $p['price'] );
 					$sale_price    = $wc_obj ? $wc_obj->get_sale_price() : ( ( $p['regular_price'] && $p['price'] ) ? $p['price'] : '' );
 					$stock_val     = $wc_obj ? ( '' === $wc_obj->get_price() ? 'inquiry' : $wc_obj->get_stock_status() ) : ( $p['in_stock'] ? 'instock' : ( null === $p['price'] ? 'inquiry' : 'outofstock' ) );

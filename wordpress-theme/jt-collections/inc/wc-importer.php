@@ -311,7 +311,9 @@ function jt_attach_theme_product_image( $image_url, $title = '' ) {
 	}
 
 	if ( ! function_exists( 'wp_generate_attachment_metadata' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
 		require_once ABSPATH . 'wp-admin/includes/image.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
 	}
 	$attach_data = wp_generate_attachment_metadata( $attach_id, $dest_file );
 	if ( ! is_wp_error( $attach_data ) && ! empty( $attach_data ) ) {
@@ -325,22 +327,174 @@ function jt_attach_theme_product_image( $image_url, $title = '' ) {
 /**
  * Import or sync all 34 unstitched catalog items, images, category thumbnails, and starter reviews into WooCommerce.
  */
-function jt_import_all_products_to_woocommerce( $force_update = false ) {
-	if ( ! class_exists( 'WooCommerce' ) || ! class_exists( 'WC_Product_Simple' ) ) {
-		return array(
-			'ok'       => false,
-			'message'  => 'WooCommerce plugin must be installed and activated first.',
-			'imported' => 0,
-			'updated'  => 0,
-			'total'    => 0,
+/**
+ * Fast Single-Product Importer helper used by chunked AJAX batches (zero timeouts on shared hosts).
+ */
+function jt_sync_single_wc_product_item( $item, $term_ids, $force_update = false ) {
+	$existing_id = 0;
+	if ( ! empty( $item['sku'] ) ) {
+		$existing_id = wc_get_product_id_by_sku( $item['sku'] );
+	}
+	if ( ! $existing_id && ! empty( $item['slug'] ) ) {
+		$by_slug = get_page_by_path( $item['slug'], OBJECT, 'product' );
+		if ( $by_slug && 'trash' !== $by_slug->post_status ) {
+			$existing_id = (int) $by_slug->ID;
+		}
+	}
+
+	if ( $existing_id && ! $force_update ) {
+		$product = wc_get_product( $existing_id );
+		if ( $product instanceof WC_Product ) {
+			return 'skipped';
+		}
+	}
+
+	$is_new  = ( 0 === $existing_id );
+	$product = $existing_id ? wc_get_product( $existing_id ) : new WC_Product_Simple();
+	if ( ! ( $product instanceof WC_Product ) ) {
+		$product = new WC_Product_Simple();
+		$is_new  = true;
+	}
+
+	$product->set_name( $item['name'] );
+	$product->set_slug( $item['slug'] );
+	$product->set_status( 'publish' );
+	$product->set_catalog_visibility( 'visible' );
+	$product->set_sku( $item['sku'] );
+	$product->set_short_description( $item['pieces'] . ' — ' . $item['fabric'] . '. ' . $item['description'] );
+	$product->set_description(
+		$item['description'] . "\n\n" .
+		'Shirt: ' . $item['shirt_details'] . "\n" .
+		'Trouser: ' . $item['trouser_details'] . "\n" .
+		'Dupatta / Shawl: ' . $item['dupatta_details'] . "\n" .
+		'Embroidery: ' . $item['embroidery_details'] . "\n" .
+		'Printing: ' . $item['printing_details']
+	);
+
+	if ( null !== $item['price'] && '' !== $item['price'] ) {
+		$price_str = (string) $item['price'];
+		$reg_str   = ( ! empty( $item['regular_price'] ) && (float) $item['regular_price'] > (float) $item['price'] )
+			? (string) $item['regular_price']
+			: $price_str;
+		$product->set_regular_price( $reg_str );
+		$product->set_sale_price( ( $reg_str !== $price_str ) ? $price_str : '' );
+		$product->set_price( $price_str );
+	} else {
+		$product->set_regular_price( '' );
+		$product->set_sale_price( '' );
+		$product->set_price( '' );
+	}
+
+	$product->set_stock_status( ! empty( $item['in_stock'] ) ? 'instock' : 'outofstock' );
+	$product->set_featured( ! empty( $item['is_featured'] ) );
+
+	$cat_slug = $item['category_slug'];
+	if ( ! empty( $term_ids[ $cat_slug ] ) ) {
+		$product->set_category_ids( array( $term_ids[ $cat_slug ] ) );
+	}
+
+	$img_ids = array();
+	foreach ( (array) $item['image_urls'] as $img_url ) {
+		$att_id = jt_attach_theme_product_image( $img_url, $item['code'] . ' — ' . $item['name'] );
+		if ( $att_id ) {
+			$img_ids[] = $att_id;
+		}
+	}
+	if ( ! empty( $img_ids ) ) {
+		$product->set_image_id( $img_ids[0] );
+		if ( count( $img_ids ) > 1 ) {
+			$product->set_gallery_image_ids( array_slice( $img_ids, 1 ) );
+		}
+	}
+
+	$attributes = array();
+	$attr_specs = array(
+		'Fabric' => array( $item['fabric'] ),
+		'Pieces' => array( $item['pieces'] ),
+		'Color'  => ! empty( $item['colors'] ) ? $item['colors'] : array( 'As Shown' ),
+	);
+	$pos = 0;
+	foreach ( $attr_specs as $attr_name => $options ) {
+		$attribute = new WC_Product_Attribute();
+		$attribute->set_id( 0 );
+		$attribute->set_name( $attr_name );
+		$attribute->set_options( $options );
+		$attribute->set_position( $pos++ );
+		$attribute->set_visible( true );
+		$attribute->set_variation( false );
+		$attributes[] = $attribute;
+	}
+	$product->set_attributes( $attributes );
+
+	$product_id = $product->save();
+	if ( $product_id ) {
+		update_post_meta( $product_id, '_jt_video_url', ! empty( $item['video_url'] ) ? $item['video_url'] : JT_THEME_URI . '/assets/videos/jt-fashion-showcase.mp4' );
+		update_post_meta( $product_id, '_jt_collection', $item['collection'] );
+		update_post_meta( $product_id, '_jt_pieces', $item['pieces'] );
+		update_post_meta( $product_id, '_jt_colors', implode( ', ', (array) $item['colors'] ) );
+		update_post_meta( $product_id, '_jt_shirt_details', $item['shirt_details'] );
+		update_post_meta( $product_id, '_jt_trouser_details', $item['trouser_details'] );
+		update_post_meta( $product_id, '_jt_dupatta_details', $item['dupatta_details'] );
+		update_post_meta( $product_id, '_jt_embroidery_details', $item['embroidery_details'] );
+		update_post_meta( $product_id, '_jt_printing_details', $item['printing_details'] );
+		update_post_meta( $product_id, '_jt_care_instructions', $item['care_instructions'] );
+
+		wp_update_post(
+			array(
+				'ID'             => $product_id,
+				'comment_status' => 'open',
+			)
 		);
+
+		$existing_comments = get_comments(
+			array(
+				'post_id' => $product_id,
+				'count'   => true,
+			)
+		);
+		if ( 0 === (int) $existing_comments ) {
+			$seed_reviews = array(
+				array(
+					'author'  => 'Ayesha Siddiqui',
+					'city'    => 'Lahore',
+					'rating'  => 5,
+					'content' => 'Heavyweight ' . $item['fabric'] . ' with crisp embroidery finishing and accurate colors.',
+				),
+				array(
+					'author'  => 'Hina Farooq',
+					'city'    => 'Islamabad',
+					'rating'  => 5,
+					'content' => 'Generous unstitched fabric length and neat dupatta work. Delivered cleanly in 3 days.',
+				),
+			);
+			foreach ( $seed_reviews as $rev ) {
+				$cid = wp_insert_comment(
+					array(
+						'comment_post_ID'      => $product_id,
+						'comment_author'       => $rev['author'] . ' (' . $rev['city'] . ')',
+						'comment_author_email' => 'buyer@jtcolections.com',
+						'comment_content'      => $rev['content'],
+						'comment_type'         => 'review',
+						'comment_approved'     => 1,
+					)
+				);
+				if ( $cid && ! is_wp_error( $cid ) ) {
+					add_comment_meta( $cid, 'rating', $rev['rating'] );
+					add_comment_meta( $cid, 'verified', 1 );
+				}
+			}
+		}
+
+		return $is_new ? 'imported' : 'updated';
 	}
 
-	if ( function_exists( 'set_time_limit' ) ) {
-		@set_time_limit( 300 );
-	}
+	return 'skipped';
+}
 
-	// 1. Ensure primary product_cat terms exist and have real clothing thumbnails.
+/**
+ * Ensure WooCommerce primary category terms + thumbnails exist.
+ */
+function jt_ensure_wc_categories_with_thumbs( $force_update = false ) {
 	$term_ids   = array();
 	$blueprints = jt_get_primary_category_blueprints();
 	foreach ( $blueprints as $slug => $cat ) {
@@ -354,7 +508,7 @@ function jt_import_all_products_to_woocommerce( $force_update = false ) {
 					'description' => $cat['description'],
 				)
 			);
-			if ( ! is_wp_error( $created ) ) {
+			if ( ! is_wp_error( $created ) && isset( $created['term_id'] ) ) {
 				$term_ids[ $slug ] = (int) $created['term_id'];
 			}
 		} else {
@@ -371,187 +525,89 @@ function jt_import_all_products_to_woocommerce( $force_update = false ) {
 			}
 		}
 	}
+	return $term_ids;
+}
 
-	// 2. Import / sync all 34 products.
+/**
+ * Chunked batch importer (5 suits per AJAX call so Hostinger PHP never times out).
+ */
+function jt_import_wc_batch( $offset = 0, $limit = 5, $force_update = false ) {
+	if ( ! class_exists( 'WooCommerce' ) || ! class_exists( 'WC_Product_Simple' ) ) {
+		return array(
+			'ok'         => false,
+			'message'    => 'WooCommerce plugin must be installed and activated first.',
+			'done'       => true,
+			'nextOffset' => 0,
+			'total'      => 0,
+		);
+	}
+
 	$items    = jt_get_starter_products_data();
+	$total    = count( $items );
+	$offset   = max( 0, (int) $offset );
+	$limit    = max( 1, min( 10, (int) $limit ) );
+	$slice    = array_slice( $items, $offset, $limit );
+	$term_ids = jt_ensure_wc_categories_with_thumbs( 0 === $offset && $force_update );
+
 	$imported = 0;
 	$updated  = 0;
-
-	foreach ( $items as $item ) {
-		$existing_id = 0;
-		if ( ! empty( $item['sku'] ) ) {
-			$existing_id = wc_get_product_id_by_sku( $item['sku'] );
-		}
-		if ( ! $existing_id && ! empty( $item['slug'] ) ) {
-			$by_slug = get_page_by_path( $item['slug'], OBJECT, 'product' );
-			if ( $by_slug ) {
-				$existing_id = (int) $by_slug->ID;
-			}
-		}
-
-		if ( $existing_id && ! $force_update ) {
-			$product = wc_get_product( $existing_id );
-			if ( $product ) {
-				continue;
-			}
-		}
-
-		$is_new  = ( 0 === $existing_id );
-		$product = $existing_id ? wc_get_product( $existing_id ) : new WC_Product_Simple();
-		if ( ! $product ) {
-			$product = new WC_Product_Simple();
-			$is_new  = true;
-		}
-
-		$product->set_name( $item['name'] );
-		$product->set_slug( $item['slug'] );
-		$product->set_status( 'publish' );
-		$product->set_catalog_visibility( 'visible' );
-		$product->set_sku( $item['sku'] );
-		$product->set_short_description( $item['pieces'] . ' — ' . $item['fabric'] . '. ' . $item['description'] );
-		$product->set_description(
-			$item['description'] . "\n\n" .
-			'Shirt: ' . $item['shirt_details'] . "\n" .
-			'Trouser: ' . $item['trouser_details'] . "\n" .
-			'Dupatta / Shawl: ' . $item['dupatta_details'] . "\n" .
-			'Embroidery: ' . $item['embroidery_details'] . "\n" .
-			'Printing: ' . $item['printing_details']
-		);
-
-		if ( null !== $item['price'] && '' !== $item['price'] ) {
-			$price_str = (string) $item['price'];
-			$reg_str   = ( ! empty( $item['regular_price'] ) && (float) $item['regular_price'] > (float) $item['price'] )
-				? (string) $item['regular_price']
-				: $price_str;
-			$product->set_regular_price( $reg_str );
-			if ( $reg_str !== $price_str ) {
-				$product->set_sale_price( $price_str );
-			} else {
-				$product->set_sale_price( '' );
-			}
-			$product->set_price( $price_str );
-		} else {
-			$product->set_regular_price( '' );
-			$product->set_price( '' );
-		}
-
-		$product->set_stock_status( ! empty( $item['in_stock'] ) ? 'instock' : 'outofstock' );
-		$product->set_featured( ! empty( $item['is_featured'] ) );
-
-		$cat_slug = $item['category_slug'];
-		if ( ! empty( $term_ids[ $cat_slug ] ) ) {
-			$product->set_category_ids( array( $term_ids[ $cat_slug ] ) );
-		}
-
-		// Attach main image & gallery images into Media Library.
-		$img_ids = array();
-		foreach ( $item['image_urls'] as $img_url ) {
-			$att_id = jt_attach_theme_product_image( $img_url, $item['code'] . ' — ' . $item['name'] );
-			if ( $att_id ) {
-				$img_ids[] = $att_id;
-			}
-		}
-		if ( ! empty( $img_ids ) ) {
-			$product->set_image_id( $img_ids[0] );
-			if ( count( $img_ids ) > 1 ) {
-				$product->set_gallery_image_ids( array_slice( $img_ids, 1 ) );
-			}
-		}
-
-		// Visible WooCommerce product attributes.
-		$attributes = array();
-		$attr_specs = array(
-			'Fabric' => array( $item['fabric'] ),
-			'Pieces' => array( $item['pieces'] ),
-			'Color'  => ! empty( $item['colors'] ) ? $item['colors'] : array( 'As Shown' ),
-		);
-		$pos = 0;
-		foreach ( $attr_specs as $attr_name => $options ) {
-			$attribute = new WC_Product_Attribute();
-			$attribute->set_id( 0 );
-			$attribute->set_name( $attr_name );
-			$attribute->set_options( $options );
-			$attribute->set_position( $pos++ );
-			$attribute->set_visible( true );
-			$attribute->set_variation( false );
-			$attributes[] = $attribute;
-		}
-		$product->set_attributes( $attributes );
-
-		$product_id = $product->save();
-		if ( $product_id ) {
-			update_post_meta( $product_id, '_jt_video_url', ! empty( $item['video_url'] ) ? $item['video_url'] : JT_THEME_URI . '/assets/videos/jt-fashion-showcase.mp4' );
-			update_post_meta( $product_id, '_jt_collection', $item['collection'] );
-			update_post_meta( $product_id, '_jt_pieces', $item['pieces'] );
-			update_post_meta( $product_id, '_jt_colors', implode( ', ', (array) $item['colors'] ) );
-			update_post_meta( $product_id, '_jt_shirt_details', $item['shirt_details'] );
-			update_post_meta( $product_id, '_jt_trouser_details', $item['trouser_details'] );
-			update_post_meta( $product_id, '_jt_dupatta_details', $item['dupatta_details'] );
-			update_post_meta( $product_id, '_jt_embroidery_details', $item['embroidery_details'] );
-			update_post_meta( $product_id, '_jt_printing_details', $item['printing_details'] );
-			update_post_meta( $product_id, '_jt_care_instructions', $item['care_instructions'] );
-
-			// Enable comments/reviews cleanly.
-			wp_update_post(
-				array(
-					'ID'             => $product_id,
-					'comment_status' => 'open',
-				)
-			);
-
-			// Seed initial verified customer reviews once if none exist yet.
-			$existing_comments = get_comments(
-				array(
-					'post_id' => $product_id,
-					'count'   => true,
-				)
-			);
-			if ( 0 === (int) $existing_comments ) {
-				$seed_reviews = array(
-					array(
-						'author'  => 'Ayesha Siddiqui',
-						'city'    => 'Lahore',
-						'rating'  => 5,
-						'content' => 'Heavyweight ' . $item['fabric'] . ' with crisp embroidery finishing and accurate colors.',
-					),
-					array(
-						'author'  => 'Hina Farooq',
-						'city'    => 'Islamabad',
-						'rating'  => 5,
-						'content' => 'Generous unstitched fabric length and neat dupatta work. Delivered cleanly in 3 days.',
-					),
-				);
-				foreach ( $seed_reviews as $rev ) {
-					$cid = wp_insert_comment(
-						array(
-							'comment_post_ID'      => $product_id,
-							'comment_author'       => $rev['author'] . ' (' . $rev['city'] . ')',
-							'comment_author_email' => 'buyer@jtcolections.com',
-							'comment_content'      => $rev['content'],
-							'comment_type'         => 'review',
-							'comment_approved'     => 1,
-						)
-					);
-					if ( $cid ) {
-						add_comment_meta( $cid, 'rating', $rev['rating'] );
-						add_comment_meta( $cid, 'verified', 1 );
-					}
-				}
-			}
-
-			if ( $is_new ) {
-				$imported++;
-			} else {
-				$updated++;
-			}
+	foreach ( $slice as $item ) {
+		$res = jt_sync_single_wc_product_item( $item, $term_ids, $force_update );
+		if ( 'imported' === $res ) {
+			$imported++;
+		} elseif ( 'updated' === $res ) {
+			$updated++;
 		}
 	}
 
-	update_option( 'jt_wc_products_imported_v2', 1 );
+	$next_offset = $offset + count( $slice );
+	$done        = ( $next_offset >= $total );
+	if ( $done ) {
+		update_option( 'jt_wc_products_imported_v2', 1 );
+	}
 
 	return array(
+		'ok'         => true,
+		'done'       => $done,
+		'nextOffset' => $next_offset,
+		'total'      => $total,
+		'imported'   => $imported,
+		'updated'    => $updated,
+	);
+}
+
+/**
+ * Full synchronous importer (only for manual fallback; chunked AJAX is preferred).
+ */
+function jt_import_all_products_to_woocommerce( $force_update = false ) {
+	if ( ! class_exists( 'WooCommerce' ) || ! class_exists( 'WC_Product_Simple' ) ) {
+		return array(
+			'ok'       => false,
+			'message'  => 'WooCommerce plugin must be installed and activated first.',
+			'imported' => 0,
+			'updated'  => 0,
+			'total'    => 0,
+		);
+	}
+	if ( function_exists( 'set_time_limit' ) ) {
+		@set_time_limit( 300 );
+	}
+	$items    = jt_get_starter_products_data();
+	$term_ids = jt_ensure_wc_categories_with_thumbs( $force_update );
+	$imported = 0;
+	$updated  = 0;
+	foreach ( $items as $item ) {
+		$res = jt_sync_single_wc_product_item( $item, $term_ids, $force_update );
+		if ( 'imported' === $res ) {
+			$imported++;
+		} elseif ( 'updated' === $res ) {
+			$updated++;
+		}
+	}
+	update_option( 'jt_wc_products_imported_v2', 1 );
+	return array(
 		'ok'       => true,
-		'message'  => sprintf( 'Synced %d unstitched suits (%d newly imported, %d updated) into WooCommerce.', count( $items ), $imported, $updated ),
+		'message'  => sprintf( 'Synced %d unstitched suits (%d imported, %d updated) into WooCommerce.', count( $items ), $imported, $updated ),
 		'imported' => $imported,
 		'updated'  => $updated,
 		'total'    => count( $items ),
@@ -559,23 +615,108 @@ function jt_import_all_products_to_woocommerce( $force_update = false ) {
 }
 
 /**
- * Auto-import all 34 products once when WooCommerce is active and products haven't been imported yet.
+ * Deduplicate & clean Shop to exact 34 separate suits (trashes duplicate SKU/title copies & extra dummy products).
  */
-function jt_maybe_auto_import_wc_products() {
-	if ( ! is_admin() || wp_doing_ajax() ) {
-		return;
+function jt_cleanup_duplicate_wc_products( $trash_non_catalog = true ) {
+	if ( ! class_exists( 'WooCommerce' ) ) {
+		return array( 'ok' => false, 'message' => 'WooCommerce not active', 'trashed' => 0, 'remaining' => 0 );
 	}
-	if ( ! class_exists( 'WooCommerce' ) || ! function_exists( 'wc_get_products' ) ) {
-		return;
+
+	$starter        = jt_get_starter_products_data();
+	$valid_skus     = array();
+	$valid_slugs    = array();
+	$valid_names    = array();
+	foreach ( $starter as $it ) {
+		if ( ! empty( $it['sku'] ) ) {
+			$valid_skus[ strtolower( $it['sku'] ) ] = true;
+		}
+		$valid_slugs[ $it['slug'] ]                  = true;
+		$valid_names[ strtolower( $it['name'] ) ]    = true;
 	}
-	if ( get_option( 'jt_wc_products_imported_v2' ) ) {
-		return;
+
+	$all_posts = get_posts(
+		array(
+			'post_type'      => 'product',
+			'post_status'    => array( 'publish', 'draft', 'pending', 'private' ),
+			'posts_per_page' => -1,
+			'orderby'        => 'ID',
+			'order'          => 'ASC',
+		)
+	);
+
+	$seen_canonical = array();
+	$trashed        = 0;
+
+	foreach ( $all_posts as $p ) {
+		$sku       = strtolower( trim( (string) get_post_meta( $p->ID, '_sku', true ) ) );
+		$slug      = $p->post_name;
+		$base_slug = preg_replace( '/-\d+$/', '', $slug );
+		$title_key = strtolower( trim( $p->post_title ) );
+
+		$is_canonical = ( isset( $valid_slugs[ $slug ] ) || isset( $valid_slugs[ $base_slug ] ) || ( $sku && isset( $valid_skus[ $sku ] ) ) || isset( $valid_names[ $title_key ] ) );
+
+		if ( ! $is_canonical ) {
+			if ( $trash_non_catalog ) {
+				wp_trash_post( $p->ID );
+				$trashed++;
+			}
+			continue;
+		}
+
+		$canon_key = $sku ? ( 'sku:' . $sku ) : ( 'title:' . $title_key );
+		if ( isset( $seen_canonical[ $canon_key ] ) ) {
+			wp_trash_post( $p->ID );
+			$trashed++;
+		} else {
+			$seen_canonical[ $canon_key ] = $p->ID;
+		}
 	}
-	$published = wc_get_products( array( 'status' => 'publish', 'limit' => 1, 'return' => 'ids' ) );
-	if ( empty( $published ) ) {
-		jt_import_all_products_to_woocommerce( false );
-	} else {
-		update_option( 'jt_wc_products_imported_v2', 1 );
+
+	if ( function_exists( 'wc_delete_product_transients' ) ) {
+		wc_delete_product_transients();
 	}
+
+	$remaining = count(
+		get_posts(
+			array(
+				'post_type'      => 'product',
+				'post_status'    => 'publish',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+			)
+		)
+	);
+
+	return array(
+		'ok'        => true,
+		'message'   => sprintf( 'Cleaned %d duplicate/extra items. Published Shop count is now %d.', $trashed, $remaining ),
+		'trashed'   => $trashed,
+		'remaining' => $remaining,
+	);
 }
-add_action( 'admin_init', 'jt_maybe_auto_import_wc_products', 20 );
+
+/**
+ * AJAX handlers for timeout-safe 5-by-5 batch import and catalog deduplication.
+ */
+function jt_ajax_import_batch() {
+	check_ajax_referer( 'jt_setup_batch_nonce', 'nonce' );
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( array( 'message' => 'Permission denied' ), 403 );
+	}
+	$offset = isset( $_POST['offset'] ) ? absint( $_POST['offset'] ) : 0;
+	$force  = ! empty( $_POST['force'] );
+	$res    = jt_import_wc_batch( $offset, 5, $force );
+	wp_send_json_success( $res );
+}
+add_action( 'wp_ajax_jt_import_batch', 'jt_ajax_import_batch' );
+
+function jt_ajax_cleanup_duplicates() {
+	check_ajax_referer( 'jt_setup_batch_nonce', 'nonce' );
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_send_json_error( array( 'message' => 'Permission denied' ), 403 );
+	}
+	$res = jt_cleanup_duplicate_wc_products( true );
+	wp_send_json_success( $res );
+}
+add_action( 'wp_ajax_jt_cleanup_duplicates', 'jt_ajax_cleanup_duplicates' );
+

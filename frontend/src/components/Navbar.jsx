@@ -60,7 +60,7 @@ export function Navbar() {
               <img
                 src="/logo.png"
                 alt="JT Collections — Your Identity, Our Design"
-                className="h-14 sm:h-16 md:h-[70px] w-auto object-contain transition-transform duration-200 hover:scale-[1.02]"
+                className="h-14 sm:h-16 md:h-[80px] w-auto max-w-[230px] object-contain transition-transform duration-200 hover:scale-[1.02]"
               />
             </Link>
           </div>

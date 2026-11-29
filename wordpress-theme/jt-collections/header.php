@@ -20,7 +20,7 @@ $announcement = get_theme_mod(
 $phone        = get_theme_mod( 'jt_contact_phone', '+92 300 1234567' );
 $cart_url     = function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' );
 $account_url  = home_url( '/contact/' );
-$cart_count   = ( class_exists( 'WooCommerce' ) && WC()->cart ) ? WC()->cart->get_cart_contents_count() : 0;
+$cart_count   = ( function_exists( 'WC' ) && WC() && WC()->cart ) ? WC()->cart->get_cart_contents_count() : 0;
 ?>
 <!doctype html>
 <html <?php language_attributes(); ?>>

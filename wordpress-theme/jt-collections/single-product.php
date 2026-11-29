@@ -19,10 +19,19 @@ $product_data = null;
 $wc_product   = null;
 
 if ( class_exists( 'WooCommerce' ) && is_singular( 'product' ) ) {
-	global $post;
-	$wc_product = wc_get_product( $post->ID );
-	if ( $wc_product ) {
-		$product_data = jt_normalize_wc_product( $wc_product );
+	if ( have_posts() ) {
+		while ( have_posts() ) {
+			the_post();
+			global $post, $product;
+			if ( function_exists( 'wc_setup_product_data' ) && $post ) {
+				wc_setup_product_data( $post );
+			}
+			$wc_product = ( isset( $post->ID ) && function_exists( 'wc_get_product' ) ) ? wc_get_product( $post->ID ) : null;
+			if ( $wc_product instanceof WC_Product ) {
+				$product      = $wc_product;
+				$product_data = jt_normalize_wc_product( $wc_product );
+			}
+		}
 	}
 }
 
@@ -164,9 +173,13 @@ $related = array_values(
 					</div>
 				<?php endif; ?>
 
-				<?php if ( $wc_product && class_exists( 'WooCommerce' ) ) : ?>
+				<?php if ( ( $wc_product instanceof WC_Product ) && class_exists( 'WooCommerce' ) ) : ?>
 					<div class="jt-wc-native-cart">
-						<?php woocommerce_template_single_add_to_cart(); ?>
+						<?php
+						if ( $wc_product->is_purchasable() && function_exists( 'woocommerce_template_single_add_to_cart' ) ) {
+							woocommerce_template_single_add_to_cart();
+						}
+						?>
 						<?php if ( $wc_product->is_in_stock() && $wc_product->is_type( 'simple' ) && null !== $product_data['price'] ) : ?>
 							<button
 								type="button"

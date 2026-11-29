@@ -25,11 +25,14 @@
 		display: inline-flex;
 	}
 	.jt-header-inner.jt-header-top-grid {
-		min-height: 70px;
+		min-height: 76px;
 	}
 	.jt-brand-logo,
-	.jt-custom-logo img {
-		height: 54px;
+	.jt-custom-logo img,
+	.jt-site-header img.custom-logo {
+		height: 66px !important;
+		max-height: 68px !important;
+		max-width: 200px !important;
 	}
 }
 
@@ -60,12 +63,21 @@
 		padding: 0 14px;
 	}
 	.jt-header-inner.jt-header-top-grid {
-		min-height: 62px;
+		min-height: 68px;
 		gap: 6px;
 	}
 	.jt-brand-logo,
-	.jt-custom-logo img {
-		height: 48px;
+	.jt-custom-logo img,
+	.jt-site-header img.custom-logo {
+		height: 56px !important;
+		max-height: 58px !important;
+		max-width: 170px !important;
+	}
+	.jt-mobile-drawer-head .jt-custom-logo img,
+	.jt-mobile-logo {
+		height: 48px !important;
+		max-height: 50px !important;
+		max-width: 150px !important;
 	}
 	.jt-product-hover-img {
 		display: none;

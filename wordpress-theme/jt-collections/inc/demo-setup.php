@@ -177,9 +177,8 @@ function jt_provision_theme_defaults( $force = false ) {
 	if ( function_exists( 'jt_ensure_overrides_table' ) ) {
 		jt_ensure_overrides_table();
 	}
-	if ( class_exists( 'WooCommerce' ) && function_exists( 'jt_import_all_products_to_woocommerce' ) ) {
-		jt_import_all_products_to_woocommerce( $force );
-	}
+	// Do NOT run synchronous 34-image resizing inside theme switch (causes shared hosting timeouts).
+	// Admins run fast 5-by-5 AJAX batch sync & duplicate cleanup right on Appearance -> JT Theme Setup.
 	flush_rewrite_rules();
 }
 
@@ -187,6 +186,22 @@ function jt_on_theme_switch() {
 	jt_provision_theme_defaults( false );
 }
 add_action( 'after_switch_theme', 'jt_on_theme_switch' );
+
+function jt_admin_setup_notice() {
+	if ( ! current_user_can( 'manage_options' ) || ! class_exists( 'WooCommerce' ) ) {
+		return;
+	}
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( $screen && false !== strpos( (string) $screen->id, 'jt-theme-setup' ) ) {
+		return;
+	}
+	$counts = wp_count_posts( 'product' );
+	$pub    = isset( $counts->publish ) ? (int) $counts->publish : 0;
+	if ( 34 !== $pub ) {
+		echo '<div class="notice notice-info is-dismissible"><p><strong>JT Collections:</strong> Currently <strong>' . esc_html( $pub ) . '</strong> products published in WooCommerce (target: <strong>34</strong> unique unstitched suits). Open <a href="' . esc_url( admin_url( 'themes.php?page=jt-theme-setup' ) ) . '"><strong>Appearance &rarr; JT Theme Setup</strong></a> to clean duplicates or batch-sync all 34 suits in seconds.</p></div>';
+	}
+}
+add_action( 'admin_notices', 'jt_admin_setup_notice' );
 
 function jt_add_theme_setup_page() {
 	add_theme_page(
@@ -202,39 +217,107 @@ add_action( 'admin_menu', 'jt_add_theme_setup_page' );
 function jt_render_theme_setup_page() {
 	if ( isset( $_POST['jt_resync_defaults'] ) && check_admin_referer( 'jt_resync_action', 'jt_resync_nonce' ) ) {
 		jt_provision_theme_defaults( true );
-		echo '<div class="notice notice-success is-dismissible"><p><strong>JT Collections:</strong> Pages, Appearance Menus, Unstitched WooCommerce categories, and all 34 catalog products synced!</p></div>';
-	}
-	if ( isset( $_POST['jt_import_wc_only'] ) && check_admin_referer( 'jt_resync_action', 'jt_resync_nonce' ) ) {
-		$res = function_exists( 'jt_import_all_products_to_woocommerce' ) ? jt_import_all_products_to_woocommerce( true ) : array( 'ok' => false, 'message' => 'Importer unavailable' );
-		$cls = ! empty( $res['ok'] ) ? 'notice-success' : 'notice-warning';
-		echo '<div class="notice ' . esc_attr( $cls ) . ' is-dismissible"><p><strong>JT Collections:</strong> ' . esc_html( $res['message'] ) . '</p></div>';
+		echo '<div class="notice notice-success is-dismissible"><p><strong>JT Collections:</strong> Pages, Appearance Menus, and Unstitched Categories synced cleanly!</p></div>';
 	}
 	$locations   = get_nav_menu_locations();
 	$wc_active   = class_exists( 'WooCommerce' );
-	$wc_count    = $wc_active && function_exists( 'wc_get_products' ) ? count( wc_get_products( array( 'status' => 'publish', 'limit' => -1, 'return' => 'ids' ) ) ) : 0;
+	$counts      = $wc_active ? wp_count_posts( 'product' ) : null;
+	$wc_count    = ( $counts && isset( $counts->publish ) ) ? (int) $counts->publish : 0;
+	$batch_nonce = wp_create_nonce( 'jt_setup_batch_nonce' );
 	?>
 	<div class="wrap">
 		<h1>JT Collections — Unstitched Store WordPress &amp; WooCommerce Setup</h1>
-		<div style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:20px;max-width:820px;margin-top:16px;">
+		<div style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:20px;max-width:860px;margin-top:16px;">
 			<table class="widefat striped" style="margin-bottom:20px;">
 				<tbody>
 					<tr><td><strong>Appearance &rarr; Menus Support</strong></td><td><?php echo current_theme_supports( 'menus' ) ? '✅ Enabled' : '❌ Missing'; ?></td></tr>
 					<tr><td><strong>Primary Header Menu</strong></td><td><?php echo ! empty( $locations['primary'] ) ? '✅ Assigned' : '⚠️ Fallback active'; ?></td></tr>
 					<tr><td><strong>WooCommerce Plugin</strong></td><td><?php echo $wc_active ? '✅ Active' : '⚠️ Not Installed / Inactive'; ?></td></tr>
-					<tr><td><strong>Published WooCommerce Products</strong></td><td><strong><?php echo esc_html( $wc_count ); ?></strong> / 34 Unstitched Designs</td></tr>
+					<tr><td><strong>Published WooCommerce Products</strong></td><td><strong id="jt-setup-wc-count"><?php echo esc_html( $wc_count ); ?></strong> / 34 Unstitched Designs</td></tr>
 					<tr><td><strong>WooCommerce Categories</strong></td><td>Dhanak (<code>/product-category/dhanak/</code>), Khaddar, Linen, Karandi</td></tr>
 					<tr><td><strong>Product Showcase Video Asset</strong></td><td><code><?php echo esc_html( JT_THEME_URI . '/assets/videos/jt-fashion-showcase.mp4' ); ?></code></td></tr>
 					<tr><td><strong>Headless React REST API</strong></td><td><code><?php echo esc_html( rest_url( 'jt/v1/catalog' ) ); ?></code></td></tr>
 				</tbody>
 			</table>
+
+			<div style="padding:14px;background:#faf8f5;border:1px solid #e7e2da;border-radius:8px;margin-bottom:18px;">
+				<h3 style="margin-top:0;">One-Click Timeout-Safe Catalog Tools</h3>
+				<div style="display:flex;flex-wrap:wrap;gap:10px;">
+					<button type="button" id="jt-batch-import-btn" class="button button-primary button-hero">Import / Update All 34 Unstitched Suits (Batch AJAX)</button>
+					<button type="button" id="jt-dedup-clean-btn" class="button button-secondary button-hero">Remove Duplicates &rarr; Keep Exact 34 Suits Only</button>
+				</div>
+				<div id="jt-batch-progress" style="margin-top:12px;font-weight:600;color:#4c1d95;"></div>
+			</div>
+
 			<form method="post" style="display:flex;flex-wrap:wrap;gap:10px;">
 				<?php wp_nonce_field( 'jt_resync_action', 'jt_resync_nonce' ); ?>
-				<button type="submit" name="jt_import_wc_only" value="1" class="button button-primary button-hero">Import / Update All 34 Unstitched Suits into WooCommerce</button>
-				<button type="submit" name="jt_resync_defaults" value="1" class="button button-secondary button-hero">Sync Menus, Pages, Categories &amp; Products</button>
+				<button type="submit" name="jt_resync_defaults" value="1" class="button button-secondary button-hero">Sync Header Menus, Pages &amp; Categories</button>
 				<a href="<?php echo esc_url( admin_url( 'themes.php?page=jt-catalog-manager' ) ); ?>" class="button button-secondary button-hero">Manage Suit Prices &amp; Multiple Pictures</a>
 				<a href="<?php echo esc_url( admin_url( 'nav-menus.php' ) ); ?>" class="button button-secondary button-hero">Open Appearance &rarr; Menus</a>
 			</form>
 		</div>
 	</div>
+
+	<script>
+	(function($){
+		var nonce = <?php echo wp_json_encode( $batch_nonce ); ?>;
+		var ajaxUrl = <?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>;
+		var $prog = $('#jt-batch-progress');
+
+		function runBatch(offset) {
+			$.post(ajaxUrl, {
+				action: 'jt_import_batch',
+				nonce: nonce,
+				offset: offset,
+				force: 1
+			}).done(function(res){
+				if (!res || !res.success || !res.data || !res.data.ok) {
+					$prog.css('color', '#dc2626').text((res && res.data && res.data.message) ? res.data.message : 'Batch error.');
+					$('#jt-batch-import-btn').prop('disabled', false);
+					return;
+				}
+				var d = res.data;
+				$prog.css('color', '#4c1d95').text('Synced ' + d.nextOffset + ' of ' + d.total + ' unstitched suits...');
+				if (!d.done) {
+					runBatch(d.nextOffset);
+				} else {
+					$('#jt-batch-import-btn').prop('disabled', false);
+					$prog.css('color', '#047857').text('All ' + d.total + ' unstitched suits & images synced into WooCommerce! Running cleanup check...');
+					runDedup();
+				}
+			}).fail(function(){
+				$('#jt-batch-import-btn').prop('disabled', false);
+				$prog.css('color', '#dc2626').text('Request failed — please retry.');
+			});
+		}
+
+		function runDedup() {
+			$.post(ajaxUrl, {
+				action: 'jt_cleanup_duplicates',
+				nonce: nonce
+			}).done(function(res){
+				$('#jt-dedup-clean-btn').prop('disabled', false);
+				if (res && res.success && res.data) {
+					$('#jt-setup-wc-count').text(res.data.remaining);
+					$prog.css('color', '#047857').text(res.data.message);
+				}
+			}).fail(function(){
+				$('#jt-dedup-clean-btn').prop('disabled', false);
+			});
+		}
+
+		$('#jt-batch-import-btn').on('click', function(){
+			$(this).prop('disabled', true);
+			$prog.css('color', '#4c1d95').text('Starting batch import (5 suits at a time)...');
+			runBatch(0);
+		});
+
+		$('#jt-dedup-clean-btn').on('click', function(){
+			$(this).prop('disabled', true);
+			$prog.css('color', '#4c1d95').text('Removing duplicate and extra non-catalog items...');
+			runDedup();
+		});
+	})(jQuery);
+	</script>
 	<?php
 }
