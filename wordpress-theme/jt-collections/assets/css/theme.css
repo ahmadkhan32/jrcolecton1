@@ -1471,3 +1471,224 @@ a {
 	padding: 48px 24px;
 	text-align: center;
 }
+
+/* Product Media Tabs, Video Player & Customer Reviews */
+.jt-gallery-main {
+	position: relative;
+}
+
+.jt-media-tabs {
+	position: absolute;
+	top: 14px;
+	left: 14px;
+	z-index: 5;
+	display: inline-flex;
+	gap: 4px;
+	padding: 4px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.95);
+	border: 1px solid var(--jt-border);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.jt-media-tab {
+	border: none;
+	background: transparent;
+	padding: 6px 12px;
+	border-radius: 999px;
+	font-size: 11.5px;
+	font-weight: 700;
+	color: var(--jt-muted);
+	cursor: pointer;
+}
+
+.jt-media-tab.is-active {
+	background: var(--jt-primary-dark);
+	color: #fff;
+}
+
+.jt-video-wrap {
+	width: 100%;
+	height: 100%;
+	background: #0f071c;
+	border-radius: 14px;
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.jt-video-wrap video {
+	width: 100%;
+	height: 100%;
+	max-height: 620px;
+	object-fit: contain;
+}
+
+.jt-video-thumb-btn {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	background: var(--jt-primary-dark);
+	color: #fff;
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	line-height: 1.15;
+	text-align: center;
+}
+
+.jt-video-play-icon {
+	color: #f3d078;
+	font-size: 15px;
+}
+
+.jt-badge-rating {
+	background: #fffbeb;
+	color: #b45309;
+	border: 1px solid #fde68a;
+}
+
+.jt-reviews-section {
+	margin-top: 68px;
+	padding-top: 52px;
+	border-top: 1px solid var(--jt-border);
+}
+
+.jt-reviews-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	gap: 36px;
+	align-items: start;
+}
+
+.jt-rating-summary {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	background: var(--jt-ivory);
+	border: 1px solid var(--jt-border);
+	border-radius: 16px;
+	padding: 18px;
+	margin: 16px 0 22px;
+}
+
+.jt-rating-score {
+	text-align: center;
+	padding-right: 18px;
+	border-right: 1px solid var(--jt-border);
+	min-width: 92px;
+}
+
+.jt-rating-score strong {
+	font-size: 2rem;
+	color: var(--jt-primary-dark);
+	display: block;
+	line-height: 1;
+}
+
+.jt-rating-score span {
+	font-size: 11px;
+	color: var(--jt-muted);
+}
+
+.jt-rating-summary p {
+	margin: 0;
+	font-size: 13px;
+	color: var(--jt-muted);
+}
+
+.jt-stars {
+	color: #d97706;
+	font-size: 14px;
+	letter-spacing: 1px;
+}
+
+.jt-review-form {
+	background: var(--jt-ivory);
+	border: 1px solid var(--jt-border);
+	border-radius: 18px;
+	padding: 20px;
+	display: grid;
+	gap: 12px;
+}
+
+.jt-review-form h3 {
+	margin: 0 0 4px;
+	font-family: "Cormorant Garamond", Georgia, serif;
+	font-size: 1.5rem;
+}
+
+.jt-review-form label {
+	display: grid;
+	gap: 5px;
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--jt-text);
+}
+
+.jt-review-form input,
+.jt-review-form select,
+.jt-review-form textarea {
+	width: 100%;
+	padding: 9px 12px;
+	border-radius: 10px;
+	border: 1px solid var(--jt-border);
+	background: #fff;
+	font-size: 13.5px;
+}
+
+.jt-reviews-list {
+	display: grid;
+	gap: 14px;
+}
+
+.jt-review-card {
+	background: #fff;
+	border: 1px solid var(--jt-border);
+	border-radius: 16px;
+	padding: 18px;
+}
+
+.jt-review-head {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 10px;
+	margin-bottom: 8px;
+}
+
+.jt-verified-pill {
+	display: inline-block;
+	margin-left: 6px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+	background: #ecfdf5;
+	color: #047857;
+	border: 1px solid #a7f3d0;
+}
+
+.jt-review-meta {
+	font-size: 12px;
+	color: var(--jt-muted);
+	margin-top: 2px;
+}
+
+.jt-review-card p {
+	margin: 0;
+	font-size: 14px;
+	color: var(--jt-text);
+	line-height: 1.55;
+}
+
+@media (max-width: 900px) {
+	.jt-reviews-grid {
+		grid-template-columns: 1fr;
+	}
+}

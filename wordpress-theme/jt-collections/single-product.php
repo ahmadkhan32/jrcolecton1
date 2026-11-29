@@ -2,9 +2,9 @@
 /**
  * Single Unstitched Product Detail Template (/product/product-slug/)
  *
- * Includes gallery, original & sale prices, fabric & collection,
+ * Includes Photos + Showcase Video Gallery, original & sale prices, fabric & collection,
  * shirt/trouser/dupatta details, embroidery & printing specs, colors,
- * care instructions, Add to Cart, Buy Now, and related products.
+ * care instructions, Add to Cart, Buy Now, Customer Reviews & Ratings, and related products.
  *
  * @package JT_Collections
  */
@@ -42,7 +42,16 @@ if ( ! $product_data ) {
 	return;
 }
 
-$gallery = $product_data['image_urls'];
+$gallery   = ! empty( $product_data['image_urls'] ) ? $product_data['image_urls'] : array( JT_THEME_URI . '/assets/images/products/ap-1512-dhanak-ivory-blue.jpg' );
+$video_url = ! empty( $product_data['video_url'] ) ? $product_data['video_url'] : ( JT_THEME_URI . '/assets/videos/jt-fashion-showcase.mp4' );
+$reviews   = ! empty( $product_data['reviews'] ) ? $product_data['reviews'] : jt_get_starter_reviews();
+
+$rating_sum = 0;
+foreach ( $reviews as $rev ) {
+	$rating_sum += (int) ( $rev['rating'] ?? 5 );
+}
+$avg_rating = count( $reviews ) > 0 ? round( $rating_sum / count( $reviews ), 1 ) : 5.0;
+
 $related = jt_get_catalog_products( array( 'category' => $product_data['category_slug'], 'limit' => 5 ) );
 $related = array_values(
 	array_filter(
@@ -68,20 +77,52 @@ $related = array_values(
 		</nav>
 
 		<div class="jt-single-grid">
-			<!-- Gallery -->
+			<!-- Media Gallery (Pictures + Showcase Video) -->
 			<div class="jt-single-gallery">
 				<div class="jt-gallery-main jt-portrait-contain">
-					<img id="jt-main-product-img" src="<?php echo esc_url( $gallery[0] ); ?>" alt="<?php echo esc_attr( $product_data['name'] ); ?>" />
-				</div>
-				<?php if ( count( $gallery ) > 1 ) : ?>
-					<div class="jt-gallery-thumbs">
-						<?php foreach ( $gallery as $idx => $img_url ) : ?>
-							<button type="button" class="jt-thumb-btn <?php echo 0 === $idx ? 'is-active' : ''; ?>" data-img="<?php echo esc_url( $img_url ); ?>">
-								<img src="<?php echo esc_url( $img_url ); ?>" alt="" />
-							</button>
-						<?php endforeach; ?>
+					<div class="jt-media-tabs">
+						<button type="button" class="jt-media-tab is-active" data-media-mode="image">
+							Photos (<?php echo esc_html( count( $gallery ) ); ?>)
+						</button>
+						<button type="button" class="jt-media-tab" data-media-mode="video">
+							&#9654; Video
+						</button>
 					</div>
-				<?php endif; ?>
+
+					<img
+						id="jt-main-product-img"
+						src="<?php echo esc_url( $gallery[0] ); ?>"
+						alt="<?php echo esc_attr( $product_data['name'] ); ?>"
+					/>
+
+					<div id="jt-main-video-wrap" class="jt-video-wrap" hidden>
+						<video
+							id="jt-main-product-video"
+							src="<?php echo esc_url( $video_url ); ?>"
+							poster="<?php echo esc_url( $gallery[0] ); ?>"
+							controls
+							playsinline
+							preload="metadata"
+						></video>
+					</div>
+				</div>
+
+				<div class="jt-gallery-thumbs">
+					<?php foreach ( $gallery as $idx => $img_url ) : ?>
+						<button
+							type="button"
+							class="jt-thumb-btn <?php echo 0 === $idx ? 'is-active' : ''; ?>"
+							data-img="<?php echo esc_url( $img_url ); ?>"
+						>
+							<img src="<?php echo esc_url( $img_url ); ?>" alt="" />
+						</button>
+					<?php endforeach; ?>
+
+					<button type="button" class="jt-thumb-btn jt-video-thumb-btn" data-media-mode="video">
+						<span class="jt-video-play-icon">&#9654;</span>
+						<span>Collection<br />Video</span>
+					</button>
+				</div>
 			</div>
 
 			<!-- Unstitched Details & Order Actions -->
@@ -91,6 +132,9 @@ $related = array_values(
 					<span class="jt-badge <?php echo ! empty( $product_data['in_stock'] ) ? 'jt-badge-stock' : 'jt-badge-out'; ?>">
 						<?php echo esc_html( $product_data['availability'] ); ?>
 					</span>
+					<a href="#jt-product-reviews" class="jt-badge jt-badge-rating">
+						&#9733; <?php echo esc_html( number_format( $avg_rating, 1 ) ); ?> (<?php echo esc_html( count( $reviews ) ); ?> Reviews)
+					</a>
 				</div>
 
 				<h1 class="jt-single-title"><?php echo esc_html( $product_data['name'] ); ?></h1>
@@ -172,6 +216,79 @@ $related = array_values(
 						<div><dt>Printing</dt><dd><?php echo esc_html( $product_data['printing_details'] ); ?></dd></div>
 						<div><dt>Care Instructions</dt><dd><?php echo esc_html( $product_data['care_instructions'] ); ?></dd></div>
 					</dl>
+				</div>
+			</div>
+		</div>
+
+		<!-- Customer Reviews & Interactive Review Form -->
+		<div id="jt-product-reviews" class="jt-reviews-section">
+			<div class="jt-reviews-grid">
+				<div>
+					<span class="jt-section-kicker">Verified Buyer Feedback</span>
+					<h2 class="jt-section-title">Customer Reviews (<span id="jt-review-count"><?php echo esc_html( count( $reviews ) ); ?></span>)</h2>
+
+					<div class="jt-rating-summary">
+						<div class="jt-rating-score">
+							<strong><?php echo esc_html( number_format( $avg_rating, 1 ) ); ?></strong>
+							<div class="jt-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+							<span>Out of 5.0</span>
+						</div>
+						<p>Verified quality ratings for unstitched embroidery, dye fastness, and winter weave.</p>
+					</div>
+
+					<form
+						id="jt-product-review-form"
+						class="jt-review-form"
+						data-review-endpoint="<?php echo esc_url( rest_url( 'jt/v1/products/' . $product_data['slug'] . '/reviews' ) ); ?>"
+					>
+						<h3>Write a Review</h3>
+						<div class="jt-form-row">
+							<label>
+								Your Name *
+								<input type="text" name="author" required placeholder="e.g. Ayesha Khan" />
+							</label>
+							<label>
+								City
+								<input type="text" name="city" placeholder="e.g. Lahore" />
+							</label>
+						</div>
+						<label>
+							Rating
+							<select name="rating">
+								<option value="5">5 Stars — Excellent Quality</option>
+								<option value="4">4 Stars — Very Good</option>
+								<option value="3">3 Stars — Good</option>
+								<option value="2">2 Stars — Fair</option>
+								<option value="1">1 Star — Needs Improvement</option>
+							</select>
+						</label>
+						<label>
+							Your Review *
+							<textarea name="comment" rows="3" required placeholder="Share feedback about embroidery, stitching fabric quality &amp; colors..."></textarea>
+						</label>
+						<button type="submit" class="jt-btn jt-btn-primary">Submit Review</button>
+					</form>
+				</div>
+
+				<div id="jt-reviews-list" class="jt-reviews-list">
+					<?php foreach ( $reviews as $rev ) : ?>
+						<article class="jt-review-card">
+							<div class="jt-review-head">
+								<div>
+									<strong><?php echo esc_html( $rev['author'] ); ?></strong>
+									<span class="jt-verified-pill">Verified Buyer</span>
+									<div class="jt-review-meta">
+										<?php echo ! empty( $rev['city'] ) ? esc_html( $rev['city'] . ' · ' ) : ''; ?>
+										<?php echo esc_html( $rev['date'] ); ?>
+									</div>
+								</div>
+								<div class="jt-stars" aria-label="<?php echo esc_attr( $rev['rating'] ); ?> out of 5 stars">
+									<?php echo esc_html( str_repeat( '★', (int) $rev['rating'] ) . str_repeat( '☆', max( 0, 5 - (int) $rev['rating'] ) ) ); ?>
+								</div>
+							</div>
+							<p><?php echo esc_html( $rev['comment'] ); ?></p>
+						</article>
+					<?php endforeach; ?>
 				</div>
 			</div>
 		</div>

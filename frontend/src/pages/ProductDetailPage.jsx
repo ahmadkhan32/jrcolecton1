@@ -1,14 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   Check,
+  Film,
   Maximize2,
   MessageCircle,
   Minus,
+  PlayCircle,
   Plus,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
+  Star,
   Truck,
   X,
 } from 'lucide-react';
@@ -16,11 +19,11 @@ import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { ProductCard } from '../components/ProductCard';
 import { useStore } from '../hooks/useStore';
-import { formatPKR } from '../data/catalog';
+import { formatPKR, getProductVideoUrl } from '../data/catalog';
 
 export function ProductDetailPage() {
   const { slug } = useParams();
-  const { products, addToCart } = useStore();
+  const { products, addToCart, getProductReviews, addProductReview } = useStore();
   const navigate = useNavigate();
 
   const product = products.find((p) => p.slug === slug) || products[0];
@@ -28,12 +31,27 @@ export function ProductDetailPage() {
     .filter((p) => p.category_slug === product.category_slug && p.id !== product.id)
     .slice(0, 4);
 
+  const videoUrl = getProductVideoUrl(product);
+  const reviews = useMemo(() => getProductReviews(product), [product, getProductReviews]);
+  const avgRating = useMemo(() => {
+    if (!reviews.length) return 5.0;
+    const total = reviews.reduce((sum, r) => sum + (Number(r.rating) || 5), 0);
+    return Number((total / reviews.length).toFixed(1));
+  }, [reviews]);
+
+  const [mediaMode, setMediaMode] = useState('image'); // 'image' | 'video'
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [selectedColor, setSelectedColor] = useState(product.colors[0] || 'As Shown');
   const [quantity, setQuantity] = useState(1);
   const [zoomOpen, setZoomOpen] = useState(false);
 
+  const [revAuthor, setRevAuthor] = useState('');
+  const [revCity, setRevCity] = useState('');
+  const [revRating, setRevRating] = useState(5);
+  const [revComment, setRevComment] = useState('');
+
   useEffect(() => {
+    setMediaMode('image');
     setActiveImageIdx(0);
     setSelectedColor(product.colors[0] || 'As Shown');
     setQuantity(1);
@@ -44,6 +62,21 @@ export function ProductDetailPage() {
     if (!product.in_stock || product.price === null) return;
     addToCart(product, { color: selectedColor, quantity }, false);
     navigate('/checkout/');
+  };
+
+  const handleReviewSubmit = async (e) => {
+    e.preventDefault();
+    if (!revComment.trim()) return;
+    await addProductReview(product.slug, {
+      author: revAuthor,
+      city: revCity,
+      rating: revRating,
+      comment: revComment,
+    });
+    setRevAuthor('');
+    setRevCity('');
+    setRevRating(5);
+    setRevComment('');
   };
 
   return (
@@ -57,7 +90,7 @@ export function ProductDetailPage() {
             <span>/</span>
             <Link to="/shop/" className="hover:text-plum-700">Shop</Link>
             <span>/</span>
-            <Link to={`/shop/?category=${product.category_slug}`} className="hover:text-plum-700">
+            <Link to={`/product-category/${product.category_slug}/`} className="hover:text-plum-700">
               {product.category}
             </Link>
             <span>/</span>
@@ -65,42 +98,97 @@ export function ProductDetailPage() {
           </nav>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
-            {/* Gallery */}
+            {/* Gallery (Pictures + Showcase Video) */}
             <div className="lg:col-span-6">
               <div className="relative aspect-[3/4] rounded-2xl overflow-hidden border border-stone-border bg-white p-2">
-                <img
-                  src={product.image_urls[activeImageIdx] || product.image_urls[0]}
-                  alt={`${product.code} — ${product.name}`}
-                  className="w-full h-full object-contain"
-                />
-                <button
-                  type="button"
-                  onClick={() => setZoomOpen(true)}
-                  aria-label="Zoom product image"
-                  className="absolute bottom-4 right-4 bg-white/95 hover:bg-plum-950 hover:text-white border border-stone-border rounded-full p-2.5 shadow-md transition-colors cursor-pointer"
-                >
-                  <Maximize2 size={16} />
-                </button>
+                {mediaMode === 'video' ? (
+                  <video
+                    key={videoUrl}
+                    src={videoUrl}
+                    poster={product.image_urls[activeImageIdx] || product.image_urls[0]}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    className="w-full h-full object-contain bg-slate-950 rounded-xl"
+                  />
+                ) : (
+                  <>
+                    <img
+                      src={product.image_urls[activeImageIdx] || product.image_urls[0]}
+                      alt={`${product.code} — ${product.name}`}
+                      className="w-full h-full object-contain"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setZoomOpen(true)}
+                      aria-label="Zoom product image"
+                      className="absolute bottom-4 right-4 bg-white/95 hover:bg-plum-950 hover:text-white border border-stone-border rounded-full p-2.5 shadow-md transition-colors cursor-pointer"
+                    >
+                      <Maximize2 size={16} />
+                    </button>
+                  </>
+                )}
+
+                <div className="absolute top-4 left-4 flex items-center gap-1.5 bg-white/95 backdrop-blur-sm border border-stone-border rounded-full p-1 shadow-sm">
+                  <button
+                    type="button"
+                    onClick={() => setMediaMode('image')}
+                    className={`px-3 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
+                      mediaMode === 'image'
+                        ? 'bg-plum-950 text-white'
+                        : 'text-slate-700 hover:text-plum-700'
+                    }`}
+                  >
+                    Photos ({product.image_urls.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMediaMode('video')}
+                    className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
+                      mediaMode === 'video'
+                        ? 'bg-plum-950 text-white'
+                        : 'text-slate-700 hover:text-plum-700'
+                    }`}
+                  >
+                    <PlayCircle size={13} /> Video
+                  </button>
+                </div>
               </div>
 
-              {product.image_urls.length > 1 && (
-                <div className="flex gap-3 mt-3">
-                  {product.image_urls.map((img, idx) => (
-                    <button
-                      key={img + idx}
-                      type="button"
-                      onClick={() => setActiveImageIdx(idx)}
-                      className={`w-20 h-24 rounded-xl overflow-hidden border-2 bg-white p-1 cursor-pointer transition-all ${
-                        activeImageIdx === idx
-                          ? 'border-plum-700 ring-2 ring-plum-100'
-                          : 'border-stone-border opacity-75 hover:opacity-100'
-                      }`}
-                    >
-                      <img src={img} alt="" className="w-full h-full object-contain" />
-                    </button>
-                  ))}
-                </div>
-              )}
+              <div className="flex flex-wrap gap-3 mt-3">
+                {product.image_urls.map((img, idx) => (
+                  <button
+                    key={img + idx}
+                    type="button"
+                    onClick={() => {
+                      setMediaMode('image');
+                      setActiveImageIdx(idx);
+                    }}
+                    className={`w-20 h-24 rounded-xl overflow-hidden border-2 bg-white p-1 cursor-pointer transition-all ${
+                      mediaMode === 'image' && activeImageIdx === idx
+                        ? 'border-plum-700 ring-2 ring-plum-100'
+                        : 'border-stone-border opacity-75 hover:opacity-100'
+                    }`}
+                  >
+                    <img src={img} alt="" className="w-full h-full object-contain" />
+                  </button>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() => setMediaMode('video')}
+                  className={`w-24 h-24 rounded-xl overflow-hidden border-2 bg-plum-950 text-white p-2 flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-all ${
+                    mediaMode === 'video'
+                      ? 'border-gold-500 ring-2 ring-gold-300'
+                      : 'border-stone-border opacity-90 hover:opacity-100'
+                  }`}
+                >
+                  <Film size={20} className="text-gold-400" />
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-center leading-tight">
+                    Collection Video
+                  </span>
+                </button>
+              </div>
             </div>
 
             {/* Product Details & Specifications */}
@@ -127,10 +215,19 @@ export function ProductDetailPage() {
                 {product.name}
               </h1>
 
-              <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-5">
-                Design Code: <span className="text-slate-900">{product.code}</span> · Collection:{' '}
-                <span className="text-plum-700">{product.collection}</span>
-              </p>
+              <div className="flex flex-wrap items-center gap-4 mb-5">
+                <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                  Design Code: <span className="text-slate-900">{product.code}</span> · Collection:{' '}
+                  <span className="text-plum-700">{product.collection}</span>
+                </p>
+                <a
+                  href="#reviews"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full hover:bg-amber-100 transition-colors"
+                >
+                  <Star size={12} className="fill-amber-500 text-amber-500" />
+                  {avgRating} ({reviews.length} Reviews)
+                </a>
+              </div>
 
               {/* Price */}
               <div className="flex items-baseline gap-3 mb-5 pb-5 border-b border-stone-border">
@@ -290,6 +387,152 @@ export function ProductDetailPage() {
               </div>
             </div>
           </div>
+
+          {/* Customer Reviews & Ratings */}
+          <section id="reviews" className="mt-16 pt-12 border-t border-stone-border">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+              <div className="lg:col-span-5">
+                <span className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-plum-700 block mb-1">
+                  Verified Feedback
+                </span>
+                <h2 className="font-display text-3xl font-bold text-slate-900 mb-4">
+                  Customer Reviews ({reviews.length})
+                </h2>
+
+                <div className="bg-ivory border border-stone-border rounded-2xl p-5 mb-6 flex items-center gap-5">
+                  <div className="text-center pr-5 border-r border-stone-border">
+                    <div className="text-4xl font-extrabold text-plum-950">{avgRating}</div>
+                    <div className="flex items-center justify-center gap-0.5 my-1 text-amber-500">
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <Star
+                          key={s}
+                          size={14}
+                          className={s <= Math.round(avgRating) ? 'fill-amber-500' : 'text-slate-300'}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-[11px] text-slate-500 font-semibold">Out of 5.0</span>
+                  </div>
+                  <div className="flex-1 text-xs text-slate-600 space-y-1">
+                    <p className="font-bold text-slate-900">Unstitched Fabric &amp; Craft Quality</p>
+                    <p>Rated by buyers who ordered JT Collections suits across Lahore, Karachi &amp; Islamabad.</p>
+                  </div>
+                </div>
+
+                <form
+                  onSubmit={handleReviewSubmit}
+                  className="bg-ivory border border-stone-border rounded-2xl p-5 space-y-4"
+                >
+                  <h3 className="font-display text-2xl font-bold text-slate-900">Write a Review</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 block mb-1">Your Name *</label>
+                      <input
+                        type="text"
+                        required
+                        value={revAuthor}
+                        onChange={(e) => setRevAuthor(e.target.value)}
+                        placeholder="e.g. Sana Tariq"
+                        className="w-full px-3.5 py-2 rounded-xl border border-stone-border bg-white text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-xs font-bold text-slate-700 block mb-1">City</label>
+                      <input
+                        type="text"
+                        value={revCity}
+                        onChange={(e) => setRevCity(e.target.value)}
+                        placeholder="e.g. Lahore"
+                        className="w-full px-3.5 py-2 rounded-xl border border-stone-border bg-white text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-slate-700 block mb-1">Rating</label>
+                    <div className="flex items-center gap-1.5">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => setRevRating(star)}
+                          aria-label={`Rate ${star} stars`}
+                          className="p-1 cursor-pointer"
+                        >
+                          <Star
+                            size={20}
+                            className={
+                              star <= revRating
+                                ? 'fill-amber-500 text-amber-500'
+                                : 'text-slate-300 hover:text-amber-400'
+                            }
+                          />
+                        </button>
+                      ))}
+                      <span className="text-xs font-semibold text-slate-500 ml-2">
+                        {revRating} / 5
+                      </span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-bold text-slate-700 block mb-1">Your Review *</label>
+                    <textarea
+                      required
+                      rows={3}
+                      value={revComment}
+                      onChange={(e) => setRevComment(e.target.value)}
+                      placeholder={`Share fabric, embroidery & color feedback for ${product.code}...`}
+                      className="w-full px-3.5 py-2 rounded-xl border border-stone-border bg-white text-sm"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="w-full bg-plum-950 hover:bg-plum-700 text-white py-3 px-6 rounded-full text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  >
+                    Submit Review
+                  </button>
+                </form>
+              </div>
+
+              <div className="lg:col-span-7 space-y-4">
+                {reviews.map((rev) => (
+                  <article
+                    key={rev.id}
+                    className="p-5 rounded-2xl border border-stone-border bg-white shadow-xs"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <div>
+                        <h4 className="font-bold text-slate-900 text-sm inline-flex items-center gap-2">
+                          {rev.author}
+                          {rev.verified && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">
+                              Verified Buyer
+                            </span>
+                          )}
+                        </h4>
+                        <p className="text-xs text-slate-500">
+                          {rev.city ? `${rev.city} · ` : ''}
+                          {rev.date}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-0.5 text-amber-500">
+                        {[1, 2, 3, 4, 5].map((s) => (
+                          <Star
+                            key={s}
+                            size={14}
+                            className={s <= rev.rating ? 'fill-amber-500' : 'text-slate-200'}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    <p className="text-sm text-slate-700 leading-relaxed">{rev.comment}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
 
           {related.length > 0 && (
             <section className="mt-16 pt-12 border-t border-stone-border">

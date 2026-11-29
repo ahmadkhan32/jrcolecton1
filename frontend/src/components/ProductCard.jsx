@@ -35,7 +35,7 @@ export function ProductCard({ product }) {
       <div className="p-4 flex flex-col flex-1">
         <div className="flex items-center justify-between gap-2 text-[11px] mb-1">
           <Link
-            to={`/shop/?category=${product.category_slug}`}
+            to={`/product-category/${product.category_slug}/`}
             className="font-bold uppercase tracking-wider text-plum-700 hover:underline"
           >
             {product.category}

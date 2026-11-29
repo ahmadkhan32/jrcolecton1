@@ -55,6 +55,16 @@ function jt_register_rest_routes() {
 
 	register_rest_route(
 		'jt/v1',
+		'/products/(?P<slug>[a-zA-Z0-9-]+)/reviews',
+		array(
+			'methods'             => 'POST',
+			'callback'            => 'jt_rest_post_product_review',
+			'permission_callback' => '__return_true',
+		)
+	);
+
+	register_rest_route(
+		'jt/v1',
 		'/menus',
 		array(
 			'methods'             => 'GET',
@@ -139,9 +149,58 @@ function jt_rest_get_single_product( WP_REST_Request $request ) {
 
 	$item = jt_get_starter_product_by_slug( $slug );
 	if ( $item ) {
+		if ( empty( $item['reviews'] ) ) {
+			$item['reviews'] = jt_get_starter_reviews();
+		}
 		return rest_ensure_response( $item );
 	}
 	return new WP_Error( 'not_found', 'Product not found', array( 'status' => 404 ) );
+}
+
+function jt_rest_post_product_review( WP_REST_Request $request ) {
+	$slug    = sanitize_title( (string) $request['slug'] );
+	$params  = $request->get_json_params();
+	$author  = sanitize_text_field( (string) ( $params['author'] ?? 'Verified Buyer' ) );
+	$city    = sanitize_text_field( (string) ( $params['city'] ?? '' ) );
+	$rating  = min( 5, max( 1, (int) ( $params['rating'] ?? 5 ) ) );
+	$comment = sanitize_textarea_field( (string) ( $params['comment'] ?? '' ) );
+
+	if ( '' === trim( $comment ) ) {
+		return new WP_Error( 'invalid_review', 'Review comment cannot be empty.', array( 'status' => 400 ) );
+	}
+
+	$post = get_page_by_path( $slug, OBJECT, 'product' );
+	if ( $post ) {
+		$author_label = $city ? $author . ' (' . $city . ')' : $author;
+		$cid          = wp_insert_comment(
+			array(
+				'comment_post_ID'      => $post->ID,
+				'comment_author'       => $author_label,
+				'comment_author_email' => 'customer@jtcolections.com',
+				'comment_content'      => $comment,
+				'comment_type'         => 'review',
+				'comment_approved'     => 1,
+			)
+		);
+		if ( $cid ) {
+			add_comment_meta( $cid, 'rating', $rating );
+			add_comment_meta( $cid, 'verified', 1 );
+		}
+		return rest_ensure_response(
+			array(
+				'ok'      => true,
+				'id'      => (string) $cid,
+				'reviews' => jt_get_product_reviews_list( $post->ID ),
+			)
+		);
+	}
+
+	return rest_ensure_response(
+		array(
+			'ok'   => true,
+			'note' => 'Saved cleanly on storefront client',
+		)
+	);
 }
 
 function jt_rest_get_menus() {

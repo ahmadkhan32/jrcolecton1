@@ -1,6 +1,17 @@
 import fs from 'fs';
 import { PRIMARY_CATEGORIES, DEFAULT_PRODUCTS, HERO_BANNER_IMAGE } from '../frontend/src/data/catalog.js';
 
+function jtGetVideoPath(categorySlug) {
+  if (categorySlug === 'dhanak') return '/videos/jt-dhanak-promo.mp4';
+  if (categorySlug === 'karandi') return '/videos/jt-intro.mp4';
+  return '/videos/jt-fashion-showcase.mp4';
+}
+
+const productsWithVideo = DEFAULT_PRODUCTS.map((p) => ({
+  ...p,
+  video_url: p.video_url || jtGetVideoPath(p.category_slug),
+}));
+
 // 1. Write data/products.json
 fs.writeFileSync(
   './data/products.json',
@@ -12,7 +23,7 @@ fs.writeFileSync(
       currency: 'PKR',
       hero_image: HERO_BANNER_IMAGE,
       categories: PRIMARY_CATEGORIES,
-      products: DEFAULT_PRODUCTS,
+      products: productsWithVideo,
     },
     null,
     2
@@ -88,6 +99,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function jt_get_starter_products_data() {
 	$img_base = JT_THEME_URI . '/assets/images/products/';
+	$vid_url  = JT_THEME_URI . '/assets/videos/jt-fashion-showcase.mp4';
 	return array(
 `;
 
@@ -119,6 +131,7 @@ for (const p of DEFAULT_PRODUCTS) {
   php += `\t\t\t'availability'       => ${phpStr(p.availability)},\n`;
   php += `\t\t\t'in_stock'           => ${p.in_stock ? 'true' : 'false'},\n`;
   php += `\t\t\t'image_urls'         => array( ${imgs.join(', ')} ),\n`;
+  php += `\t\t\t'video_url'          => $vid_url,\n`;
   php += `\t\t\t'product_url'        => home_url( ${phpStr('/product/' + p.slug + '/')} ),\n`;
   php += `\t\t\t'is_featured'        => ${p.is_featured ? 'true' : 'false'},\n`;
   php += `\t\t),\n`;

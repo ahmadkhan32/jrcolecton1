@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
@@ -15,7 +15,8 @@ const SLUG_ALIAS = {
 export function ShopPage() {
   const { categories, products } = useStore();
   const { slug: routeCategorySlug } = useParams();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   const paramCat = (routeCategorySlug || searchParams.get('category') || '').toLowerCase();
   const normalizedParamCat = SLUG_ALIAS[paramCat] || paramCat;
@@ -63,10 +64,11 @@ export function ShopPage() {
 
   const selectCategory = (slug) => {
     setSelectedCategory(slug);
+    const qSuffix = searchTerm.trim() ? `?q=${encodeURIComponent(searchTerm.trim())}` : '';
     if (slug) {
-      setSearchParams({ category: slug });
+      navigate(`/product-category/${slug}/${qSuffix}`);
     } else {
-      setSearchParams({});
+      navigate(`/shop/${qSuffix}`);
     }
   };
 

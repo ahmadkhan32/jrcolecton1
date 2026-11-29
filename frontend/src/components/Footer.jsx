@@ -30,10 +30,10 @@ export function Footer() {
           </h4>
           <ul className="space-y-2.5 text-sm text-purple-200/80">
             <li><Link to="/shop/" className="hover:text-white transition-colors">All Unstitched Suits</Link></li>
-            <li><Link to="/shop/?category=dhanak" className="hover:text-white transition-colors">Dhanak Collection</Link></li>
-            <li><Link to="/shop/?category=khaddar" className="hover:text-white transition-colors">Khaddar Collection</Link></li>
-            <li><Link to="/shop/?category=linen" className="hover:text-white transition-colors">Linen Collection</Link></li>
-            <li><Link to="/shop/?category=karandi" className="hover:text-white transition-colors">Karandi &amp; Winter</Link></li>
+            <li><Link to="/product-category/dhanak/" className="hover:text-white transition-colors">Dhanak Collection</Link></li>
+            <li><Link to="/product-category/khaddar/" className="hover:text-white transition-colors">Khaddar Collection</Link></li>
+            <li><Link to="/product-category/linen/" className="hover:text-white transition-colors">Linen Collection</Link></li>
+            <li><Link to="/product-category/karandi/" className="hover:text-white transition-colors">Karandi &amp; Winter</Link></li>
           </ul>
         </div>
 

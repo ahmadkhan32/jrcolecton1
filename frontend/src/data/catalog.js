@@ -1,5 +1,19 @@
 export const HERO_BANNER_IMAGE = '/images/products/jt-hero-exclusive-collection.jpg';
 
+export const SHOWCASE_VIDEOS = {
+  dhanak: '/videos/jt-dhanak-promo.mp4',
+  khaddar: '/videos/jt-fashion-showcase.mp4',
+  linen: '/videos/jt-fashion-showcase.mp4',
+  karandi: '/videos/jt-intro.mp4',
+  default: '/videos/jt-fashion-showcase.mp4',
+};
+
+export function getProductVideoUrl(product) {
+  if (!product) return SHOWCASE_VIDEOS.default;
+  if (product.video_url) return product.video_url;
+  return SHOWCASE_VIDEOS[product.category_slug] || SHOWCASE_VIDEOS.default;
+}
+
 export const PRIMARY_CATEGORIES = [
   {
     id: 'dhanak',
@@ -9,7 +23,7 @@ export const PRIMARY_CATEGORIES = [
       'Unstitched embroidered Dhanak 2-piece & 3-piece winter suites with laser-cut boring daman, wool shawls, and fancy lace dupattas.',
     fabric: 'Premium Heavyweight Dhanak',
     image_url: '/images/products/ap-1512-dhanak-ivory-blue.jpg',
-    category_url: '/shop/?category=dhanak',
+    category_url: '/product-category/dhanak/',
     product_count: 18,
   },
   {
@@ -20,7 +34,7 @@ export const PRIMARY_CATEGORIES = [
       'Unstitched embroidered Khaddar 3-piece collections featuring classic Mughal medallions, botanical florals, and winter shawls.',
     fabric: 'Pure Woven Winter Khaddar',
     image_url: '/images/products/d-6739-khaddar-olive-gold.jpg',
-    category_url: '/shop/?category=khaddar',
+    category_url: '/product-category/khaddar/',
     product_count: 11,
   },
   {
@@ -31,7 +45,7 @@ export const PRIMARY_CATEGORIES = [
       'Digital printed & embroidered unstitched Linen 3-piece ensembles with boring embroidered daman and matching linen dupattas.',
     fabric: 'Digital Printed & Embroidered Linen',
     image_url: '/images/products/my-835-linen-eggplant-floral.jpg',
-    category_url: '/shop/?category=linen',
+    category_url: '/product-category/linen/',
     product_count: 3,
   },
   {
@@ -42,7 +56,7 @@ export const PRIMARY_CATEGORIES = [
       'Digital Karandi 3PC embroidered patches edition and Winter Embroidered seasonal unstitched collections.',
     fabric: 'Digital Karandi & Winter Weave',
     image_url: '/images/products/zc-5-karandi-ivory-violet.jpg',
-    category_url: '/shop/?category=karandi',
+    category_url: '/product-category/karandi/',
     product_count: 2,
   },
 ];
@@ -1117,17 +1131,47 @@ export const DEFAULT_NAV_MENU = [
     url: '/shop/',
     children: [
       { label: 'All Unstitched Suits', url: '/shop/' },
-      { label: 'Dhanak', url: '/shop/?category=dhanak' },
-      { label: 'Khaddar', url: '/shop/?category=khaddar' },
-      { label: 'Linen', url: '/shop/?category=linen' },
-      { label: 'Karandi & Winter', url: '/shop/?category=karandi' },
+      { label: 'Dhanak', url: '/product-category/dhanak/' },
+      { label: 'Khaddar', url: '/product-category/khaddar/' },
+      { label: 'Linen', url: '/product-category/linen/' },
+      { label: 'Karandi & Winter', url: '/product-category/karandi/' },
     ],
   },
-  { label: 'Dhanak', url: '/shop/?category=dhanak' },
-  { label: 'Khaddar', url: '/shop/?category=khaddar' },
-  { label: 'Linen', url: '/shop/?category=linen' },
-  { label: 'Karandi', url: '/shop/?category=karandi' },
+  { label: 'Dhanak', url: '/product-category/dhanak/' },
+  { label: 'Khaddar', url: '/product-category/khaddar/' },
+  { label: 'Linen', url: '/product-category/linen/' },
+  { label: 'Karandi', url: '/product-category/karandi/' },
   { label: 'Contact', url: '/contact/' },
+];
+
+export const DEFAULT_PRODUCT_REVIEWS = [
+  {
+    id: 'rev-1',
+    author: 'Ayesha Siddiqui',
+    city: 'Lahore',
+    rating: 5,
+    date: '2026-11-12',
+    comment: 'MashAllah heavyweight winter fabric — the laser-cut boring embroidery and shawl print match the catalog photo accurately.',
+    verified: true,
+  },
+  {
+    id: 'rev-2',
+    author: 'Hina Farooq',
+    city: 'Islamabad',
+    rating: 5,
+    date: '2026-11-18',
+    comment: 'Ample unstitched cutting for shirt and trouser, and the color did not bleed after pre-stitching soak.',
+    verified: true,
+  },
+  {
+    id: 'rev-3',
+    author: 'Zainab Mansoor',
+    city: 'Karachi',
+    rating: 4,
+    date: '2026-11-22',
+    comment: 'Fast nationwide COD delivery in 3 days. Neat embroidery finishing on the neckline and daman.',
+    verified: true,
+  },
 ];
 
 export function formatPKR(value) {

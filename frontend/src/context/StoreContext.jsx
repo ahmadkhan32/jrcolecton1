@@ -2,14 +2,16 @@ import { createContext, useEffect, useMemo, useState } from 'react';
 import {
   DEFAULT_NAV_MENU,
   DEFAULT_PRODUCTS,
+  DEFAULT_PRODUCT_REVIEWS,
   PRIMARY_CATEGORIES,
 } from '../data/catalog';
-import { fetchStorefrontData } from '../services/catalogService';
+import { fetchStorefrontData, submitProductReview } from '../services/catalogService';
 
 export const StoreContext = createContext(undefined);
 
 const CART_STORAGE_KEY = 'jt_collections_unstitched_cart_v2';
 const ORDERS_STORAGE_KEY = 'jt_collections_unstitched_orders_v2';
+const REVIEWS_STORAGE_KEY = 'jt_collections_unstitched_reviews_v1';
 
 export function StoreProvider({ children }) {
   const [categories, setCategories] = useState(PRIMARY_CATEGORIES);
@@ -32,6 +34,15 @@ export function StoreProvider({ children }) {
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
+    }
+  });
+
+  const [customReviews, setCustomReviews] = useState(() => {
+    try {
+      const saved = localStorage.getItem(REVIEWS_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
     }
   });
 
@@ -67,6 +78,14 @@ export function StoreProvider({ children }) {
       // Ignore storage quota issues.
     }
   }, [orders]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(customReviews));
+    } catch {
+      // Ignore storage quota issues.
+    }
+  }, [customReviews]);
 
   const showToast = (msg) => {
     setToastMessage(msg);
@@ -146,6 +165,34 @@ export function StoreProvider({ children }) {
     return newOrder;
   };
 
+  const getProductReviews = (product) => {
+    if (!product) return DEFAULT_PRODUCT_REVIEWS;
+    const localList = customReviews[product.slug] || [];
+    const apiList = Array.isArray(product.reviews) ? product.reviews : [];
+    return [...localList, ...(apiList.length > 0 ? apiList : DEFAULT_PRODUCT_REVIEWS)];
+  };
+
+  const addProductReview = async (productSlug, input) => {
+    const newReview = {
+      id: `rev-${Date.now()}`,
+      author: input.author.trim() || 'Verified Customer',
+      city: input.city?.trim() || 'Pakistan',
+      rating: Math.min(5, Math.max(1, Number(input.rating) || 5)),
+      date: new Date().toISOString().slice(0, 10),
+      comment: input.comment.trim(),
+      verified: true,
+    };
+
+    setCustomReviews((prev) => ({
+      ...prev,
+      [productSlug]: [newReview, ...(prev[productSlug] || [])],
+    }));
+
+    showToast('Thank you! Your review has been published.');
+    await submitProductReview(productSlug, newReview);
+    return newReview;
+  };
+
   const cartCount = useMemo(() => cart.reduce((sum, item) => sum + item.quantity, 0), [cart]);
   const cartSubtotal = useMemo(
     () => cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
@@ -170,6 +217,8 @@ export function StoreProvider({ children }) {
         clearCart,
         orders,
         placeOrder,
+        getProductReviews,
+        addProductReview,
         toastMessage,
         showToast,
       }}

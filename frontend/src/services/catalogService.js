@@ -80,3 +80,20 @@ export async function fetchStorefrontData() {
     };
   }
 }
+
+export async function submitProductReview(slug, review) {
+  if (!WP_BASE_URL || !slug) {
+    return null;
+  }
+  try {
+    const res = await fetch(`${WP_BASE_URL}/wp-json/jt/v1/products/${encodeURIComponent(slug)}/reviews`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(review),
+    });
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}

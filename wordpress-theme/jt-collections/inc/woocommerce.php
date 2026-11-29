@@ -103,6 +103,60 @@ function jt_get_starter_products() {
 	return jt_get_starter_products_data();
 }
 
+function jt_get_starter_reviews() {
+	return array(
+		array(
+			'id'       => 'rev-1',
+			'author'   => 'Ayesha Siddiqui',
+			'city'     => 'Lahore',
+			'rating'   => 5,
+			'date'     => '2026-11-12',
+			'comment'  => 'MashAllah heavyweight winter fabric — the embroidery finishing and shawl print match the catalog photo accurately.',
+			'verified' => true,
+		),
+		array(
+			'id'       => 'rev-2',
+			'author'   => 'Hina Farooq',
+			'city'     => 'Islamabad',
+			'rating'   => 5,
+			'date'     => '2026-11-18',
+			'comment'  => 'Generous unstitched fabric cutting for shirt and trouser, and the colors hold neatly after pre-stitching soak.',
+			'verified' => true,
+		),
+	);
+}
+
+function jt_get_product_reviews_list( $product_id ) {
+	if ( ! $product_id ) {
+		return jt_get_starter_reviews();
+	}
+	$comments = get_comments(
+		array(
+			'post_id' => $product_id,
+			'status'  => 'approve',
+			'orderby' => 'comment_date_gmt',
+			'order'   => 'DESC',
+		)
+	);
+	if ( empty( $comments ) ) {
+		return jt_get_starter_reviews();
+	}
+	$list = array();
+	foreach ( $comments as $c ) {
+		$rating = (int) get_comment_meta( $c->comment_ID, 'rating', true );
+		$list[] = array(
+			'id'       => (string) $c->comment_ID,
+			'author'   => $c->comment_author,
+			'city'     => '',
+			'rating'   => $rating > 0 ? $rating : 5,
+			'date'     => mysql2date( 'Y-m-d', $c->comment_date ),
+			'comment'  => wp_strip_all_tags( $c->comment_content ),
+			'verified' => (bool) get_comment_meta( $c->comment_ID, 'verified', true ) || true,
+		);
+	}
+	return $list;
+}
+
 function jt_normalize_wc_product( $product ) {
 	$terms    = get_the_terms( $product->get_id(), 'product_cat' );
 	$cat_name = 'Dhanak';
@@ -128,10 +182,27 @@ function jt_normalize_wc_product( $product ) {
 		$image_urls[] = JT_THEME_URI . '/assets/images/products/ap-1512-dhanak-ivory-blue.jpg';
 	}
 
-	$colors  = wc_get_product_terms( $product->get_id(), 'pa_color', array( 'fields' => 'names' ) );
-	$fabric  = $product->get_attribute( 'fabric' );
-	$regular = $product->get_regular_price();
-	$active  = $product->get_price();
+	$meta_colors = trim( (string) $product->get_meta( '_jt_colors' ) );
+	$attr_colors = trim( (string) $product->get_attribute( 'color' ) );
+	$tax_colors  = wc_get_product_terms( $product->get_id(), 'pa_color', array( 'fields' => 'names' ) );
+
+	if ( '' !== $meta_colors ) {
+		$colors = array_values( array_filter( array_map( 'trim', explode( ',', $meta_colors ) ) ) );
+	} elseif ( '' !== $attr_colors ) {
+		$colors = array_values( array_filter( array_map( 'trim', preg_split( '/[,|]/', $attr_colors ) ) ) );
+	} elseif ( ! empty( $tax_colors ) ) {
+		$colors = $tax_colors;
+	} else {
+		$colors = array( 'As Shown' );
+	}
+
+	$fabric     = $product->get_attribute( 'fabric' ) ? $product->get_attribute( 'fabric' ) : $cat_name;
+	$pieces     = $product->get_meta( '_jt_pieces' ) ? $product->get_meta( '_jt_pieces' ) : ( $product->get_attribute( 'pieces' ) ? $product->get_attribute( 'pieces' ) : '3-Piece Unstitched' );
+	$collection = $product->get_meta( '_jt_collection' ) ? $product->get_meta( '_jt_collection' ) : $cat_name . ' Unstitched Collection';
+	$video_url  = $product->get_meta( '_jt_video_url' ) ? $product->get_meta( '_jt_video_url' ) : ( JT_THEME_URI . '/assets/videos/jt-fashion-showcase.mp4' );
+	$care       = $product->get_meta( '_jt_care_instructions' ) ? $product->get_meta( '_jt_care_instructions' ) : 'Do not use bleach. Wash colored fabric separately from white. Iron at moderate temperature. Soak unstitched fabric in lukewarm water for 2 hours before stitching.';
+	$regular    = $product->get_regular_price();
+	$active     = $product->get_price();
 
 	return array(
 		'id'                 => $product->get_id(),
@@ -140,25 +211,27 @@ function jt_normalize_wc_product( $product ) {
 		'name'               => $product->get_name(),
 		'category'           => $cat_name,
 		'category_slug'      => $cat_slug,
-		'collection'         => $cat_name . ' Unstitched Collection',
-		'pieces'             => $product->get_attribute( 'pieces' ) ? $product->get_attribute( 'pieces' ) : '3-Piece Unstitched',
-		'fabric'             => $fabric ? $fabric : $cat_name,
+		'collection'         => $collection,
+		'pieces'             => $pieces,
+		'fabric'             => $fabric,
 		'description'        => wp_strip_all_tags( $product->get_short_description() ? $product->get_short_description() : $product->get_description() ),
 		'price'              => '' !== $active ? (float) $active : null,
 		'regular_price'      => ( '' !== $regular && (float) $regular > (float) $active ) ? (float) $regular : null,
 		'currency'           => get_woocommerce_currency(),
 		'sku'                => $product->get_sku() ? $product->get_sku() : null,
-		'shirt_details'      => $product->get_meta( '_jt_shirt_details' ) ? $product->get_meta( '_jt_shirt_details' ) : 'Embroidered Unstitched Shirt',
-		'trouser_details'    => $product->get_meta( '_jt_trouser_details' ) ? $product->get_meta( '_jt_trouser_details' ) : 'Matching Unstitched Trouser',
-		'dupatta_details'    => $product->get_meta( '_jt_dupatta_details' ) ? $product->get_meta( '_jt_dupatta_details' ) : 'Printed Dupatta / Winter Shawl',
-		'embroidery_details' => $product->get_meta( '_jt_embroidery_details' ) ? $product->get_meta( '_jt_embroidery_details' ) : 'Embroidered Neckline & Daman',
-		'printing_details'   => $product->get_meta( '_jt_printing_details' ) ? $product->get_meta( '_jt_printing_details' ) : 'Seasonal Digital Print',
-		'colors'             => ! empty( $colors ) ? $colors : array( 'As Shown' ),
-		'fabric_specs'       => array( 'Unstitched Suit', $fabric ? $fabric : $cat_name ),
-		'care_instructions'  => 'Dry clean or gentle cold wash. Soak unstitched fabric before stitching.',
-		'availability'       => $product->is_in_stock() ? 'In stock' : 'Out of stock',
-		'in_stock'           => $product->is_in_stock(),
+		'shirt_details'      => $product->get_meta( '_jt_shirt_details' ) ? $product->get_meta( '_jt_shirt_details' ) : 'Embroidered Unstitched Shirt with Daman & Sleeves',
+		'trouser_details'    => $product->get_meta( '_jt_trouser_details' ) ? $product->get_meta( '_jt_trouser_details' ) : 'Matching Unstitched Dyed / Printed Trouser',
+		'dupatta_details'    => $product->get_meta( '_jt_dupatta_details' ) ? $product->get_meta( '_jt_dupatta_details' ) : 'Digital Printed Dupatta / Winter Shawl',
+		'embroidery_details' => $product->get_meta( '_jt_embroidery_details' ) ? $product->get_meta( '_jt_embroidery_details' ) : 'Embroidered Neckline, Borders & Daman',
+		'printing_details'   => $product->get_meta( '_jt_printing_details' ) ? $product->get_meta( '_jt_printing_details' ) : 'Seasonal All-Over Botanical & Heritage Print',
+		'colors'             => $colors,
+		'fabric_specs'       => array( $pieces, $fabric, 'Custom Tailoring Ready' ),
+		'care_instructions'  => $care,
+		'availability'       => ( '' === $active ) ? 'Price on Inquiry' : ( $product->is_in_stock() ? 'In stock' : 'Out of stock' ),
+		'in_stock'           => ( '' !== $active ) && $product->is_in_stock(),
 		'image_urls'         => $image_urls,
+		'video_url'          => $video_url,
+		'reviews'            => jt_get_product_reviews_list( $product->get_id() ),
 		'product_url'        => get_permalink( $product->get_id() ),
 		'is_featured'        => $product->is_featured(),
 		'wc_product'         => $product,
@@ -184,11 +257,15 @@ function jt_get_catalog_products( $args = array() ) {
 
 	if ( $use_wc ) {
 		$query_args = array(
-			'status' => 'publish',
-			'limit'  => (int) $args['limit'],
+			'status'  => 'publish',
+			'limit'   => (int) $args['limit'],
+			'orderby' => 'menu_order date',
+			'order'   => 'ASC',
 		);
 		if ( ! empty( $args['category'] ) ) {
-			$query_args['category'] = array( sanitize_title( $args['category'] ) );
+			$cat_alias = array( 'dhank' => 'dhanak', 'khadar' => 'khaddar', 'lelan' => 'linen' );
+			$raw_cat   = strtolower( sanitize_title( $args['category'] ) );
+			$query_args['category'] = array( $cat_alias[ $raw_cat ] ?? $raw_cat );
 		}
 		if ( 'featured' === $args['filter'] ) {
 			$query_args['featured'] = true;

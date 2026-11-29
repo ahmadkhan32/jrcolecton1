@@ -43,12 +43,13 @@ export function Navbar() {
           <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
             {navMenu.map((item) => {
               const hasChildren = Boolean(item.children && item.children.length > 0);
-              const currentFull = `${location.pathname}${location.search}`;
+              const normPath = location.pathname.replace(/\/+$/, '') || '/';
+              const normItem = item.url.replace(/\/+$/, '') || '/';
               const isActive =
                 item.url === '/'
                   ? location.pathname === '/'
-                  : currentFull === item.url ||
-                    (item.url === '/shop/' && location.pathname === '/shop/' && !location.search);
+                  : normPath === normItem ||
+                    (item.url === '/shop/' && (normPath === '/shop' || normPath.startsWith('/product-category')));
 
               return (
                 <div

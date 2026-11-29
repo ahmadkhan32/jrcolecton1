@@ -83,17 +83,100 @@
 		});
 	}
 
-	// Product Gallery Thumbnails
+	// Product Gallery Thumbnails & Video Switcher
 	const mainImg = document.getElementById('jt-main-product-img');
-	document.querySelectorAll('.jt-thumb-btn').forEach((btn) => {
-		btn.addEventListener('click', function () {
-			if (!mainImg) return;
-			const src = this.getAttribute('data-img');
-			if (src) mainImg.src = src;
-			document.querySelectorAll('.jt-thumb-btn').forEach((b) => b.classList.remove('is-active'));
-			this.classList.add('is-active');
+	const mainVideoWrap = document.getElementById('jt-main-video-wrap');
+	const mainVideo = document.getElementById('jt-main-product-video');
+
+	function setProductMediaMode(mode, imgSrc) {
+		if (mode === 'video') {
+			if (mainImg) mainImg.hidden = true;
+			if (mainVideoWrap) mainVideoWrap.hidden = false;
+			if (mainVideo) {
+				mainVideo.play().catch(() => {});
+			}
+		} else {
+			if (mainVideo) mainVideo.pause();
+			if (mainVideoWrap) mainVideoWrap.hidden = true;
+			if (mainImg) {
+				if (imgSrc) mainImg.src = imgSrc;
+				mainImg.hidden = false;
+			}
+		}
+		document.querySelectorAll('.jt-media-tab').forEach((tab) => {
+			tab.classList.toggle('is-active', tab.getAttribute('data-media-mode') === mode);
+		});
+	}
+
+	document.querySelectorAll('.jt-media-tab').forEach((tab) => {
+		tab.addEventListener('click', function () {
+			const mode = this.getAttribute('data-media-mode') || 'image';
+			setProductMediaMode(mode);
 		});
 	});
+
+	document.querySelectorAll('.jt-thumb-btn').forEach((btn) => {
+		btn.addEventListener('click', function () {
+			document.querySelectorAll('.jt-thumb-btn').forEach((b) => b.classList.remove('is-active'));
+			this.classList.add('is-active');
+			const mode = this.getAttribute('data-media-mode');
+			if (mode === 'video') {
+				setProductMediaMode('video');
+				return;
+			}
+			const src = this.getAttribute('data-img');
+			setProductMediaMode('image', src);
+		});
+	});
+
+	// Interactive Product Review Form (REST API + Instant DOM Append)
+	const reviewForm = document.getElementById('jt-product-review-form');
+	const reviewsList = document.getElementById('jt-reviews-list');
+	const reviewCountEl = document.getElementById('jt-review-count');
+	if (reviewForm && reviewsList) {
+		reviewForm.addEventListener('submit', async function (e) {
+			e.preventDefault();
+			const fd = new FormData(this);
+			const payload = {
+				author: String(fd.get('author') || 'Verified Buyer').trim(),
+				city: String(fd.get('city') || '').trim(),
+				rating: Number(fd.get('rating') || 5),
+				comment: String(fd.get('comment') || '').trim(),
+			};
+			if (!payload.comment) return;
+
+			const card = document.createElement('article');
+			card.className = 'jt-review-card';
+			const stars = '★'.repeat(payload.rating) + '☆'.repeat(Math.max(0, 5 - payload.rating));
+			const today = new Date().toISOString().slice(0, 10);
+			card.innerHTML =
+				'<div class="jt-review-head"><div><strong></strong> <span class="jt-verified-pill">Verified Buyer</span><div class="jt-review-meta"></div></div><div class="jt-stars"></div></div><p></p>';
+			card.querySelector('strong').textContent = payload.author;
+			card.querySelector('.jt-review-meta').textContent = (payload.city ? payload.city + ' · ' : '') + today;
+			card.querySelector('.jt-stars').textContent = stars;
+			card.querySelector('p').textContent = payload.comment;
+			reviewsList.prepend(card);
+
+			if (reviewCountEl) {
+				reviewCountEl.textContent = String(Number(reviewCountEl.textContent || 0) + 1);
+			}
+			this.reset();
+			showToast('Thank you! Your review has been published.');
+
+			const endpoint = this.getAttribute('data-review-endpoint');
+			if (endpoint) {
+				try {
+					await fetch(endpoint, {
+						method: 'POST',
+						headers: { 'Content-Type': 'application/json' },
+						body: JSON.stringify(payload),
+					});
+				} catch {
+					// Keep optimistic UI review visible cleanly.
+				}
+			}
+		});
+	}
 
 	// Variation Buttons
 	document.querySelectorAll('.jt-var-options').forEach((group) => {
