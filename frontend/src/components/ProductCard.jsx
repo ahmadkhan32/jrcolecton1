@@ -98,7 +98,7 @@ export function ProductCard({ product }) {
             </>
           ) : (
             <a
-              href={`https://wa.me/923001234567?text=${encodeURIComponent(
+              href={`https://wa.me/923348829157?text=${encodeURIComponent(
                 `Hello JT Collections, please share price & details for Unstitched Suit ${product.code} (${product.name}).`
               )}`}
               target="_blank"

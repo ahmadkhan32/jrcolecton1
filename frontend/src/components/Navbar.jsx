@@ -40,13 +40,13 @@ export function Navbar() {
               <Menu size={20} />
             </button>
             <a
-              href="https://wa.me/923001234567"
+              href="https://wa.me/923348829157"
               target="_blank"
               rel="noreferrer"
               className="hidden lg:inline-flex items-center gap-2 text-xs font-semibold text-slate-600 hover:text-plum-700 transition-colors"
             >
               <Phone size={14} className="text-gold-600" />
-              <span>Pakistan COD &middot; +92 300 1234567</span>
+              <span>Pakistan COD &middot; +92 334 8829157</span>
             </a>
           </div>
 

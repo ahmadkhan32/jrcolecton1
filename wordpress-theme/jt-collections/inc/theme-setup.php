@@ -121,12 +121,12 @@ function jt_collections_customize_register( $wp_customize ) {
 			'type'    => 'textarea',
 		),
 		'jt_contact_phone'     => array(
-			'default' => '+92 300 1234567',
+			'default' => '+92 334 8829157',
 			'label'   => __( 'WhatsApp / Contact Number', 'jt-collections' ),
 			'type'    => 'text',
 		),
 		'jt_contact_email'     => array(
-			'default' => 'concierge@jtcolections.com',
+			'default' => 'tayyabjavaid71@gmail.com',
 			'label'   => __( 'Contact Email', 'jt-collections' ),
 			'type'    => 'text',
 		),

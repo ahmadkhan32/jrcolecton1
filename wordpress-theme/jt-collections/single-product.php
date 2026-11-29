@@ -109,6 +109,11 @@ $related = array_values(
 						alt="<?php echo esc_attr( $product_data['code'] . ' — ' . $product_data['name'] ); ?>"
 					/>
 
+					<?php if ( count( $gallery ) > 1 ) : ?>
+						<button type="button" id="jt-gallery-prev" class="jt-gallery-nav jt-gallery-prev" aria-label="Previous image">&lsaquo;</button>
+						<button type="button" id="jt-gallery-next" class="jt-gallery-nav jt-gallery-next" aria-label="Next image">&rsaquo;</button>
+					<?php endif; ?>
+
 					<button
 						type="button"
 						id="jt-gallery-zoom-btn"
@@ -252,7 +257,7 @@ $related = array_values(
 				<?php else : ?>
 					<div style="margin-top:20px;margin-bottom:24px;">
 						<a
-							href="https://wa.me/923001234567?text=<?php echo rawurlencode( 'Hello JT Collections, I would like to inquire about unstitched suit ' . $product_data['code'] . ' (' . $product_data['name'] . ').' ); ?>"
+							href="https://wa.me/923348829157?text=<?php echo rawurlencode( 'Hello JT Collections, I would like to inquire about unstitched suit ' . $product_data['code'] . ' (' . $product_data['name'] . ').' ); ?>"
 							target="_blank"
 							rel="noreferrer"
 							class="jt-btn jt-btn-gold jt-btn-block"
@@ -290,6 +295,20 @@ $related = array_values(
 						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
 						<span>14-Day Unstitched Fabric Exchange</span>
 					</div>
+				</div>
+
+				<?php
+				$p_phone  = get_theme_mod( 'jt_contact_phone', '+92 334 8829157' );
+				$p_digits = preg_replace( '/\D+/', '', $p_phone );
+				$p_email  = get_theme_mod( 'jt_contact_email', 'tayyabjavaid71@gmail.com' );
+				?>
+				<div class="jt-product-support-bar">
+					<a href="<?php echo esc_url( 'https://wa.me/' . ( $p_digits ? $p_digits : '923348829157' ) . '?text=' . rawurlencode( 'Hello JT Collections, I want to ask about ' . $product_data['code'] . ' (' . $product_data['name'] . ').' ) ); ?>" target="_blank" rel="noreferrer" class="jt-support-wa">
+						WhatsApp: <?php echo esc_html( $p_phone ); ?>
+					</a>
+					<a href="<?php echo esc_url( 'mailto:' . $p_email ); ?>" class="jt-support-email">
+						<?php echo esc_html( $p_email ); ?>
+					</a>
 				</div>
 			</div>
 		</div>

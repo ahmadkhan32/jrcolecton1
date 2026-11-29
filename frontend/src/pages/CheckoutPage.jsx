@@ -36,7 +36,7 @@ export function CheckoutPage() {
     e.preventDefault();
     if (cart.length === 0) return;
     if (!isValidPakistaniPhone(phone)) {
-      setPhoneError('Enter a valid Pakistani mobile number (e.g. 0300-1234567 or +92 300 1234567).');
+      setPhoneError('Enter a valid Pakistani mobile number (e.g. 0334-8829157 or +92 334 8829157).');
       return;
     }
     setPhoneError('');
@@ -147,7 +147,7 @@ export function CheckoutPage() {
                         setPhone(e.target.value);
                         if (phoneError) setPhoneError('');
                       }}
-                      placeholder="0300-1234567 or +92 300 1234567"
+                      placeholder="0334-8829157 or +92 334 8829157"
                       className="mt-1.5 w-full bg-white border border-stone-border rounded-xl px-4 py-3 text-sm font-normal focus:outline-none focus:border-plum-600"
                     />
                     {phoneError && (

@@ -186,7 +186,7 @@ function jt_rest_post_product_review( WP_REST_Request $request ) {
 			array(
 				'comment_post_ID'      => $post->ID,
 				'comment_author'       => $author_label,
-				'comment_author_email' => 'customer@jtcolections.com',
+				'comment_author_email' => 'tayyabjavaid71@gmail.com',
 				'comment_content'      => $comment,
 				'comment_type'         => 'review',
 				'comment_approved'     => 1,
@@ -339,7 +339,7 @@ function jt_rest_create_order( WP_REST_Request $request ) {
 				'first_name' => $name,
 				'last_name'  => '',
 				'phone'      => $phone,
-				'email'      => 'orders+' . ( $digits ? $digits : wp_rand( 1000, 9999 ) ) . '@jtcolections.com',
+				'email'      => 'tayyabjavaid71@gmail.com',
 				'address_1'  => $address,
 				'city'       => $city,
 				'state'      => $state_code,

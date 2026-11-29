@@ -2644,3 +2644,94 @@ body {
 
 .jt-zoom-prev { left: 18px; }
 .jt-zoom-next { right: 18px; }
+
+#jt-main-product-img {
+	cursor: zoom-in;
+}
+
+.jt-gallery-nav {
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+	z-index: 5;
+	width: 36px;
+	height: 36px;
+	border-radius: 999px;
+	border: 1px solid var(--jt-border);
+	background: rgba(255, 255, 255, 0.94);
+	color: var(--jt-ink);
+	font-size: 22px;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 4px 14px rgba(17, 24, 39, 0.14);
+	cursor: pointer;
+	transition: background 0.2s, color 0.2s;
+}
+
+.jt-gallery-nav:hover {
+	background: var(--jt-primary-dark);
+	color: #fff;
+	border-color: var(--jt-primary-dark);
+}
+
+.jt-gallery-nav[hidden] {
+	display: none !important;
+}
+
+.jt-gallery-prev { left: 12px; }
+.jt-gallery-next { right: 12px; }
+
+.jt-product-support-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	margin-top: 12px;
+	padding: 10px 14px;
+	border-radius: 12px;
+	background: #ecfdf5;
+	border: 1px solid #a7f3d0;
+	font-size: 12px;
+}
+
+.jt-support-wa {
+	font-weight: 800;
+	color: #065f46;
+}
+
+.jt-support-email {
+	font-weight: 600;
+	color: var(--jt-ink);
+}
+
+.jt-support-wa:hover,
+.jt-support-email:hover {
+	text-decoration: underline;
+}
+
+.jt-wa-float {
+	position: fixed;
+	bottom: 18px;
+	left: 18px;
+	z-index: 90;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	background: #059669;
+	color: #fff;
+	padding: 10px 16px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 800;
+	letter-spacing: 0.03em;
+	box-shadow: 0 12px 28px rgba(5, 150, 105, 0.34);
+	transition: transform 0.2s, background 0.2s;
+}
+
+.jt-wa-float:hover {
+	background: #047857;
+	transform: translateY(-2px);
+}

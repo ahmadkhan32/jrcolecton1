@@ -51,7 +51,7 @@ export function QuickBuyModal() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!isValidPakistaniPhone(phone)) {
-      setPhoneError('Enter a valid Pakistani mobile number (e.g. 0300-1234567 or +92 300 1234567).');
+      setPhoneError('Enter a valid Pakistani mobile number (e.g. 0334-8829157 or +92 334 8829157).');
       return;
     }
     setPhoneError('');
@@ -262,7 +262,7 @@ export function QuickBuyModal() {
                     setPhone(e.target.value);
                     if (phoneError) setPhoneError('');
                   }}
-                  placeholder="0300-1234567 or +92 300 1234567"
+                  placeholder="0334-8829157 or +92 334 8829157"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-stone-border bg-white text-sm focus:outline-none focus:border-plum-600"
                 />
                 {phoneError && (

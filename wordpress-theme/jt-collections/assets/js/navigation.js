@@ -107,6 +107,8 @@
 	const zoomClose = document.getElementById('jt-zoom-close');
 	const zoomPrev = document.getElementById('jt-zoom-prev');
 	const zoomNext = document.getElementById('jt-zoom-next');
+	const galleryPrev = document.getElementById('jt-gallery-prev');
+	const galleryNext = document.getElementById('jt-gallery-next');
 
 	let zoomGallery = [];
 	let activeGalleryIdx = 0;
@@ -119,28 +121,71 @@
 		}
 	}
 
+	function setActiveThumbByIndex(idx) {
+		const thumbBtns = document.querySelectorAll('.jt-thumb-btn[data-index]');
+		thumbBtns.forEach((b) => {
+			b.classList.toggle('is-active', Number(b.getAttribute('data-index')) === idx);
+		});
+		const videoThumb = document.querySelector('.jt-video-thumb-btn');
+		if (videoThumb) videoThumb.classList.remove('is-active');
+	}
+
 	function setProductMediaMode(mode, imgSrc, idx) {
 		if (mode === 'video') {
 			if (mainImg) mainImg.hidden = true;
 			if (zoomBtn) zoomBtn.hidden = true;
+			if (galleryPrev) galleryPrev.hidden = true;
+			if (galleryNext) galleryNext.hidden = true;
 			if (mainVideoWrap) mainVideoWrap.hidden = false;
+			document.querySelectorAll('.jt-thumb-btn').forEach((b) => b.classList.remove('is-active'));
+			const videoThumb = document.querySelector('.jt-video-thumb-btn');
+			if (videoThumb) videoThumb.classList.add('is-active');
 			if (mainVideo) {
+				mainVideo.currentTime = 0;
 				mainVideo.play().catch(() => {});
 			}
 		} else {
 			if (mainVideo) mainVideo.pause();
 			if (mainVideoWrap) mainVideoWrap.hidden = true;
 			if (zoomBtn) zoomBtn.hidden = false;
-			if (mainImg) {
-				if (imgSrc) mainImg.src = imgSrc;
-				mainImg.hidden = false;
-			}
+			if (galleryPrev) galleryPrev.hidden = false;
+			if (galleryNext) galleryNext.hidden = false;
 			if (typeof idx === 'number') {
 				activeGalleryIdx = idx;
+				setActiveThumbByIndex(idx);
+			}
+			const nextSrc = imgSrc || zoomGallery[activeGalleryIdx];
+			if (mainImg) {
+				if (nextSrc) mainImg.src = nextSrc;
+				mainImg.hidden = false;
 			}
 		}
 		document.querySelectorAll('.jt-media-tab').forEach((tab) => {
 			tab.classList.toggle('is-active', tab.getAttribute('data-media-mode') === mode);
+		});
+	}
+
+	if (galleryPrev) {
+		galleryPrev.addEventListener('click', function (e) {
+			e.stopPropagation();
+			if (!zoomGallery.length) return;
+			const nextIdx = (activeGalleryIdx - 1 + zoomGallery.length) % zoomGallery.length;
+			setProductMediaMode('image', zoomGallery[nextIdx], nextIdx);
+		});
+	}
+
+	if (galleryNext) {
+		galleryNext.addEventListener('click', function (e) {
+			e.stopPropagation();
+			if (!zoomGallery.length) return;
+			const nextIdx = (activeGalleryIdx + 1) % zoomGallery.length;
+			setProductMediaMode('image', zoomGallery[nextIdx], nextIdx);
+		});
+	}
+
+	if (mainImg) {
+		mainImg.addEventListener('click', function () {
+			openZoom(activeGalleryIdx);
 		});
 	}
 
@@ -817,7 +862,7 @@
 			const phoneVal = String(fd.get('phone') || '').trim();
 			if (!isValidPakPhone(phoneVal)) {
 				if (qbPhoneErr) {
-					qbPhoneErr.textContent = 'Enter a valid Pakistani phone (e.g. 0300-1234567 or +92 300 1234567).';
+					qbPhoneErr.textContent = 'Enter a valid Pakistani phone (e.g. 0334-8829157 or +92 334 8829157).';
 					qbPhoneErr.hidden = false;
 				}
 				return;
@@ -1039,7 +1084,7 @@
 			'</strong></p>' +
 			'<form id="jt-local-co-form" class="jt-contact-form">' +
 			'<div class="jt-form-row"><label>Full Name *<input type="text" name="customerName" required placeholder="Ayesha Khan" /></label>' +
-			'<label>Pakistani Phone Number *<input type="tel" name="phone" required placeholder="0300-1234567" /></label></div>' +
+			'<label>Pakistani Phone Number *<input type="tel" name="phone" required placeholder="0334-8829157" /></label></div>' +
 			'<div class="jt-form-row"><label>Select State / Province (Pakistan) *<select name="state" id="jt-local-state" required></select></label>' +
 			'<label>Select City *<select name="city" id="jt-local-city" required></select></label></div>' +
 			'<label>Complete Delivery Address *<textarea name="address" rows="2" required placeholder="House No, Street, Block / Sector"></textarea></label>' +
@@ -1066,7 +1111,7 @@
 				const fd = new FormData(this);
 				const phone = String(fd.get('phone') || '').trim();
 				if (!isValidPakPhone(phone)) {
-					showToast('Enter a valid Pakistani phone (0300-1234567).');
+					showToast('Enter a valid Pakistani phone (0334-8829157).');
 					return;
 				}
 				const payload = {

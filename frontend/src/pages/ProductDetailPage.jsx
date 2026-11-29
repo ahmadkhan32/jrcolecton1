@@ -139,8 +139,9 @@ export function ProductDetailPage() {
                     src={videoUrl}
                     poster={safeImages[activeImageIdx] || safeImages[0]}
                     controls
+                    autoPlay
                     playsInline
-                    preload="metadata"
+                    preload="auto"
                     className="w-full h-full object-contain bg-slate-950 rounded-xl"
                   />
                 ) : (
@@ -148,8 +149,35 @@ export function ProductDetailPage() {
                     <img
                       src={safeImages[activeImageIdx] || safeImages[0]}
                       alt={`${product.code} — ${product.name}`}
-                      className="w-full h-full object-contain"
+                      onClick={() => setZoomOpen(true)}
+                      className="w-full h-full object-contain cursor-zoom-in"
                     />
+                    {safeImages.length > 1 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveImageIdx((i) => (i - 1 + safeImages.length) % safeImages.length);
+                          }}
+                          aria-label="Previous product image"
+                          className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/95 hover:bg-plum-950 hover:text-white border border-stone-border rounded-full p-2 shadow-md transition-colors cursor-pointer"
+                        >
+                          <ChevronLeft size={18} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveImageIdx((i) => (i + 1) % safeImages.length);
+                          }}
+                          aria-label="Next product image"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/95 hover:bg-plum-950 hover:text-white border border-stone-border rounded-full p-2 shadow-md transition-colors cursor-pointer"
+                        >
+                          <ChevronRight size={18} />
+                        </button>
+                      </>
+                    )}
                     <button
                       type="button"
                       onClick={() => setZoomOpen(true)}
@@ -340,7 +368,7 @@ export function ProductDetailPage() {
                   </>
                 ) : (
                   <a
-                    href={`https://wa.me/923001234567?text=${encodeURIComponent(
+                    href={`https://wa.me/923348829157?text=${encodeURIComponent(
                       `Hello JT Collections, I would like to inquire about unstitched suit ${product.code} (${product.name}).`
                     )}`}
                     target="_blank"
@@ -437,6 +465,25 @@ export function ProductDetailPage() {
                   <ShieldCheck size={16} className="text-plum-700 shrink-0" />
                   <span>14-Day Unstitched Fabric Exchange</span>
                 </div>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs">
+                <a
+                  href={`https://wa.me/923348829157?text=${encodeURIComponent(
+                    `Hello JT Collections, I want to ask about ${product.code} (${product.name}).`
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-bold text-emerald-800 hover:underline inline-flex items-center gap-1.5"
+                >
+                  <MessageCircle size={14} /> WhatsApp: +92 334 8829157
+                </a>
+                <a
+                  href="mailto:tayyabjavaid71@gmail.com"
+                  className="font-semibold text-slate-700 hover:text-plum-700 hover:underline"
+                >
+                  tayyabjavaid71@gmail.com
+                </a>
               </div>
             </div>
           </div>

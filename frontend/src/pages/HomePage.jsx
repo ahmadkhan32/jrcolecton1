@@ -39,7 +39,7 @@ export function HomePage() {
                   Shop All Unstitched ({products.length}) <ArrowRight size={16} />
                 </Link>
                 <a
-                  href="https://wa.me/923001234567"
+                  href="https://wa.me/923348829157"
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/30 text-white px-6 py-3.5 rounded-full text-sm font-semibold transition-colors"

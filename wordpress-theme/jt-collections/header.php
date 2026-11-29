@@ -17,7 +17,9 @@ $announcement = get_theme_mod(
 	'jt_announcement_text',
 	'JT Collections · Unstitched Winter & Luxury Fabrics · Nationwide Cash on Delivery'
 );
-$phone        = get_theme_mod( 'jt_contact_phone', '+92 300 1234567' );
+$phone        = get_theme_mod( 'jt_contact_phone', '+92 334 8829157' );
+$wa_digits    = preg_replace( '/\D+/', '', $phone );
+$email        = get_theme_mod( 'jt_contact_email', 'tayyabjavaid71@gmail.com' );
 $cart_url     = function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' );
 $account_url  = home_url( '/contact/' );
 $cart_count   = ( function_exists( 'WC' ) && WC() && WC()->cart ) ? WC()->cart->get_cart_contents_count() : 0;
@@ -96,7 +98,7 @@ $cart_count   = ( function_exists( 'WC' ) && WC() && WC()->cart ) ? WC()->cart->
 			<button type="button" class="jt-mobile-toggle" id="jt-mobile-menu-toggle" aria-label="<?php esc_attr_e( 'Open Menu', 'jt-collections' ); ?>" aria-expanded="false" aria-controls="jt-mobile-drawer">
 				<span></span><span></span><span></span>
 			</button>
-			<a href="https://wa.me/923001234567" target="_blank" rel="noreferrer" class="jt-header-helpline">
+			<a href="<?php echo esc_url( 'https://wa.me/' . ( $wa_digits ? $wa_digits : '923348829157' ) ); ?>" target="_blank" rel="noreferrer" class="jt-header-helpline">
 				Pakistan COD &middot; <?php echo esc_html( $phone ); ?>
 			</a>
 		</div>
@@ -200,7 +202,8 @@ $cart_count   = ( function_exists( 'WC' ) && WC() && WC()->cart ) ? WC()->cart->
 	</nav>
 	<div class="jt-mobile-drawer-foot">
 		<a href="<?php echo esc_url( $cart_url ); ?>" class="jt-btn jt-btn-primary jt-btn-block">View Cart</a>
-		<a href="<?php echo esc_url( $account_url ); ?>" class="jt-btn jt-btn-outline jt-btn-block">Contact / WhatsApp</a>
+		<a href="<?php echo esc_url( 'https://wa.me/' . ( $wa_digits ? $wa_digits : '923348829157' ) ); ?>" target="_blank" rel="noreferrer" class="jt-btn jt-btn-outline jt-btn-block">WhatsApp <?php echo esc_html( $phone ); ?></a>
+		<a href="<?php echo esc_url( 'mailto:' . $email ); ?>" style="text-align:center;font-size:12px;font-weight:600;color:var(--jt-primary);"><?php echo esc_html( $email ); ?></a>
 	</div>
 </aside>
 

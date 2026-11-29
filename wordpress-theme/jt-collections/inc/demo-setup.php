@@ -18,7 +18,7 @@ function jt_provision_theme_defaults( $force = false ) {
 		'shop'     => array( 'title' => 'Shop', 'content' => '' ),
 		'cart'     => array( 'title' => 'Cart', 'content' => '[woocommerce_cart]' ),
 		'checkout' => array( 'title' => 'Checkout', 'content' => '[woocommerce_checkout]' ),
-		'contact'  => array( 'title' => 'Contact', 'content' => 'Order unstitched Dhanak, Khaddar, Linen & Karandi suits via WhatsApp +92 300 1234567 or email concierge@jtcolections.com.' ),
+		'contact'  => array( 'title' => 'Contact', 'content' => 'Order unstitched Dhanak, Khaddar, Linen & Karandi suits via WhatsApp +92 334 8829157 or email tayyabjavaid71@gmail.com.' ),
 	);
 
 	$page_ids = array();
@@ -202,6 +202,26 @@ function jt_maybe_auto_upgrade_theme() {
 	}
 
 	update_option( 'jt_synced_theme_version', JT_THEME_VERSION );
+
+	// Upgrade contact details cleanly if older sample defaults were previously saved in Customizer or Contact page.
+	$cur_phone = get_theme_mod( 'jt_contact_phone', '' );
+	if ( empty( $cur_phone ) || '+92 300 1234567' === $cur_phone ) {
+		set_theme_mod( 'jt_contact_phone', '+92 334 8829157' );
+	}
+	$cur_email = get_theme_mod( 'jt_contact_email', '' );
+	if ( empty( $cur_email ) || 'concierge@jtcolections.com' === $cur_email ) {
+		set_theme_mod( 'jt_contact_email', 'tayyabjavaid71@gmail.com' );
+	}
+	$contact_page = get_page_by_path( 'contact' );
+	if ( $contact_page && ( false !== strpos( $contact_page->post_content, '1234567' ) || false !== strpos( $contact_page->post_content, 'concierge@jtcolections.com' ) ) ) {
+		wp_update_post(
+			array(
+				'ID'           => $contact_page->ID,
+				'post_content' => 'Order unstitched Dhanak, Khaddar, Linen & Karandi suits via WhatsApp +92 334 8829157 or email tayyabjavaid71@gmail.com.',
+			)
+		);
+	}
+
 	jt_provision_theme_defaults( false );
 
 	if ( function_exists( 'jt_attach_theme_product_image' ) ) {

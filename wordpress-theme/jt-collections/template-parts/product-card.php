@@ -99,7 +99,7 @@ $buy_now_url   = $wc_product_id
 				</a>
 			<?php else : ?>
 				<a
-					href="https://wa.me/923001234567"
+					href="https://wa.me/923348829157"
 					target="_blank"
 					rel="noreferrer"
 					class="jt-btn jt-btn-gold jt-btn-sm"

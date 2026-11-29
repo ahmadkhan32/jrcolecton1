@@ -26,7 +26,7 @@ $cats     = jt_get_primary_categories();
 				<a href="<?php echo esc_url( $shop_url ); ?>" class="jt-btn jt-btn-gold">
 					Shop All Unstitched &rarr;
 				</a>
-				<a href="https://wa.me/923001234567" target="_blank" rel="noreferrer" class="jt-btn jt-btn-ghost">
+				<a href="https://wa.me/923348829157" target="_blank" rel="noreferrer" class="jt-btn jt-btn-ghost">
 					Order on WhatsApp
 				</a>
 			</div>

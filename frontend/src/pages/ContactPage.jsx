@@ -38,7 +38,7 @@ export function ContactPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10">
             <div className="lg:col-span-5 space-y-4">
               <a
-                href="https://wa.me/923001234567"
+                href="https://wa.me/923348829157"
                 target="_blank"
                 rel="noreferrer"
                 className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-start gap-4 hover:bg-emerald-100/70 transition-colors"
@@ -46,25 +46,31 @@ export function ContactPage() {
                 <MessageCircle className="text-emerald-700 shrink-0 mt-1" size={22} />
                 <div>
                   <h3 className="font-bold text-emerald-950">WhatsApp Direct Orders</h3>
-                  <p className="text-sm text-emerald-800">+92 300 1234567 — Instant catalog &amp; order help</p>
+                  <p className="text-sm text-emerald-800">+92 334 8829157 — Instant catalog &amp; order help</p>
                 </div>
               </a>
 
-              <div className="p-6 rounded-2xl bg-ivory border border-stone-border flex items-start gap-4">
+              <a
+                href="tel:+923348829157"
+                className="p-6 rounded-2xl bg-ivory border border-stone-border flex items-start gap-4 hover:border-plum-600 transition-colors"
+              >
                 <Phone className="text-plum-700 shrink-0 mt-1" size={20} />
                 <div>
                   <h3 className="font-bold text-slate-900">Phone Line</h3>
-                  <p className="text-sm text-slate-600">+92 300 1234567 (Mon–Sat, 10am–8pm PKT)</p>
+                  <p className="text-sm text-slate-600">+92 334 8829157 (Mon–Sat, 10am–8pm PKT)</p>
                 </div>
-              </div>
+              </a>
 
-              <div className="p-6 rounded-2xl bg-ivory border border-stone-border flex items-start gap-4">
+              <a
+                href="mailto:tayyabjavaid71@gmail.com"
+                className="p-6 rounded-2xl bg-ivory border border-stone-border flex items-start gap-4 hover:border-plum-600 transition-colors"
+              >
                 <Mail className="text-plum-700 shrink-0 mt-1" size={20} />
                 <div>
                   <h3 className="font-bold text-slate-900">Email</h3>
-                  <p className="text-sm text-slate-600">concierge@jtcolections.com</p>
+                  <p className="text-sm text-slate-600">tayyabjavaid71@gmail.com</p>
                 </div>
-              </div>
+              </a>
 
               <div className="p-6 rounded-2xl bg-ivory border border-stone-border flex items-start gap-4">
                 <MapPin className="text-plum-700 shrink-0 mt-1" size={20} />

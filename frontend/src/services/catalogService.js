@@ -25,6 +25,29 @@ function getBaseFileStem(url) {
   return clean.replace(/-\d+x\d+(?=\.[a-z0-9]+$)/i, '').toLowerCase();
 }
 
+function normalizeKey(val) {
+  return String(val || '').trim().toLowerCase();
+}
+
+function stripSlugSuffix(slug) {
+  return normalizeKey(slug).replace(/-\d+$/, '');
+}
+
+function dedupImages(list) {
+  const seen = new Set();
+  const out = [];
+  for (const url of list || []) {
+    if (!url) continue;
+    const stem = getBaseFileStem(url);
+    const key = stem || url;
+    if (!seen.has(key)) {
+      seen.add(key);
+      out.push(url);
+    }
+  }
+  return out;
+}
+
 function mergeStarterWithLiveWpProduct(starter, wpProd) {
   const starterImages = Array.isArray(starter.image_urls) ? starter.image_urls : [];
   const starterStems = new Set(starterImages.map(getBaseFileStem));
@@ -38,13 +61,15 @@ function mergeStarterWithLiveWpProduct(starter, wpProd) {
       return stem && !starterStems.has(stem);
     });
 
-  const mergedImages = hasCustomOrExtraImages
-    ? wpImages.map((img) => {
-        const stem = getBaseFileStem(img);
-        const localMatch = starterImages.find((s) => getBaseFileStem(s) === stem);
-        return localMatch || img;
-      })
-    : starterImages;
+  const mergedImages = dedupImages(
+    hasCustomOrExtraImages
+      ? wpImages.map((img) => {
+          const stem = getBaseFileStem(img);
+          const localMatch = starterImages.find((s) => getBaseFileStem(s) === stem);
+          return localMatch || img;
+        })
+      : starterImages
+  );
 
   return {
     ...starter,
@@ -151,18 +176,58 @@ export async function fetchStorefrontData() {
         : DEFAULT_NAV_MENU;
 
     const wpProducts = Array.isArray(catalogJson.products) ? catalogJson.products : [];
-    const wpBySlug = new Map(wpProducts.map((p) => [p.slug, p]));
-    const starterSlugs = new Set(DEFAULT_PRODUCTS.map((p) => p.slug));
+    const wpBySlug = new Map();
+    const wpBySku = new Map();
+    const wpByName = new Map();
+    for (const wp of wpProducts) {
+      if (!wp || !wp.slug) continue;
+      if (!wpBySlug.has(normalizeKey(wp.slug))) wpBySlug.set(normalizeKey(wp.slug), wp);
+      if (wp.sku && !wpBySku.has(normalizeKey(wp.sku))) wpBySku.set(normalizeKey(wp.sku), wp);
+      if (wp.name && !wpByName.has(normalizeKey(wp.name))) wpByName.set(normalizeKey(wp.name), wp);
+    }
+
+    const seenSlugs = new Set();
+    const seenBaseSlugs = new Set();
+    const seenSkus = new Set();
+    const seenNames = new Set();
 
     const mergedStarter = DEFAULT_PRODUCTS.map((starter) => {
-      const wpMatch = wpBySlug.get(starter.slug);
+      const wpMatch =
+        wpBySlug.get(normalizeKey(starter.slug)) ||
+        (starter.sku && wpBySku.get(normalizeKey(starter.sku))) ||
+        wpByName.get(normalizeKey(starter.name));
+      seenSlugs.add(normalizeKey(starter.slug));
+      seenBaseSlugs.add(stripSlugSuffix(starter.slug));
+      if (starter.sku) seenSkus.add(normalizeKey(starter.sku));
+      if (starter.code) seenSkus.add(normalizeKey(starter.code));
+      if (starter.name) seenNames.add(normalizeKey(starter.name));
       return wpMatch ? mergeStarterWithLiveWpProduct(starter, wpMatch) : starter;
     });
 
-    // Include any new products created manually in WordPress WooCommerce Admin!
-    const customWpProducts = wpProducts
-      .filter((wpProd) => wpProd && wpProd.slug && !starterSlugs.has(wpProd.slug))
-      .map(normalizeCustomWpProduct);
+    // Include any unique new products created manually in WordPress WooCommerce Admin (zero duplicate merge!).
+    const customWpProducts = [];
+    for (const wpProd of wpProducts) {
+      if (!wpProd || !wpProd.slug) continue;
+      const slugKey = normalizeKey(wpProd.slug);
+      const baseSlugKey = stripSlugSuffix(wpProd.slug);
+      const skuKey = normalizeKey(wpProd.sku || wpProd.code);
+      const nameKey = normalizeKey(wpProd.name);
+
+      if (
+        seenSlugs.has(slugKey) ||
+        seenBaseSlugs.has(baseSlugKey) ||
+        (skuKey && seenSkus.has(skuKey)) ||
+        (nameKey && seenNames.has(nameKey))
+      ) {
+        continue;
+      }
+
+      seenSlugs.add(slugKey);
+      seenBaseSlugs.add(baseSlugKey);
+      if (skuKey) seenSkus.add(skuKey);
+      if (nameKey) seenNames.add(nameKey);
+      customWpProducts.push(normalizeCustomWpProduct(wpProd));
+    }
 
     const allProducts = [...mergedStarter, ...customWpProducts];
 

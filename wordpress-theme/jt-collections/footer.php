@@ -9,8 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$phone = get_theme_mod( 'jt_contact_phone', '+92 300 1234567' );
-$email = get_theme_mod( 'jt_contact_email', 'concierge@jtcolections.com' );
+$phone     = get_theme_mod( 'jt_contact_phone', '+92 334 8829157' );
+$wa_digits = preg_replace( '/\D+/', '', $phone );
+$wa_href   = 'https://wa.me/' . ( $wa_digits ? $wa_digits : '923348829157' );
+$email     = get_theme_mod( 'jt_contact_email', 'tayyabjavaid71@gmail.com' );
 ?>
 </main>
 
@@ -24,8 +26,8 @@ $email = get_theme_mod( 'jt_contact_email', 'concierge@jtcolections.com' );
 				Your Identity, Our Design — Unstitched 2-piece &amp; 3-piece women's clothing in Dhanak, Khaddar, Linen, and Karandi.
 			</p>
 			<div class="jt-footer-contact">
-				<span>WhatsApp: <?php echo esc_html( $phone ); ?></span>
-				<span>Email: <?php echo esc_html( $email ); ?></span>
+				<a href="<?php echo esc_url( $wa_href ); ?>" target="_blank" rel="noreferrer">WhatsApp: <?php echo esc_html( $phone ); ?></a>
+				<a href="<?php echo esc_url( 'mailto:' . $email ); ?>">Email: <?php echo esc_html( $email ); ?></a>
 			</div>
 		</div>
 
@@ -185,7 +187,7 @@ $email = get_theme_mod( 'jt_contact_email', 'concierge@jtcolections.com' );
 					</label>
 					<label>
 						Pakistani Phone Number *
-						<input type="tel" name="phone" id="jt-qb-phone" required placeholder="0300-1234567 or +92 300 1234567" />
+						<input type="tel" name="phone" id="jt-qb-phone" required placeholder="0334-8829157 or +92 334 8829157" />
 						<span class="jt-field-error" id="jt-qb-phone-error" hidden></span>
 					</label>
 					<div class="jt-form-row">
@@ -224,6 +226,17 @@ $email = get_theme_mod( 'jt_contact_email', 'concierge@jtcolections.com' );
 		</div>
 	</div>
 </div>
+
+<!-- Floating WhatsApp Button across all WordPress pages -->
+<a
+	href="<?php echo esc_url( $wa_href . '?text=' . rawurlencode( 'Hello JT Collections, I would like help ordering an unstitched suit.' ) ); ?>"
+	target="_blank"
+	rel="noreferrer"
+	class="jt-wa-float"
+	aria-label="WhatsApp <?php echo esc_attr( $phone ); ?>"
+>
+	WhatsApp <?php echo esc_html( $phone ); ?>
+</a>
 
 <?php wp_footer(); ?>
 </body>

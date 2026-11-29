@@ -491,7 +491,7 @@ function jt_sync_single_wc_product_item( $item, $term_ids, $force_update = false
 					array(
 						'comment_post_ID'      => $product_id,
 						'comment_author'       => $rev['author'] . ' (' . $rev['city'] . ')',
-						'comment_author_email' => 'buyer@jtcolections.com',
+						'comment_author_email' => 'tayyabjavaid71@gmail.com',
 						'comment_content'      => $rev['content'],
 						'comment_type'         => 'review',
 						'comment_approved'     => 1,

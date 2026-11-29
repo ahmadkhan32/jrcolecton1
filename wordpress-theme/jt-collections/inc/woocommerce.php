@@ -184,6 +184,7 @@ function jt_normalize_wc_product( $product ) {
 	if ( empty( $image_urls ) ) {
 		$image_urls[] = JT_THEME_URI . '/assets/images/products/ap-1512-dhanak-ivory-blue.jpg';
 	}
+	$image_urls = array_values( array_unique( $image_urls ) );
 
 	$meta_colors = trim( (string) $product->get_meta( '_jt_colors' ) );
 	$attr_colors = trim( (string) $product->get_attribute( 'color' ) );
@@ -553,7 +554,7 @@ function jt_wc_minimal_pakistan_checkout_fields( $fields ) {
 	}
 	if ( isset( $fields['billing']['billing_phone'] ) ) {
 		$fields['billing']['billing_phone']['label']       = __( 'Pakistani Phone Number', 'jt-collections' );
-		$fields['billing']['billing_phone']['placeholder'] = '0300-1234567 or +92 300 1234567';
+		$fields['billing']['billing_phone']['placeholder'] = '0334-8829157 or +92 334 8829157';
 		$fields['billing']['billing_phone']['required']    = true;
 		$fields['billing']['billing_phone']['priority']    = 20;
 		$fields['billing']['billing_phone']['class']       = array( 'form-row-last' );
@@ -603,7 +604,7 @@ function jt_wc_validate_pakistan_phone_checkout() {
 	$raw    = isset( $_POST['billing_phone'] ) ? sanitize_text_field( wp_unslash( $_POST['billing_phone'] ) ) : '';
 	$clean  = preg_replace( '/[^\d+]/', '', $raw );
 	if ( ! preg_match( '/^(\+92|92|0)?3\d{9}$/', $clean ) ) {
-		wc_add_notice( __( 'Please enter a valid Pakistani mobile number (e.g. 0300-1234567 or +92 300 1234567).', 'jt-collections' ), 'error' );
+		wc_add_notice( __( 'Please enter a valid Pakistani mobile number (e.g. 0334-8829157 or +92 334 8829157).', 'jt-collections' ), 'error' );
 	}
 }
 add_action( 'woocommerce_checkout_process', 'jt_wc_validate_pakistan_phone_checkout' );

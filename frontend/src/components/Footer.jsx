@@ -15,9 +15,25 @@ export function Footer() {
             Your Identity, Our Design — Unstitched 2-piece &amp; 3-piece women&apos;s clothing in
             Dhanak, Khaddar, Linen, and Karandi.
           </p>
-          <div className="text-xs text-gold-400 space-y-1">
-            <p>WhatsApp: +92 300 1234567</p>
-            <p>Email: concierge@jtcolections.com</p>
+          <div className="text-xs text-gold-400 space-y-1.5">
+            <p>
+              <a
+                href="https://wa.me/923348829157"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-white transition-colors"
+              >
+                WhatsApp: +92 334 8829157
+              </a>
+            </p>
+            <p>
+              <a
+                href="mailto:tayyabjavaid71@gmail.com"
+                className="hover:text-white transition-colors"
+              >
+                Email: tayyabjavaid71@gmail.com
+              </a>
+            </p>
           </div>
         </div>
 
@@ -56,6 +72,17 @@ export function Footer() {
           </span>
         </div>
       </div>
+
+      {/* Persistent WhatsApp Order & Support Button across all pages */}
+      <a
+        href="https://wa.me/923348829157?text=Hello%20JT%20Collections%2C%20I%20would%20like%20help%20ordering%20an%20unstitched%20suit."
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Chat on WhatsApp +92 334 8829157"
+        className="fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-full shadow-lg text-xs font-bold tracking-wide transition-transform hover:scale-105"
+      >
+        <span>WhatsApp +92 334 8829157</span>
+      </a>
     </footer>
   );
 }
