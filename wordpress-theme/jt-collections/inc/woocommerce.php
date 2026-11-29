@@ -289,6 +289,17 @@ function jt_get_catalog_products( $args = array() ) {
 	}
 
 	$items = jt_get_starter_products();
+	if ( function_exists( 'jt_get_all_product_db_overrides' ) && function_exists( 'jt_apply_db_override_to_item' ) ) {
+		$overrides_map = jt_get_all_product_db_overrides();
+		if ( ! empty( $overrides_map ) ) {
+			$items = array_map(
+				function ( $item ) use ( $overrides_map ) {
+					return jt_apply_db_override_to_item( $item, $overrides_map );
+				},
+				$items
+			);
+		}
+	}
 
 	if ( ! empty( $args['category'] ) ) {
 		$cat   = strtolower( sanitize_text_field( $args['category'] ) );
@@ -324,9 +335,12 @@ function jt_get_catalog_products( $args = array() ) {
 }
 
 function jt_get_starter_product_by_slug( $slug ) {
+	$overrides_map = function_exists( 'jt_get_all_product_db_overrides' ) ? jt_get_all_product_db_overrides() : array();
 	foreach ( jt_get_starter_products() as $item ) {
 		if ( $item['slug'] === $slug ) {
-			return $item;
+			return ( ! empty( $overrides_map ) && function_exists( 'jt_apply_db_override_to_item' ) )
+				? jt_apply_db_override_to_item( $item, $overrides_map )
+				: $item;
 		}
 	}
 	return null;

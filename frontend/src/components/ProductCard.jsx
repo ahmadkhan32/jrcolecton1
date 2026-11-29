@@ -14,19 +14,32 @@ export function ProductCard({ product }) {
   return (
     <article className="group bg-white border border-stone-border rounded-2xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
       <div className="relative aspect-[3/4] bg-white p-1.5 border-b border-stone-border/60 overflow-hidden">
-        <Link to={`/product/${product.slug}/`} className="block w-full h-full">
+        <Link to={`/product/${product.slug}/`} className="block w-full h-full relative">
           <img
             src={product.image_urls[0]}
             alt={`${product.code} - ${product.name}`}
             className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
             loading="lazy"
           />
+          {product.image_urls.length > 1 && (
+            <img
+              src={product.image_urls[1]}
+              alt=""
+              className="hidden sm:block absolute inset-0 w-full h-full object-contain bg-white opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+              loading="lazy"
+            />
+          )}
         </Link>
 
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
           <span className="bg-plum-950/90 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
             {product.pieces}
           </span>
+          {product.image_urls.length > 1 && (
+            <span className="bg-white/95 text-slate-800 border border-stone-border text-[10px] font-bold px-2 py-1 rounded-full">
+              {product.image_urls.length} Photos
+            </span>
+          )}
         </div>
       </div>
 

@@ -61,62 +61,84 @@ a {
 	padding: 9px 12px;
 }
 
-/* Sticky Header */
+/* Sticky Header Band + Centered Menu Bar Below Header */
 .jt-site-header {
 	position: sticky;
 	top: 0;
 	z-index: 60;
 	background: rgba(255, 255, 255, 0.96);
 	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
 	border-bottom: 1px solid var(--jt-border);
+	box-shadow: 0 4px 16px rgba(17, 24, 39, 0.04);
 }
 
-.jt-header-inner {
+.jt-header-inner.jt-header-top-grid {
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	min-height: 82px;
+	padding-top: 8px;
+	padding-bottom: 8px;
+	gap: 16px;
+}
+
+.jt-header-left {
 	display: flex;
 	align-items: center;
-	justify-content: space-between;
-	height: 78px;
-	gap: 20px;
+	gap: 10px;
+}
+
+.jt-header-helpline {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--jt-muted);
+	white-space: nowrap;
+}
+
+.jt-header-helpline:hover {
+	color: var(--jt-primary);
+}
+
+.jt-brand-centered {
+	display: flex;
+	justify-content: center;
+	align-items: center;
 }
 
 .jt-brand-link {
 	display: inline-flex;
 	align-items: center;
-	gap: 12px;
+	justify-content: center;
 }
 
 .jt-brand-logo,
 .jt-custom-logo img {
-	height: 48px;
+	height: 66px;
+	max-height: 72px;
 	width: auto;
 	object-fit: contain;
+	transition: transform 0.2s ease;
 }
 
-.jt-brand-text {
-	display: flex;
-	flex-direction: column;
-	line-height: 1.1;
+.jt-brand-link:hover .jt-brand-logo {
+	transform: scale(1.02);
 }
 
-.jt-brand-text strong {
-	font-family: "Cormorant Garamond", Georgia, serif;
-	font-size: 20px;
-	letter-spacing: 0.08em;
-	color: var(--jt-primary-dark);
+.jt-header-actions {
+	justify-content: flex-end;
 }
 
-.jt-brand-text small {
-	font-size: 10px;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-	color: var(--jt-gold);
-	font-weight: 700;
+/* Dedicated Menu Bar Underneath Logo Band */
+.jt-menubar-wrap {
+	border-top: 1px solid rgba(231, 226, 218, 0.85);
+	background: rgba(250, 248, 245, 0.88);
 }
 
-/* Desktop WordPress Menu + Dropdowns */
-.jt-desktop-nav {
+.jt-desktop-nav.jt-desktop-nav-centered {
 	display: flex;
 	align-items: center;
+	justify-content: center;
 }
 
 .jt-nav-menu {
@@ -125,7 +147,9 @@ a {
 	padding: 0;
 	display: flex;
 	align-items: center;
-	gap: 4px;
+	justify-content: center;
+	gap: 6px;
+	flex-wrap: wrap;
 }
 
 .jt-nav-item {
@@ -135,29 +159,85 @@ a {
 .jt-nav-link {
 	display: inline-flex;
 	align-items: center;
-	gap: 4px;
-	padding: 8px 9px;
-	font-size: 13px;
-	font-weight: 600;
+	gap: 5px;
+	padding: 12px 15px;
+	font-size: 12.5px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
 	color: var(--jt-ink);
-	border-radius: 10px;
-	transition: color 0.2s, background 0.2s;
+	border-bottom: 2px solid transparent;
+	transition: color 0.2s, border-color 0.2s;
 	white-space: nowrap;
 }
 
 .jt-nav-link:hover,
-.jt-nav-item.is-active > .jt-nav-link {
+.jt-nav-item.is-active > .jt-nav-link,
+.jt-nav-item.current-menu-item > .jt-nav-link,
+.jt-nav-item.current-menu-ancestor > .jt-nav-link {
 	color: var(--jt-primary);
-	background: var(--jt-primary-soft);
+	border-bottom-color: var(--jt-gold);
 }
 
 .jt-dropdown-menu {
 	position: absolute;
-	top: calc(100% + 6px);
+	top: 100%;
 	left: 0;
-	min-width: 220px;
+	min-width: 225px;
 	background: var(--jt-white);
 	border: 1px solid var(--jt-border);
+	border-radius: 14px;
+	box-shadow: 0 20px 44px -14px rgba(24, 10, 48, 0.22);
+	list-style: none;
+	margin: 0;
+	padding: 8px;
+	opacity: 0;
+	visibility: hidden;
+	transform: translateY(8px);
+	transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+	z-index: 80;
+}
+
+.jt-mobile-logo {
+	height: 48px;
+	width: auto;
+	object-fit: contain;
+}
+
+.jt-footer-logo {
+	height: 58px;
+	background: #fff;
+	border-radius: 12px;
+	padding: 6px 10px;
+}
+
+.jt-product-img-wrap {
+	position: relative;
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.jt-product-hover-img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	background: #fff;
+	opacity: 0;
+	transition: opacity 0.3s ease;
+}
+
+.jt-product-card:hover .jt-product-hover-img {
+	opacity: 1;
+}
+
+.jt-badge-photos {
+	background: rgba(255, 255, 255, 0.95);
+	color: var(--jt-ink);
+	border: 1px solid var(--jt-border);
+}
 	border-radius: 14px;
 	box-shadow: 0 20px 44px -14px rgba(24, 10, 48, 0.22);
 	list-style: none;

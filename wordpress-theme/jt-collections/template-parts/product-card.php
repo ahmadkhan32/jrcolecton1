@@ -30,9 +30,15 @@ $buy_now_url   = $wc_product_id
 	<div class="jt-product-media jt-portrait-contain">
 		<a href="<?php echo esc_url( $product['product_url'] ); ?>" class="jt-product-img-wrap">
 			<img src="<?php echo esc_url( $img_main ); ?>" alt="<?php echo esc_attr( $product['code'] . ' - ' . $product['name'] ); ?>" loading="lazy" />
+			<?php if ( count( $product['image_urls'] ) > 1 ) : ?>
+				<img src="<?php echo esc_url( $product['image_urls'][1] ); ?>" alt="" class="jt-product-hover-img" loading="lazy" />
+			<?php endif; ?>
 		</a>
 		<div class="jt-product-badges">
 			<span class="jt-badge jt-badge-new"><?php echo esc_html( $product['pieces'] ?? '3-Piece Unstitched' ); ?></span>
+			<?php if ( count( $product['image_urls'] ) > 1 ) : ?>
+				<span class="jt-badge jt-badge-photos"><?php echo esc_html( count( $product['image_urls'] ) ); ?> Photos</span>
+			<?php endif; ?>
 		</div>
 	</div>
 

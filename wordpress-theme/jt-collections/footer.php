@@ -19,7 +19,6 @@ $email = get_theme_mod( 'jt_contact_email', 'concierge@jtcolections.com' );
 		<div class="jt-footer-brand-col">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="jt-footer-logo-wrap">
 				<img src="<?php echo esc_url( JT_THEME_URI . '/assets/images/logo.png' ); ?>" alt="JT Collections" class="jt-footer-logo" />
-				<span>JT COLLECTIONS</span>
 			</a>
 			<p class="jt-footer-tagline">
 				Your Identity, Our Design — Unstitched 2-piece &amp; 3-piece women's clothing in Dhanak, Khaddar, Linen, and Karandi.

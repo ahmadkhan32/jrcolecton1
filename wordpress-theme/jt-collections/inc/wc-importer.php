@@ -82,12 +82,48 @@ function jt_register_product_specs_metabox() {
 add_action( 'add_meta_boxes', 'jt_register_product_specs_metabox' );
 
 /**
- * Render meta box fields inside wp-admin product editor.
+ * Render meta box fields inside wp-admin product editor (including multi-image gallery & video picker).
  */
 function jt_render_product_specs_metabox( $post ) {
 	wp_nonce_field( 'jt_save_product_specs', 'jt_product_specs_nonce' );
-	$fields = jt_get_unstitched_meta_fields();
-	echo '<p class="description" style="margin-bottom:12px;">' . esc_html__( 'Populate unstitched fabric details and showcase video URL. These details display on the Product Page tabs, Specifications table, and React REST API.', 'jt-collections' ) . '</p>';
+	$fields      = jt_get_unstitched_meta_fields();
+	$thumb_id    = get_post_thumbnail_id( $post->ID );
+	$thumb_url   = $thumb_id ? wp_get_attachment_image_url( $thumb_id, 'thumbnail' ) : '';
+	$gallery_raw = (string) get_post_meta( $post->ID, '_product_image_gallery', true );
+	$gallery_ids = array_values( array_filter( array_map( 'absint', explode( ',', $gallery_raw ) ) ) );
+
+	echo '<p class="description" style="margin-bottom:12px;">' . esc_html__( 'Manage Main Picture, Multiple Gallery Pictures, Showcase Video, and Unstitched Fabric Specifications for this suit.', 'jt-collections' ) . '</p>';
+
+	// Visual Main Image & Multiple Gallery Picker inside Meta Box
+	echo '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;padding:12px;background:#faf8f5;border:1px solid #e7e2da;border-radius:8px;margin-bottom:16px;">';
+	echo '<div>';
+	echo '<strong>' . esc_html__( 'Main Suit Picture', 'jt-collections' ) . '</strong><br />';
+	echo '<div style="display:flex;align-items:center;gap:10px;margin-top:8px;">';
+	echo '<img id="jt-single-main-img-preview" src="' . esc_url( $thumb_url ) . '" style="width:64px;height:80px;object-fit:contain;border:1px solid #ccc;border-radius:6px;background:#fff;' . ( $thumb_url ? '' : 'display:none;' ) . '" />';
+	echo '<input type="hidden" id="jt-single-main-img-id" name="jt_single_main_image_id" value="' . esc_attr( (string) $thumb_id ) . '" />';
+	echo '<button type="button" class="button" id="jt-single-pick-main">' . esc_html__( 'Select / Change Main Image', 'jt-collections' ) . '</button>';
+	echo '</div>';
+	echo '</div>';
+
+	echo '<div>';
+	echo '<strong>' . esc_html__( 'Multiple Gallery Pictures', 'jt-collections' ) . '</strong><br />';
+	echo '<div id="jt-single-gallery-list" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;">';
+	foreach ( $gallery_ids as $gid ) {
+		$gurl = wp_get_attachment_image_url( $gid, 'thumbnail' );
+		if ( ! $gurl ) {
+			continue;
+		}
+		echo '<span class="jt-sg-chip" data-id="' . esc_attr( (string) $gid ) . '" style="position:relative;display:inline-block;">';
+		echo '<img src="' . esc_url( $gurl ) . '" style="width:52px;height:66px;object-fit:cover;border:1px solid #ccc;border-radius:4px;" />';
+		echo '<button type="button" class="jt-sg-remove" style="position:absolute;top:-5px;right:-5px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:17px;height:17px;font-size:11px;line-height:1;cursor:pointer;">&times;</button>';
+		echo '</span>';
+	}
+	echo '</div>';
+	echo '<input type="hidden" id="jt-single-gallery-ids" name="jt_single_gallery_ids" value="' . esc_attr( implode( ',', $gallery_ids ) ) . '" />';
+	echo '<button type="button" class="button" id="jt-single-pick-gallery">' . esc_html__( '+ Add Multiple Pictures', 'jt-collections' ) . '</button>';
+	echo '</div>';
+	echo '</div>';
+
 	echo '<table class="form-table"><tbody>';
 	foreach ( $fields as $key => $cfg ) {
 		$value = get_post_meta( $post->ID, $key, true );
@@ -104,6 +140,9 @@ function jt_render_product_specs_metabox( $post ) {
 			echo '<textarea id="' . esc_attr( $key ) . '" name="' . esc_attr( $key ) . '" rows="2" class="large-text">' . esc_textarea( (string) $value ) . '</textarea>';
 		} else {
 			echo '<input type="' . esc_attr( $cfg['type'] ) . '" id="' . esc_attr( $key ) . '" name="' . esc_attr( $key ) . '" value="' . esc_attr( (string) $value ) . '" class="large-text" />';
+			if ( '_jt_video_url' === $key ) {
+				echo '<p style="margin-top:6px;"><button type="button" class="button" id="jt-single-pick-video">' . esc_html__( 'Select Video from Media Library', 'jt-collections' ) . '</button></p>';
+			}
 		}
 		if ( ! empty( $cfg['hint'] ) ) {
 			echo '<p class="description">' . esc_html( $cfg['hint'] ) . '</p>';
@@ -112,10 +151,61 @@ function jt_render_product_specs_metabox( $post ) {
 		echo '</tr>';
 	}
 	echo '</tbody></table>';
+	?>
+	<script>
+	(function($){
+		$('#jt-single-pick-main').on('click', function(e){
+			e.preventDefault();
+			if (!wp || !wp.media) return;
+			var f = wp.media({ title: 'Select Main Suit Picture', button: { text: 'Set Main Picture' }, multiple: false, library: { type: 'image' } });
+			f.on('select', function(){
+				var a = f.state().get('selection').first().toJSON();
+				$('#jt-single-main-img-id').val(a.id);
+				$('#jt-single-main-img-preview').attr('src', a.url).show();
+			});
+			f.open();
+		});
+		function syncSingleGallery(){
+			var ids = [];
+			$('#jt-single-gallery-list .jt-sg-chip').each(function(){ ids.push($(this).attr('data-id')); });
+			$('#jt-single-gallery-ids').val(ids.join(','));
+		}
+		$(document).on('click', '.jt-sg-remove', function(){
+			$(this).closest('.jt-sg-chip').remove();
+			syncSingleGallery();
+		});
+		$('#jt-single-pick-gallery').on('click', function(e){
+			e.preventDefault();
+			if (!wp || !wp.media) return;
+			var f = wp.media({ title: 'Add Multiple Gallery Pictures', button: { text: 'Add Pictures' }, multiple: true, library: { type: 'image' } });
+			f.on('select', function(){
+				f.state().get('selection').toJSON().forEach(function(a){
+					if ($('#jt-single-gallery-list .jt-sg-chip[data-id="'+a.id+'"]').length === 0) {
+						var u = (a.sizes && a.sizes.thumbnail) ? a.sizes.thumbnail.url : a.url;
+						$('#jt-single-gallery-list').append('<span class="jt-sg-chip" data-id="'+a.id+'" style="position:relative;display:inline-block;"><img src="'+u+'" style="width:52px;height:66px;object-fit:cover;border:1px solid #ccc;border-radius:4px;" /><button type="button" class="jt-sg-remove" style="position:absolute;top:-5px;right:-5px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:17px;height:17px;font-size:11px;line-height:1;cursor:pointer;">&times;</button></span>');
+					}
+				});
+				syncSingleGallery();
+			});
+			f.open();
+		});
+		$('#jt-single-pick-video').on('click', function(e){
+			e.preventDefault();
+			if (!wp || !wp.media) return;
+			var f = wp.media({ title: 'Select Video MP4', button: { text: 'Use Video' }, multiple: false, library: { type: 'video' } });
+			f.on('select', function(){
+				var a = f.state().get('selection').first().toJSON();
+				$('#_jt_video_url').val(a.url);
+			});
+			f.open();
+		});
+	})(jQuery);
+	</script>
+	<?php
 }
 
 /**
- * Save custom unstitched specs when a product is created or updated in WP/WooCommerce backend.
+ * Save custom unstitched specs, main image & multiple gallery images when saved in WP backend.
  */
 function jt_save_product_specs_metabox( $post_id ) {
 	if ( ! isset( $_POST['jt_product_specs_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['jt_product_specs_nonce'] ) ), 'jt_save_product_specs' ) ) {
@@ -126,6 +216,18 @@ function jt_save_product_specs_metabox( $post_id ) {
 	}
 	if ( ! current_user_can( 'edit_post', $post_id ) ) {
 		return;
+	}
+
+	if ( isset( $_POST['jt_single_main_image_id'] ) ) {
+		$main_id = absint( $_POST['jt_single_main_image_id'] );
+		if ( $main_id > 0 ) {
+			set_post_thumbnail( $post_id, $main_id );
+		}
+	}
+	if ( isset( $_POST['jt_single_gallery_ids'] ) ) {
+		$g_raw = sanitize_text_field( wp_unslash( $_POST['jt_single_gallery_ids'] ) );
+		$g_ids = array_values( array_unique( array_filter( array_map( 'absint', explode( ',', $g_raw ) ) ) ) );
+		update_post_meta( $post_id, '_product_image_gallery', implode( ',', $g_ids ) );
 	}
 
 	foreach ( jt_get_unstitched_meta_fields() as $key => $cfg ) {

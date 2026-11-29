@@ -9,10 +9,7 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-10 grid grid-cols-1 md:grid-cols-3 gap-10">
         <div>
           <Link to="/" className="inline-flex items-center gap-3 mb-4">
-            <img src="/logo.png" alt="JT Collections" className="h-11 w-auto bg-white rounded-xl p-1" />
-            <span className="font-display text-xl font-bold tracking-[0.1em] text-white">
-              JT COLLECTIONS
-            </span>
+            <img src="/logo.png" alt="JT Collections" className="h-14 w-auto bg-white rounded-xl p-1.5 shadow-sm" />
           </Link>
           <p className="text-sm text-purple-200/75 leading-relaxed mb-4 max-w-sm">
             Your Identity, Our Design — Unstitched 2-piece &amp; 3-piece women&apos;s clothing in

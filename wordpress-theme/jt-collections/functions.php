@@ -18,6 +18,7 @@ require_once JT_THEME_DIR . '/inc/theme-setup.php';
 require_once JT_THEME_DIR . '/inc/enqueue.php';
 require_once JT_THEME_DIR . '/inc/woocommerce.php';
 require_once JT_THEME_DIR . '/inc/wc-importer.php';
+require_once JT_THEME_DIR . '/inc/admin-catalog-manager.php';
 require_once JT_THEME_DIR . '/inc/custom-post-types.php';
 require_once JT_THEME_DIR . '/inc/demo-setup.php';
 require_once JT_THEME_DIR . '/inc/rest-api.php';

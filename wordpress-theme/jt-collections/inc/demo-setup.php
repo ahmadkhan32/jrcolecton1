@@ -174,6 +174,9 @@ function jt_provision_theme_defaults( $force = false ) {
 	}
 
 	set_theme_mod( 'nav_menu_locations', $locations );
+	if ( function_exists( 'jt_ensure_overrides_table' ) ) {
+		jt_ensure_overrides_table();
+	}
 	if ( class_exists( 'WooCommerce' ) && function_exists( 'jt_import_all_products_to_woocommerce' ) ) {
 		jt_import_all_products_to_woocommerce( $force );
 	}
@@ -228,6 +231,7 @@ function jt_render_theme_setup_page() {
 				<?php wp_nonce_field( 'jt_resync_action', 'jt_resync_nonce' ); ?>
 				<button type="submit" name="jt_import_wc_only" value="1" class="button button-primary button-hero">Import / Update All 34 Unstitched Suits into WooCommerce</button>
 				<button type="submit" name="jt_resync_defaults" value="1" class="button button-secondary button-hero">Sync Menus, Pages, Categories &amp; Products</button>
+				<a href="<?php echo esc_url( admin_url( 'themes.php?page=jt-catalog-manager' ) ); ?>" class="button button-secondary button-hero">Manage Suit Prices &amp; Multiple Pictures</a>
 				<a href="<?php echo esc_url( admin_url( 'nav-menus.php' ) ); ?>" class="button button-secondary button-hero">Open Appearance &rarr; Menus</a>
 			</form>
 		</div>

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, Menu, Search, ShoppingBag, X } from 'lucide-react';
+import { ChevronDown, Menu, Phone, Search, ShoppingBag, X } from 'lucide-react';
 import { useStore } from '../hooks/useStore';
 
 export function Navbar() {
@@ -22,76 +22,51 @@ export function Navbar() {
 
   return (
     <>
-      <div className="bg-plum-950 text-purple-100 py-2 px-3 sm:px-4 text-center text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.1em] sm:tracking-[0.14em] leading-snug">
+      <div className="bg-plum-950 text-purple-100 py-2 px-3 sm:px-4 text-center text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] leading-snug">
         JT Collections &middot; Unstitched Winter Fabrics &middot; Nationwide Cash on Delivery
       </div>
 
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md [-webkit-backdrop-filter:blur(12px)] border-b border-stone-border">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
-          <Link to="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0 min-w-0">
-            <img src="/logo.png" alt="JT Collections" className="h-9 sm:h-11 w-auto object-contain shrink-0" />
-            <div className="flex flex-col leading-none">
-              <span className="font-display text-base sm:text-xl font-bold tracking-[0.08em] sm:tracking-[0.1em] text-plum-950 whitespace-nowrap">
-                JT COLLECTIONS
-              </span>
-              <span className="hidden lg:block text-[9.5px] font-bold uppercase tracking-[0.18em] text-gold-600 mt-1 whitespace-nowrap">
-                Unstitched Couture
-              </span>
-            </div>
-          </Link>
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md [-webkit-backdrop-filter:blur(12px)] border-b border-stone-border shadow-xs">
+        {/* Top Row: Left Utility / Mobile Toggle | Center JT Logo | Right Search & Cart */}
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 grid grid-cols-3 items-center gap-2">
+          {/* Left slot */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+              className="lg:hidden w-10 h-10 rounded-xl border border-stone-border flex items-center justify-center text-slate-800 hover:border-plum-600 cursor-pointer"
+            >
+              <Menu size={20} />
+            </button>
+            <a
+              href="https://wa.me/923001234567"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden lg:inline-flex items-center gap-2 text-xs font-semibold text-slate-600 hover:text-plum-700 transition-colors"
+            >
+              <Phone size={14} className="text-gold-600" />
+              <span>Pakistan COD &middot; +92 300 1234567</span>
+            </a>
+          </div>
 
-          <nav className="hidden lg:flex items-center justify-center gap-0.5 xl:gap-1 min-w-0" aria-label="Main navigation">
-            {navMenu.map((item) => {
-              const hasChildren = Boolean(item.children && item.children.length > 0);
-              const normPath = location.pathname.replace(/\/+$/, '') || '/';
-              const normItem = item.url.replace(/\/+$/, '') || '/';
-              const isActive =
-                item.url === '/'
-                  ? location.pathname === '/'
-                  : normPath === normItem ||
-                    (item.url === '/shop/' && (normPath === '/shop' || normPath.startsWith('/product-category')));
+          {/* Center Slot: Proper Proportional JT Collections Logo */}
+          <div className="flex justify-center">
+            <Link
+              to="/"
+              className="inline-flex items-center justify-center py-0.5 rounded-xl focus:outline-none"
+              aria-label="JT Collections Home"
+            >
+              <img
+                src="/logo.png"
+                alt="JT Collections — Your Identity, Our Design"
+                className="h-14 sm:h-16 md:h-[70px] w-auto object-contain transition-transform duration-200 hover:scale-[1.02]"
+              />
+            </Link>
+          </div>
 
-              return (
-                <div
-                  key={item.label}
-                  className="relative"
-                  onMouseEnter={() => hasChildren && setOpenDropdown(item.label)}
-                  onMouseLeave={() => hasChildren && setOpenDropdown(null)}
-                >
-                  <Link
-                    to={item.url}
-                    className={`inline-flex items-center gap-1 px-2.5 xl:px-3 py-2 rounded-lg text-[13px] xl:text-[13.5px] font-semibold transition-colors whitespace-nowrap ${
-                      isActive
-                        ? 'text-plum-700 bg-plum-50'
-                        : 'text-slate-800 hover:text-plum-700 hover:bg-plum-50/60'
-                    }`}
-                  >
-                    {item.label}
-                    {hasChildren && <ChevronDown size={13} className="opacity-70" />}
-                  </Link>
-
-                  {hasChildren && openDropdown === item.label && (
-                    <div className="absolute left-0 top-full pt-1.5 z-50">
-                      <div className="w-52 bg-white border border-stone-border rounded-2xl shadow-xl p-2">
-                        {item.children.map((child) => (
-                          <Link
-                            key={child.label}
-                            to={child.url}
-                            onClick={() => setOpenDropdown(null)}
-                            className="block px-3.5 py-2 rounded-xl text-[13.5px] font-medium text-slate-700 hover:bg-plum-50 hover:text-plum-700 transition-colors"
-                          >
-                            {child.label}
-                          </Link>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Right Slot: Search & Cart */}
+          <div className="flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => setSearchOpen((v) => !v)}
@@ -105,7 +80,7 @@ export function Navbar() {
               type="button"
               onClick={() => setIsCartOpen(true)}
               aria-label="Open shopping cart"
-              className="inline-flex items-center gap-2 bg-plum-950 hover:bg-plum-700 text-white px-4 py-2.5 rounded-full text-xs font-bold tracking-wide transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 bg-plum-950 hover:bg-plum-700 text-white px-3.5 sm:px-4 py-2.5 rounded-full text-xs font-bold tracking-wide transition-colors cursor-pointer"
             >
               <ShoppingBag size={15} />
               <span className="hidden sm:inline">Cart</span>
@@ -113,17 +88,66 @@ export function Navbar() {
                 {cartCount}
               </span>
             </button>
-
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open menu"
-              className="lg:hidden w-10 h-10 rounded-xl border border-stone-border flex items-center justify-center text-slate-800 cursor-pointer"
-            >
-              <Menu size={20} />
-            </button>
           </div>
         </div>
+
+        {/* Dedicated Full-Width Navigation Menu Bar cleanly under Logo Header */}
+        <nav
+          className="hidden lg:block border-t border-stone-border/80 bg-ivory/75"
+          aria-label="Main navigation"
+        >
+          <div className="max-w-7xl mx-auto px-6 flex items-center justify-center gap-1 xl:gap-2">
+            {navMenu.map((item) => {
+              const hasChildren = Boolean(item.children && item.children.length > 0);
+              const normPath = location.pathname.replace(/\/+$/, '') || '/';
+              const normItem = item.url.replace(/\/+$/, '') || '/';
+              const isActive =
+                item.url === '/'
+                  ? location.pathname === '/'
+                  : normPath === normItem ||
+                    (item.url === '/shop/' &&
+                      (normPath === '/shop' || normPath.startsWith('/product-category')));
+
+              return (
+                <div
+                  key={item.label}
+                  className="relative"
+                  onMouseEnter={() => hasChildren && setOpenDropdown(item.label)}
+                  onMouseLeave={() => hasChildren && setOpenDropdown(null)}
+                >
+                  <Link
+                    to={item.url}
+                    className={`inline-flex items-center gap-1 px-3.5 xl:px-4 py-3 text-[13px] font-bold uppercase tracking-[0.06em] border-b-2 transition-colors whitespace-nowrap ${
+                      isActive
+                        ? 'text-plum-800 border-gold-500'
+                        : 'text-slate-700 border-transparent hover:text-plum-700 hover:border-plum-300'
+                    }`}
+                  >
+                    {item.label}
+                    {hasChildren && <ChevronDown size={13} className="opacity-70" />}
+                  </Link>
+
+                  {hasChildren && openDropdown === item.label && (
+                    <div className="absolute left-0 top-full pt-0.5 z-50">
+                      <div className="w-56 bg-white border border-stone-border rounded-2xl shadow-xl p-2">
+                        {item.children.map((child) => (
+                          <Link
+                            key={child.label}
+                            to={child.url}
+                            onClick={() => setOpenDropdown(null)}
+                            className="block px-3.5 py-2.5 rounded-xl text-[13.5px] font-medium text-slate-700 hover:bg-plum-50 hover:text-plum-700 transition-colors"
+                          >
+                            {child.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </nav>
 
         {searchOpen && (
           <div className="border-t border-stone-border bg-ivory py-3.5 px-4">
@@ -154,15 +178,15 @@ export function Navbar() {
             onClick={() => setMobileOpen(false)}
           />
           <aside className="absolute right-0 top-0 bottom-0 w-80 max-w-[88vw] bg-white shadow-2xl flex flex-col">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-stone-border">
-              <span className="font-display text-xl font-bold tracking-widest text-plum-950">
-                JT COLLECTIONS
-              </span>
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-stone-border">
+              <Link to="/" onClick={() => setMobileOpen(false)} className="inline-flex items-center">
+                <img src="/logo.png" alt="JT Collections" className="h-12 w-auto object-contain" />
+              </Link>
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close mobile menu"
-                className="p-1.5 rounded-lg hover:bg-ivory cursor-pointer"
+                className="p-2 rounded-lg hover:bg-ivory cursor-pointer"
               >
                 <X size={20} />
               </button>
