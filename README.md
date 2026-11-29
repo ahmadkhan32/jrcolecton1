@@ -1,53 +1,83 @@
-# JT Collections — Luxury Fashion Ecommerce
+# JT Collections — Unstitched Luxury Clothing E-commerce
 
-**Your Identity, Our Design** — Complete e-commerce monorepo featuring:
-
-1. **React.js Luxury Storefront (`frontend/`)** — Vite + React 19 + TypeScript + Tailwind CSS storefront deployed on Vercel, with optional WordPress REST API synchronization (`VITE_WP_API_URL`).
-2. **WordPress & WooCommerce PHP Theme (`wordpress-theme/jt-collections/` + `wordpress-theme/jt-collections.zip`)** — Classic PHP WordPress theme with full **Appearance → Themes**, **Appearance → Menus** (multi-level Shop, Company, Customer Support dropdowns + expandable mobile menu), **Appearance → Customize**, **Appearance → Widgets**, WooCommerce `Khadar`, `Lelan`, and `Dhank` category/product templates, and headless REST API endpoints (`/wp-json/jt/v1/*`).
-3. **Structured Catalog & Schema (`data/` & `models/JTProduct.js`)** — JSON, CSV, and Mongoose schemas covering `Khadar`, `Lelan`, and `Dhank`.
+**Your Identity, Our Design** — Lightweight unstitched clothing e-commerce platform built with a **React.js (pure `.jsx`/`.js`) frontend** and an installable **WordPress PHP + WooCommerce theme**, featuring all 36 actual clothing photographs and printed catalog prices from your uploaded collection.
 
 ---
 
-## Primary Clothing Categories & Routes
+## Project Architecture
 
-| Page | URL |
-| :--- | :--- |
-| Home | `/` |
-| Shop | `/shop/` |
-| Khadar | `/product-category/khadar/` |
-| Lelan | `/product-category/lelan/` |
-| Dhank | `/product-category/dhank/` |
-| New Arrivals | `/new-arrivals/` |
-| Best Sellers | `/best-sellers/` |
-| Product Detail | `/product/:slug/` |
-| About Us / Our Story | `/about-us/`, `/our-story/` |
-| Contact Us | `/contact-us/` |
-| Cart / Checkout / My Account | `/cart/`, `/checkout/`, `/my-account/` |
-| Policies & FAQs | `/shipping-policy/`, `/return-policy/`, `/privacy-policy/`, `/faqs/` |
+```
+JTColection1/
+├── wordpress-theme/
+│   ├── jt-collections/              # Installable WordPress PHP + WooCommerce Theme
+│   │   ├── style.css
+│   │   ├── screenshot.png
+│   │   ├── functions.php
+│   │   ├── header.php
+│   │   ├── footer.php
+│   │   ├── front-page.php
+│   │   ├── archive-product.php
+│   │   ├── single-product.php
+│   │   ├── taxonomy-product_cat.php
+│   │   ├── page.php
+│   │   ├── assets/
+│   │   │   ├── css/ (theme.css, responsive.css)
+│   │   │   ├── js/navigation.js
+│   │   │   └── images/products/     # All 36 uploaded clothing images
+│   │   ├── template-parts/
+│   │   └── inc/ (theme-setup.php, demo-setup.php, woocommerce.php, catalog-data.php, rest-api.php)
+│   └── jt-collections.zip           # Ready-to-upload WordPress Theme ZIP
+├── frontend/                        # Pure React.js (.jsx / .js) + Vite + Tailwind Storefront
+│   ├── public/images/products/      # All 36 uploaded clothing images
+│   ├── src/
+│   │   ├── components/              # Navbar.jsx, Footer.jsx, CategoryCard.jsx, ProductCard.jsx, CartDrawer.jsx, Toast.jsx
+│   │   ├── pages/                   # HomePage.jsx, ShopPage.jsx, ProductDetailPage.jsx, CartPage.jsx, CheckoutPage.jsx, ContactPage.jsx
+│   │   ├── services/                # catalogService.js (WordPress REST sync + local catalog)
+│   │   ├── hooks/                   # useStore.js
+│   │   ├── context/                 # StoreContext.jsx
+│   │   ├── data/                    # catalog.js (34 unstitched suits across Dhanak, Khaddar, Linen, Karandi)
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── package.json
+│   └── vite.config.js
+├── data/                            # products.json & products.csv
+├── models/JTProduct.js
+├── vercel.json
+└── README.md
+```
 
 ---
 
-## Installing the WordPress PHP Theme
+## Lightweight Pages
 
-1. Upload `wordpress-theme/jt-collections.zip` in **WordPress Admin → Appearance → Themes → Add New → Upload Theme** and click **Activate**.
-2. Upon activation, the theme automatically creates:
-   - Navigation menus (**JT Primary Navigation**, **JT Footer Categories**, **JT Footer Company**, **JT Footer Support**) visible and editable under **Appearance → Menus**.
-   - Pages (`Home`, `Shop`, `New Arrivals`, `Best Sellers`, `About Us`, `Contact Us`, `Our Story`, `Shipping Policy`, `Return Policy`, `Privacy Policy`, `FAQs`, `Cart`, `Checkout`, `My Account`).
-   - WooCommerce `product_cat` categories: **Khadar**, **Lelan**, and **Dhank**.
-3. You can also visit **Appearance → JT Theme Setup** anytime to re-sync menus, pages, or categories.
+| Page | URL | Features |
+| :--- | :--- | :--- |
+| **Home** | `/` | Exclusive hero banner, fabric collections (Dhanak, Khaddar, Linen, Karandi), featured unstitched suits |
+| **Shop** | `/shop/` | All 34 unstitched suits, fabric/piece filters, search by design code, price sorting |
+| **Product Details** | `/product/:slug/` | Gallery & zoom, exact PKR price, shirt/trouser/dupatta specs, embroidery & printing, colors, care instructions, Add to Cart, Buy Now, related suits |
+| **Cart / Checkout** | `/cart/`, `/checkout/` | Quantity controls, totals, Cash on Delivery / Bank Transfer customer form |
+| **Contact** | `/contact/` | Direct WhatsApp ordering & concierge form |
 
 ---
 
-## Running & Building the React.js Frontend
+## WordPress Theme Installation
+
+1. In WordPress Admin, go to **Appearance → Themes → Add New → Upload Theme** and upload `wordpress-theme/jt-collections.zip`.
+2. Click **Activate** — pages (`Home`, `Shop`, `Cart`, `Checkout`, `Contact`), **Appearance → Menus** navigation hierarchies, and WooCommerce categories (`Dhanak`, `Khaddar`, `Linen`, `Karandi`) are automatically configured.
+3. Visit **Appearance → JT Theme Setup** anytime to inspect status or re-sync menus.
+
+---
+
+## React.js Frontend Setup
 
 ```bash
 cd frontend
 npm install
 npm run dev      # local development
-npm run build    # production bundle
+npm run build    # production build
 ```
 
-To connect the React storefront to a live WordPress + WooCommerce backend running this theme, set:
+Optional WordPress REST API connection in `frontend/.env`:
 
 ```bash
 VITE_WP_API_URL=https://your-wordpress-site.com

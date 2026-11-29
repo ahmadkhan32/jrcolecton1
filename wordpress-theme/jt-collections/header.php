@@ -15,12 +15,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $announcement = get_theme_mod(
 	'jt_announcement_text',
-	'Free Nationwide Delivery Above PKR 5,000 • New Khadar, Lelan & Dhank Luxury Suits Live Now'
+	'JT Collections · Unstitched Winter & Luxury Fabrics · Nationwide Cash on Delivery'
 );
 $cart_url     = function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' );
-$account_url  = function_exists( 'wc_get_page_permalink' ) && wc_get_page_id( 'myaccount' ) > 0
-	? get_permalink( wc_get_page_id( 'myaccount' ) )
-	: home_url( '/my-account/' );
+$account_url  = home_url( '/contact/' );
 $cart_count   = ( class_exists( 'WooCommerce' ) && WC()->cart ) ? WC()->cart->get_cart_contents_count() : 0;
 ?>
 <!doctype html>
@@ -83,8 +81,8 @@ $cart_count   = ( class_exists( 'WooCommerce' ) && WC()->cart ) ? WC()->cart->ge
 				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
 			</button>
 
-			<a href="<?php echo esc_url( $account_url ); ?>" class="jt-icon-btn jt-hide-xs" aria-label="<?php esc_attr_e( 'My Account', 'jt-collections' ); ?>">
-				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+			<a href="<?php echo esc_url( $account_url ); ?>" class="jt-icon-btn jt-hide-xs" aria-label="<?php esc_attr_e( 'Contact', 'jt-collections' ); ?>">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
 			</a>
 
 			<a href="<?php echo esc_url( $cart_url ); ?>" class="jt-cart-pill" id="jt-cart-link" aria-label="<?php esc_attr_e( 'Shopping Cart', 'jt-collections' ); ?>">
@@ -103,7 +101,7 @@ $cart_count   = ( class_exists( 'WooCommerce' ) && WC()->cart ) ? WC()->cart->ge
 	<div class="jt-search-bar" id="jt-search-bar" hidden>
 		<div class="jt-container">
 			<form role="search" method="get" action="<?php echo esc_url( home_url( '/shop/' ) ); ?>" class="jt-search-form">
-				<input type="search" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="Search Khadar, Lelan, Dhank suits..." aria-label="Search clothing catalog" />
+				<input type="search" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="Search by code (AP-1512, D-6739), Dhanak, Khaddar, Linen..." aria-label="Search unstitched catalog" />
 				<?php if ( class_exists( 'WooCommerce' ) ) : ?>
 					<input type="hidden" name="post_type" value="product" />
 				<?php endif; ?>
@@ -140,7 +138,7 @@ $cart_count   = ( class_exists( 'WooCommerce' ) && WC()->cart ) ? WC()->cart->ge
 	</nav>
 	<div class="jt-mobile-drawer-foot">
 		<a href="<?php echo esc_url( $cart_url ); ?>" class="jt-btn jt-btn-primary jt-btn-block">View Cart</a>
-		<a href="<?php echo esc_url( $account_url ); ?>" class="jt-btn jt-btn-outline jt-btn-block">My Account</a>
+		<a href="<?php echo esc_url( $account_url ); ?>" class="jt-btn jt-btn-outline jt-btn-block">Contact / WhatsApp</a>
 	</div>
 </aside>
 

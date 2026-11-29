@@ -17,15 +17,15 @@ if ( empty( $cat ) ) {
 ?>
 <article class="jt-cat-card">
 	<a href="<?php echo esc_url( $cat['url'] ); ?>" class="jt-cat-card-link">
-		<div class="jt-cat-media">
+		<div class="jt-cat-media jt-portrait-contain">
 			<img src="<?php echo esc_url( $cat['image_url'] ); ?>" alt="<?php echo esc_attr( $cat['name'] ); ?>" loading="lazy" />
-			<span class="jt-cat-count"><?php echo esc_html( $cat['count'] ); ?> Designs</span>
+			<span class="jt-cat-count"><?php echo esc_html( $cat['count'] ); ?> Suits</span>
 		</div>
 		<div class="jt-cat-body">
-			<span class="jt-cat-fabric"><?php echo esc_html( $cat['fabric'] ?? 'Signature Fabric' ); ?></span>
+			<span class="jt-cat-fabric"><?php echo esc_html( $cat['fabric'] ?? 'Unstitched Fabric' ); ?></span>
 			<h3 class="jt-cat-title"><?php echo esc_html( $cat['name'] ); ?></h3>
 			<p class="jt-cat-desc"><?php echo esc_html( $cat['description'] ); ?></p>
-			<span class="jt-cat-cta">Explore <?php echo esc_html( $cat['name'] ); ?> &rarr;</span>
+			<span class="jt-cat-cta">View <?php echo esc_html( $cat['name'] ); ?> &rarr;</span>
 		</div>
 	</a>
 </article>

@@ -26,10 +26,12 @@
 
 @media (max-width: 900px) {
 	.jt-grid-3,
+	.jt-hero-split-grid,
 	.jt-about-grid,
 	.jt-cat-hero-grid,
 	.jt-single-grid,
-	.jt-footer-grid {
+	.jt-footer-grid,
+	.jt-footer-grid-3 {
 		grid-template-columns: 1fr;
 	}
 	.jt-about-pillars {
@@ -66,7 +68,8 @@
 	}
 	.jt-newsletter-form,
 	.jt-form-row,
-	.jt-single-cta-row {
+	.jt-single-cta-row,
+	.jt-specs-dl > div {
 		grid-template-columns: 1fr;
 		flex-direction: column;
 	}

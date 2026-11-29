@@ -42,14 +42,13 @@ if ( ! function_exists( 'jt_collections_setup' ) ) {
 			)
 		);
 
-		// WooCommerce compatibility & product gallery features.
 		add_theme_support(
 			'woocommerce',
 			array(
 				'thumbnail_image_width' => 600,
 				'single_image_width'    => 900,
 				'product_grid'          => array(
-					'default_rows'    => 3,
+					'default_rows'    => 4,
 					'min_rows'        => 1,
 					'default_columns' => 4,
 					'min_columns'     => 2,
@@ -61,56 +60,36 @@ if ( ! function_exists( 'jt_collections_setup' ) ) {
 		add_theme_support( 'wc-product-gallery-lightbox' );
 		add_theme_support( 'wc-product-gallery-slider' );
 
-		// Register Appearance -> Menus locations.
 		register_nav_menus(
 			array(
 				'primary'           => esc_html__( 'Primary Header Menu (Desktop & Dropdowns)', 'jt-collections' ),
 				'mobile'            => esc_html__( 'Mobile Navigation Menu', 'jt-collections' ),
-				'footer_categories' => esc_html__( 'Footer — Category Navigation', 'jt-collections' ),
-				'footer_company'    => esc_html__( 'Footer — Company Menu', 'jt-collections' ),
-				'footer_support'    => esc_html__( 'Footer — Customer Support Menu', 'jt-collections' ),
+				'footer_categories' => esc_html__( 'Footer — Unstitched Collections Menu', 'jt-collections' ),
+				'footer_company'    => esc_html__( 'Footer — Store & Orders Menu', 'jt-collections' ),
 			)
 		);
 
-		add_image_size( 'jt-category-card', 800, 960, true );
-		add_image_size( 'jt-product-card', 700, 880, true );
+		add_image_size( 'jt-category-card', 750, 1000, false );
+		add_image_size( 'jt-product-card', 750, 1000, false );
 	}
 }
 add_action( 'after_setup_theme', 'jt_collections_setup' );
 
-/**
- * Register Widget Areas (Appearance -> Widgets).
- */
 function jt_collections_widgets_init() {
 	register_sidebar(
 		array(
 			'name'          => esc_html__( 'Shop Filter Sidebar', 'jt-collections' ),
 			'id'            => 'jt-shop-sidebar',
-			'description'   => esc_html__( 'Widgets displayed on the Shop and Category pages.', 'jt-collections' ),
+			'description'   => esc_html__( 'Widgets displayed on Shop and Category pages.', 'jt-collections' ),
 			'before_widget' => '<section id="%1$s" class="jt-widget %2$s">',
 			'after_widget'  => '</section>',
 			'before_title'  => '<h3 class="jt-widget-title">',
 			'after_title'   => '</h3>',
 		)
 	);
-
-	register_sidebar(
-		array(
-			'name'          => esc_html__( 'Footer Brand Column', 'jt-collections' ),
-			'id'            => 'jt-footer-brand',
-			'description'   => esc_html__( 'Optional widget area inside the footer brand section.', 'jt-collections' ),
-			'before_widget' => '<div id="%1$s" class="jt-footer-widget %2$s">',
-			'after_widget'  => '</div>',
-			'before_title'  => '<h4 class="jt-footer-heading">',
-			'after_title'   => '</h4>',
-		)
-	);
 }
 add_action( 'widgets_init', 'jt_collections_widgets_init' );
 
-/**
- * Register Appearance -> Customize Options.
- */
 function jt_collections_customize_register( $wp_customize ) {
 	$wp_customize->add_section(
 		'jt_branding_section',
@@ -122,12 +101,12 @@ function jt_collections_customize_register( $wp_customize ) {
 
 	$settings = array(
 		'jt_announcement_text' => array(
-			'default' => 'Free Nationwide Delivery Above PKR 5,000 • New Khadar, Lelan & Dhank Luxury Suits Live Now',
+			'default' => 'JT Collections · Unstitched Winter & Luxury Fabrics · Nationwide Cash on Delivery',
 			'label'   => __( 'Top Announcement Bar Text', 'jt-collections' ),
 			'type'    => 'text',
 		),
 		'jt_hero_eyebrow'      => array(
-			'default' => 'Luxury Pakistani Couture',
+			'default' => 'JT Collections — Unstitched Winter 2026',
 			'label'   => __( 'Hero Eyebrow Badge', 'jt-collections' ),
 			'type'    => 'text',
 		),
@@ -137,18 +116,13 @@ function jt_collections_customize_register( $wp_customize ) {
 			'type'    => 'text',
 		),
 		'jt_hero_subtitle'     => array(
-			'default' => 'Premium clothing collections crafted in signature Khadar, Lelan, and Dhank fabrics for modern elegance.',
+			'default' => 'Authentic unstitched 2-piece & 3-piece embroidered suits across Dhanak, Khaddar, Linen, and Digital Karandi — ready for custom tailoring.',
 			'label'   => __( 'Hero Subtitle', 'jt-collections' ),
 			'type'    => 'textarea',
 		),
-		'jt_hero_cta_text'     => array(
-			'default' => 'Explore Collections',
-			'label'   => __( 'Hero Primary CTA Label', 'jt-collections' ),
-			'type'    => 'text',
-		),
 		'jt_contact_phone'     => array(
 			'default' => '+92 300 1234567',
-			'label'   => __( 'Contact Phone / WhatsApp', 'jt-collections' ),
+			'label'   => __( 'WhatsApp / Contact Number', 'jt-collections' ),
 			'type'    => 'text',
 		),
 		'jt_contact_email'     => array(
@@ -175,49 +149,9 @@ function jt_collections_customize_register( $wp_customize ) {
 			)
 		);
 	}
-
-	// Theme Accent Colors.
-	$wp_customize->add_setting(
-		'jt_primary_color',
-		array(
-			'default'           => '#5B21B6',
-			'sanitize_callback' => 'sanitize_hex_color',
-		)
-	);
-	$wp_customize->add_control(
-		new WP_Customize_Color_Control(
-			$wp_customize,
-			'jt_primary_color',
-			array(
-				'label'   => __( 'Brand Primary Color', 'jt-collections' ),
-				'section' => 'colors',
-			)
-		)
-	);
-
-	$wp_customize->add_setting(
-		'jt_gold_color',
-		array(
-			'default'           => '#C59B27',
-			'sanitize_callback' => 'sanitize_hex_color',
-		)
-	);
-	$wp_customize->add_control(
-		new WP_Customize_Color_Control(
-			$wp_customize,
-			'jt_gold_color',
-			array(
-				'label'   => __( 'Luxury Gold Accent Color', 'jt-collections' ),
-				'section' => 'colors',
-			)
-		)
-	);
 }
 add_action( 'customize_register', 'jt_collections_customize_register' );
 
-/**
- * Helper to return structured fallback navigation links matching JT Collections IA.
- */
 function jt_get_default_nav_structure() {
 	$shop_url = function_exists( 'wc_get_page_permalink' ) && wc_get_page_id( 'shop' ) > 0
 		? get_permalink( wc_get_page_id( 'shop' ) )
@@ -232,59 +166,36 @@ function jt_get_default_nav_structure() {
 			'label'    => 'Shop',
 			'url'      => $shop_url,
 			'children' => array(
-				array( 'label' => 'All Products', 'url' => $shop_url ),
-				array( 'label' => 'Khadar', 'url' => home_url( '/product-category/khadar/' ) ),
-				array( 'label' => 'Lelan', 'url' => home_url( '/product-category/lelan/' ) ),
-				array( 'label' => 'Dhank', 'url' => home_url( '/product-category/dhank/' ) ),
-				array( 'label' => 'New Arrivals', 'url' => home_url( '/new-arrivals/' ) ),
-				array( 'label' => 'Best Sellers', 'url' => home_url( '/best-sellers/' ) ),
+				array( 'label' => 'All Unstitched Suits', 'url' => $shop_url ),
+				array( 'label' => 'Dhanak', 'url' => home_url( '/product-category/dhanak/' ) ),
+				array( 'label' => 'Khaddar', 'url' => home_url( '/product-category/khaddar/' ) ),
+				array( 'label' => 'Linen', 'url' => home_url( '/product-category/linen/' ) ),
+				array( 'label' => 'Karandi & Winter', 'url' => home_url( '/product-category/karandi/' ) ),
 			),
 		),
 		array(
-			'label' => 'Khadar',
-			'url'   => home_url( '/product-category/khadar/' ),
+			'label' => 'Dhanak',
+			'url'   => home_url( '/product-category/dhanak/' ),
 		),
 		array(
-			'label' => 'Lelan',
-			'url'   => home_url( '/product-category/lelan/' ),
+			'label' => 'Khaddar',
+			'url'   => home_url( '/product-category/khaddar/' ),
 		),
 		array(
-			'label' => 'Dhank',
-			'url'   => home_url( '/product-category/dhank/' ),
+			'label' => 'Linen',
+			'url'   => home_url( '/product-category/linen/' ),
 		),
 		array(
-			'label'    => 'Company',
-			'url'      => home_url( '/about-us/' ),
-			'children' => array(
-				array( 'label' => 'About Us', 'url' => home_url( '/about-us/' ) ),
-				array( 'label' => 'Contact Us', 'url' => home_url( '/contact-us/' ) ),
-				array( 'label' => 'Our Story', 'url' => home_url( '/our-story/' ) ),
-			),
-		),
-		array(
-			'label'    => 'Customer Support',
-			'url'      => home_url( '/faqs/' ),
-			'children' => array(
-				array( 'label' => 'Shipping Policy', 'url' => home_url( '/shipping-policy/' ) ),
-				array( 'label' => 'Return Policy', 'url' => home_url( '/return-policy/' ) ),
-				array( 'label' => 'Privacy Policy', 'url' => home_url( '/privacy-policy/' ) ),
-				array( 'label' => 'FAQs', 'url' => home_url( '/faqs/' ) ),
-			),
-		),
-		array(
-			'label' => 'About',
-			'url'   => home_url( '/about-us/' ),
+			'label' => 'Karandi',
+			'url'   => home_url( '/product-category/karandi/' ),
 		),
 		array(
 			'label' => 'Contact',
-			'url'   => home_url( '/contact-us/' ),
+			'url'   => home_url( '/contact/' ),
 		),
 	);
 }
 
-/**
- * Fallback Desktop Menu (used if no WordPress menu is assigned to 'primary').
- */
 function jt_primary_menu_fallback() {
 	$items = jt_get_default_nav_structure();
 	echo '<ul class="jt-nav-menu" role="menubar">';
@@ -309,9 +220,6 @@ function jt_primary_menu_fallback() {
 	echo '</ul>';
 }
 
-/**
- * Fallback Mobile Menu (with expandable dropdowns).
- */
 function jt_mobile_menu_fallback() {
 	$items = jt_get_default_nav_structure();
 	echo '<ul class="jt-mobile-menu">';

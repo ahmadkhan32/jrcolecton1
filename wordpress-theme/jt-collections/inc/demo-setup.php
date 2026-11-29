@@ -2,8 +2,8 @@
 /**
  * Automatic Theme Activation Bootstrapper & Appearance -> JT Theme Setup Panel
  *
- * Ensures WordPress pages, Appearance -> Menus (with Shop / Company / Customer Support dropdowns),
- * and Khadar / Lelan / Dhank WooCommerce categories are provisioned cleanly on activation.
+ * Provisions lightweight pages, WordPress Appearance -> Menus, and
+ * Dhanak / Khaddar / Linen / Karandi WooCommerce categories.
  *
  * @package JT_Collections
  */
@@ -12,26 +12,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/**
- * Provision starter pages, Appearance menus, and WooCommerce categories safely.
- */
 function jt_provision_theme_defaults( $force = false ) {
-	// 1. Create required pages if missing.
 	$pages = array(
-		'home'            => array( 'title' => 'Home', 'content' => '' ),
-		'shop'            => array( 'title' => 'Shop', 'content' => '' ),
-		'new-arrivals'    => array( 'title' => 'New Arrivals', 'content' => 'Explore the newest Khadar, Lelan, and Dhank seasonal releases from JT Collections.' ),
-		'best-sellers'    => array( 'title' => 'Best Sellers', 'content' => 'Our most-loved luxury 3-piece ensembles curated across Khadar, Lelan, and Dhank.' ),
-		'about-us'        => array( 'title' => 'About Us', 'content' => 'JT Collections brings heritage Pakistani craftsmanship together with modern tailored silhouettes. Every Khadar, Lelan, and Dhank release is woven for enduring comfort and presence.' ),
-		'contact-us'      => array( 'title' => 'Contact Us', 'content' => 'Reach our client concierge at concierge@jtcolections.com or +92 300 1234567 for sizing advice, bespoke tailoring, or order assistance.' ),
-		'our-story'       => array( 'title' => 'Our Story', 'content' => 'Guided by our motto — Your Identity, Our Design — JT Collections elevates traditional seasonal textiles into refined wardrobe statements.' ),
-		'shipping-policy' => array( 'title' => 'Shipping Policy', 'content' => 'Orders are dispatched within 24–48 hours nationwide. Free shipping applies on orders above PKR 5,000; standard flat shipping is PKR 250.' ),
-		'return-policy'   => array( 'title' => 'Return Policy', 'content' => 'We offer a 14-day hassle-free exchange and return policy on unworn, unwashed suits with original tags and packaging intact.' ),
-		'privacy-policy'  => array( 'title' => 'Privacy Policy', 'content' => 'JT Collections respects your privacy. Personal contact and delivery information is used solely to fulfill orders and provide concierge support.' ),
-		'faqs'            => array( 'title' => 'FAQs', 'content' => 'Find answers regarding Khadar, Lelan, and Dhank fabric care, stitched vs. unstitched sizing, COD payment, and nationwide delivery timelines.' ),
-		'cart'            => array( 'title' => 'Cart', 'content' => '[woocommerce_cart]' ),
-		'checkout'        => array( 'title' => 'Checkout', 'content' => '[woocommerce_checkout]' ),
-		'my-account'      => array( 'title' => 'My Account', 'content' => '[woocommerce_my_account]' ),
+		'home'     => array( 'title' => 'Home', 'content' => '' ),
+		'shop'     => array( 'title' => 'Shop', 'content' => '' ),
+		'cart'     => array( 'title' => 'Cart', 'content' => '[woocommerce_cart]' ),
+		'checkout' => array( 'title' => 'Checkout', 'content' => '[woocommerce_checkout]' ),
+		'contact'  => array( 'title' => 'Contact', 'content' => 'Order unstitched Dhanak, Khaddar, Linen & Karandi suits via WhatsApp +92 300 1234567 or email concierge@jtcolections.com.' ),
 	);
 
 	$page_ids = array();
@@ -55,13 +42,11 @@ function jt_provision_theme_defaults( $force = false ) {
 		}
 	}
 
-	// Set static homepage if still using default blog posts front page.
 	if ( ! empty( $page_ids['home'] ) && ( $force || 'posts' === get_option( 'show_on_front' ) ) ) {
 		update_option( 'show_on_front', 'page' );
 		update_option( 'page_on_front', $page_ids['home'] );
 	}
 
-	// 2. Create WooCommerce Khadar, Lelan, Dhank categories if WooCommerce is active.
 	if ( taxonomy_exists( 'product_cat' ) ) {
 		$blueprints = jt_get_primary_category_blueprints();
 		foreach ( $blueprints as $slug => $cat ) {
@@ -78,7 +63,6 @@ function jt_provision_theme_defaults( $force = false ) {
 		}
 	}
 
-	// 3. Provision WordPress Appearance -> Menus so Menus page & Header/Footer always populate!
 	$locations = get_theme_mod( 'nav_menu_locations', array() );
 
 	if ( $force || empty( $locations['primary'] ) ) {
@@ -89,15 +73,10 @@ function jt_provision_theme_defaults( $force = false ) {
 			$menu_obj = false;
 		}
 
-		if ( ! $menu_obj ) {
-			$menu_id = wp_create_nav_menu( $menu_name );
-		} else {
-			$menu_id = $menu_obj->term_id;
-		}
+		$menu_id = $menu_obj ? $menu_obj->term_id : wp_create_nav_menu( $menu_name );
 
 		if ( $menu_id && ! is_wp_error( $menu_id ) ) {
-			$existing_items = wp_get_nav_menu_items( $menu_id );
-			if ( empty( $existing_items ) ) {
+			if ( empty( wp_get_nav_menu_items( $menu_id ) ) ) {
 				$shop_url = home_url( '/shop/' );
 
 				wp_update_nav_menu_item( $menu_id, 0, array(
@@ -111,15 +90,13 @@ function jt_provision_theme_defaults( $force = false ) {
 					'menu-item-url'    => $shop_url,
 					'menu-item-status' => 'publish',
 				) );
-				$shop_children = array(
-					'All Products' => $shop_url,
-					'Khadar'       => home_url( '/product-category/khadar/' ),
-					'Lelan'        => home_url( '/product-category/lelan/' ),
-					'Dhank'        => home_url( '/product-category/dhank/' ),
-					'New Arrivals' => home_url( '/new-arrivals/' ),
-					'Best Sellers' => home_url( '/best-sellers/' ),
-				);
-				foreach ( $shop_children as $label => $url ) {
+				foreach ( array(
+					'All Unstitched Suits' => $shop_url,
+					'Dhanak'               => home_url( '/product-category/dhanak/' ),
+					'Khaddar'              => home_url( '/product-category/khaddar/' ),
+					'Linen'                => home_url( '/product-category/linen/' ),
+					'Karandi & Winter'     => home_url( '/product-category/karandi/' ),
+				) as $label => $url ) {
 					wp_update_nav_menu_item( $menu_id, 0, array(
 						'menu-item-title'     => $label,
 						'menu-item-url'       => $url,
@@ -128,56 +105,17 @@ function jt_provision_theme_defaults( $force = false ) {
 					) );
 				}
 
-				wp_update_nav_menu_item( $menu_id, 0, array(
-					'menu-item-title'  => 'Khadar',
-					'menu-item-url'    => home_url( '/product-category/khadar/' ),
-					'menu-item-status' => 'publish',
-				) );
-				wp_update_nav_menu_item( $menu_id, 0, array(
-					'menu-item-title'  => 'Lelan',
-					'menu-item-url'    => home_url( '/product-category/lelan/' ),
-					'menu-item-status' => 'publish',
-				) );
-				wp_update_nav_menu_item( $menu_id, 0, array(
-					'menu-item-title'  => 'Dhank',
-					'menu-item-url'    => home_url( '/product-category/dhank/' ),
-					'menu-item-status' => 'publish',
-				) );
-
-				$company_parent = wp_update_nav_menu_item( $menu_id, 0, array(
-					'menu-item-title'  => 'Company',
-					'menu-item-url'    => home_url( '/about-us/' ),
-					'menu-item-status' => 'publish',
-				) );
 				foreach ( array(
-					'About Us'   => home_url( '/about-us/' ),
-					'Contact Us' => home_url( '/contact-us/' ),
-					'Our Story'  => home_url( '/our-story/' ),
+					'Dhanak'  => home_url( '/product-category/dhanak/' ),
+					'Khaddar' => home_url( '/product-category/khaddar/' ),
+					'Linen'   => home_url( '/product-category/linen/' ),
+					'Karandi' => home_url( '/product-category/karandi/' ),
+					'Contact' => home_url( '/contact/' ),
 				) as $label => $url ) {
 					wp_update_nav_menu_item( $menu_id, 0, array(
-						'menu-item-title'     => $label,
-						'menu-item-url'       => $url,
-						'menu-item-parent-id' => $company_parent,
-						'menu-item-status'    => 'publish',
-					) );
-				}
-
-				$support_parent = wp_update_nav_menu_item( $menu_id, 0, array(
-					'menu-item-title'  => 'Customer Support',
-					'menu-item-url'    => home_url( '/faqs/' ),
-					'menu-item-status' => 'publish',
-				) );
-				foreach ( array(
-					'Shipping Policy' => home_url( '/shipping-policy/' ),
-					'Return Policy'   => home_url( '/return-policy/' ),
-					'Privacy Policy'  => home_url( '/privacy-policy/' ),
-					'FAQs'            => home_url( '/faqs/' ),
-				) as $label => $url ) {
-					wp_update_nav_menu_item( $menu_id, 0, array(
-						'menu-item-title'     => $label,
-						'menu-item-url'       => $url,
-						'menu-item-parent-id' => $support_parent,
-						'menu-item-status'    => 'publish',
+						'menu-item-title'  => $label,
+						'menu-item-url'    => $url,
+						'menu-item-status' => 'publish',
 					) );
 				}
 			}
@@ -189,35 +127,25 @@ function jt_provision_theme_defaults( $force = false ) {
 		}
 	}
 
-	// Provision footer menus cleanly if unassigned.
 	$footer_defs = array(
 		'footer_categories' => array(
-			'name'  => 'JT Footer Categories',
+			'name'  => 'JT Footer Collections',
 			'items' => array(
-				'Shop All'     => home_url( '/shop/' ),
-				'Khadar'       => home_url( '/product-category/khadar/' ),
-				'Lelan'        => home_url( '/product-category/lelan/' ),
-				'Dhank'        => home_url( '/product-category/dhank/' ),
-				'New Arrivals' => home_url( '/new-arrivals/' ),
-				'Best Sellers' => home_url( '/best-sellers/' ),
+				'All Unstitched Suits' => home_url( '/shop/' ),
+				'Dhanak'               => home_url( '/product-category/dhanak/' ),
+				'Khaddar'              => home_url( '/product-category/khaddar/' ),
+				'Linen'                => home_url( '/product-category/linen/' ),
+				'Karandi & Winter'     => home_url( '/product-category/karandi/' ),
 			),
 		),
 		'footer_company'    => array(
-			'name'  => 'JT Footer Company',
+			'name'  => 'JT Footer Store',
 			'items' => array(
-				'About Us'   => home_url( '/about-us/' ),
-				'Our Story'  => home_url( '/our-story/' ),
-				'Contact Us' => home_url( '/contact-us/' ),
-				'My Account' => home_url( '/my-account/' ),
-			),
-		),
-		'footer_support'    => array(
-			'name'  => 'JT Footer Support',
-			'items' => array(
-				'Shipping Policy' => home_url( '/shipping-policy/' ),
-				'Return Policy'   => home_url( '/return-policy/' ),
-				'Privacy Policy'  => home_url( '/privacy-policy/' ),
-				'FAQs'            => home_url( '/faqs/' ),
+				'Home'     => home_url( '/' ),
+				'Shop'     => home_url( '/shop/' ),
+				'Cart'     => home_url( '/cart/' ),
+				'Checkout' => home_url( '/checkout/' ),
+				'Contact'  => home_url( '/contact/' ),
 			),
 		),
 	);
@@ -254,9 +182,6 @@ function jt_on_theme_switch() {
 }
 add_action( 'after_switch_theme', 'jt_on_theme_switch' );
 
-/**
- * Add Appearance -> JT Theme Setup admin page for easy menu & WooCommerce verification.
- */
 function jt_add_theme_setup_page() {
 	add_theme_page(
 		__( 'JT Theme Setup', 'jt-collections' ),
@@ -271,53 +196,25 @@ add_action( 'admin_menu', 'jt_add_theme_setup_page' );
 function jt_render_theme_setup_page() {
 	if ( isset( $_POST['jt_resync_defaults'] ) && check_admin_referer( 'jt_resync_action', 'jt_resync_nonce' ) ) {
 		jt_provision_theme_defaults( true );
-		echo '<div class="notice notice-success is-dismissible"><p><strong>JT Collections:</strong> Default pages, Appearance Menus (Primary, Mobile, Footer), and Khadar/Lelan/Dhank categories have been synced!</p></div>';
+		echo '<div class="notice notice-success is-dismissible"><p><strong>JT Collections:</strong> Pages, Appearance Menus, and Unstitched WooCommerce categories synced!</p></div>';
 	}
-
 	$locations = get_nav_menu_locations();
 	?>
 	<div class="wrap">
-		<h1>JT Collections — WordPress Theme &amp; Appearance Setup</h1>
-		<p>Manage your JT Collections store structure, navigation menus, and Khadar / Lelan / Dhank WooCommerce categories.</p>
-
-		<div style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:20px;max-width:820px;margin-top:16px;">
-			<h2>Menu &amp; WooCommerce Status</h2>
+		<h1>JT Collections — Unstitched Store WordPress Setup</h1>
+		<div style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:20px;max-width:780px;margin-top:16px;">
 			<table class="widefat striped" style="margin-bottom:20px;">
 				<tbody>
-					<tr>
-						<td><strong>Appearance &rarr; Menus Support</strong></td>
-						<td><?php echo current_theme_supports( 'menus' ) ? '✅ Enabled' : '❌ Missing'; ?></td>
-					</tr>
-					<tr>
-						<td><strong>Primary Header Menu Assigned</strong></td>
-						<td><?php echo ! empty( $locations['primary'] ) ? '✅ Assigned (Menu ID ' . esc_html( $locations['primary'] ) . ')' : '⚠️ Using fallback until synced'; ?></td>
-					</tr>
-					<tr>
-						<td><strong>WooCommerce Plugin</strong></td>
-						<td><?php echo class_exists( 'WooCommerce' ) ? '✅ Active' : '⚠️ Not installed/active yet (theme fallback catalog is displaying)'; ?></td>
-					</tr>
-					<tr>
-						<td><strong>Primary Categories</strong></td>
-						<td>Khadar, Lelan, Dhank (<code>/product-category/khadar/</code>, <code>/product-category/lelan/</code>, <code>/product-category/dhank/</code>)</td>
-					</tr>
-					<tr>
-						<td><strong>Headless React REST API</strong></td>
-						<td><code><?php echo esc_html( rest_url( 'jt/v1/catalog' ) ); ?></code></td>
-					</tr>
+					<tr><td><strong>Appearance &rarr; Menus Support</strong></td><td><?php echo current_theme_supports( 'menus' ) ? '✅ Enabled' : '❌ Missing'; ?></td></tr>
+					<tr><td><strong>Primary Header Menu</strong></td><td><?php echo ! empty( $locations['primary'] ) ? '✅ Assigned' : '⚠️ Fallback active'; ?></td></tr>
+					<tr><td><strong>WooCommerce Categories</strong></td><td>Dhanak, Khaddar, Linen, Karandi</td></tr>
+					<tr><td><strong>Headless React REST API</strong></td><td><code><?php echo esc_html( rest_url( 'jt/v1/catalog' ) ); ?></code></td></tr>
 				</tbody>
 			</table>
-
 			<form method="post">
 				<?php wp_nonce_field( 'jt_resync_action', 'jt_resync_nonce' ); ?>
-				<button type="submit" name="jt_resync_defaults" value="1" class="button button-primary button-hero">
-					Sync Default Menus, Pages &amp; Categories
-				</button>
-				<a href="<?php echo esc_url( admin_url( 'nav-menus.php' ) ); ?>" class="button button-secondary button-hero" style="margin-left:8px;">
-					Open Appearance &rarr; Menus
-				</a>
-				<a href="<?php echo esc_url( admin_url( 'customize.php' ) ); ?>" class="button button-secondary button-hero" style="margin-left:8px;">
-					Open Customize
-				</a>
+				<button type="submit" name="jt_resync_defaults" value="1" class="button button-primary button-hero">Sync Menus, Pages &amp; Categories</button>
+				<a href="<?php echo esc_url( admin_url( 'nav-menus.php' ) ); ?>" class="button button-secondary button-hero" style="margin-left:8px;">Open Appearance &rarr; Menus</a>
 			</form>
 		</div>
 	</div>

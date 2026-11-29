@@ -1,0 +1,334 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import {
+  Check,
+  Maximize2,
+  MessageCircle,
+  Minus,
+  Plus,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Truck,
+  X,
+} from 'lucide-react';
+import { Navbar } from '../components/Navbar';
+import { Footer } from '../components/Footer';
+import { ProductCard } from '../components/ProductCard';
+import { useStore } from '../hooks/useStore';
+import { formatPKR } from '../data/catalog';
+
+export function ProductDetailPage() {
+  const { slug } = useParams();
+  const { products, addToCart } = useStore();
+  const navigate = useNavigate();
+
+  const product = products.find((p) => p.slug === slug) || products[0];
+  const related = products
+    .filter((p) => p.category_slug === product.category_slug && p.id !== product.id)
+    .slice(0, 4);
+
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const [selectedColor, setSelectedColor] = useState(product.colors[0] || 'As Shown');
+  const [quantity, setQuantity] = useState(1);
+  const [zoomOpen, setZoomOpen] = useState(false);
+
+  useEffect(() => {
+    setActiveImageIdx(0);
+    setSelectedColor(product.colors[0] || 'As Shown');
+    setQuantity(1);
+    window.scrollTo(0, 0);
+  }, [product]);
+
+  const handleBuyNow = () => {
+    if (!product.in_stock || product.price === null) return;
+    addToCart(product, { color: selectedColor, quantity }, false);
+    navigate('/checkout/');
+  };
+
+  return (
+    <div className="flex flex-col min-h-screen bg-white">
+      <Navbar />
+
+      <main className="flex-1 py-8 sm:py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <nav className="text-xs text-slate-500 flex flex-wrap items-center gap-2 mb-8">
+            <Link to="/" className="hover:text-plum-700">Home</Link>
+            <span>/</span>
+            <Link to="/shop/" className="hover:text-plum-700">Shop</Link>
+            <span>/</span>
+            <Link to={`/shop/?category=${product.category_slug}`} className="hover:text-plum-700">
+              {product.category}
+            </Link>
+            <span>/</span>
+            <span className="text-slate-900 font-semibold">{product.code}</span>
+          </nav>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+            {/* Gallery */}
+            <div className="lg:col-span-6">
+              <div className="relative aspect-[3/4] rounded-2xl overflow-hidden border border-stone-border bg-white p-2">
+                <img
+                  src={product.image_urls[activeImageIdx] || product.image_urls[0]}
+                  alt={`${product.code} — ${product.name}`}
+                  className="w-full h-full object-contain"
+                />
+                <button
+                  type="button"
+                  onClick={() => setZoomOpen(true)}
+                  aria-label="Zoom product image"
+                  className="absolute bottom-4 right-4 bg-white/95 hover:bg-plum-950 hover:text-white border border-stone-border rounded-full p-2.5 shadow-md transition-colors cursor-pointer"
+                >
+                  <Maximize2 size={16} />
+                </button>
+              </div>
+
+              {product.image_urls.length > 1 && (
+                <div className="flex gap-3 mt-3">
+                  {product.image_urls.map((img, idx) => (
+                    <button
+                      key={img + idx}
+                      type="button"
+                      onClick={() => setActiveImageIdx(idx)}
+                      className={`w-20 h-24 rounded-xl overflow-hidden border-2 bg-white p-1 cursor-pointer transition-all ${
+                        activeImageIdx === idx
+                          ? 'border-plum-700 ring-2 ring-plum-100'
+                          : 'border-stone-border opacity-75 hover:opacity-100'
+                      }`}
+                    >
+                      <img src={img} alt="" className="w-full h-full object-contain" />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Product Details & Specifications */}
+            <div className="lg:col-span-6">
+              <div className="flex flex-wrap items-center gap-2 mb-3">
+                <span className="bg-plum-950 text-white text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+                  {product.pieces}
+                </span>
+                <span className="bg-ivory border border-stone-border text-plum-900 text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full">
+                  {product.category}
+                </span>
+                <span
+                  className={`text-[11px] font-bold px-3 py-1 rounded-full ${
+                    product.in_stock
+                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                      : 'bg-amber-50 text-amber-800 border border-amber-200'
+                  }`}
+                >
+                  {product.availability}
+                </span>
+              </div>
+
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 leading-tight mb-2">
+                {product.name}
+              </h1>
+
+              <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-5">
+                Design Code: <span className="text-slate-900">{product.code}</span> · Collection:{' '}
+                <span className="text-plum-700">{product.collection}</span>
+              </p>
+
+              {/* Price */}
+              <div className="flex items-baseline gap-3 mb-5 pb-5 border-b border-stone-border">
+                <span className="text-3xl font-extrabold text-slate-900">
+                  {formatPKR(product.price)}
+                </span>
+                {product.regular_price && product.price && product.regular_price > product.price && (
+                  <span className="text-lg text-slate-400 line-through">
+                    {formatPKR(product.regular_price)}
+                  </span>
+                )}
+              </div>
+
+              <p className="text-slate-600 leading-relaxed mb-6">{product.description}</p>
+
+              {/* Available Colors */}
+              <div className="mb-6">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800 block mb-2">
+                  Available Colors: <span className="text-plum-700">{selectedColor}</span>
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {product.colors.map((color) => (
+                    <button
+                      key={color}
+                      type="button"
+                      onClick={() => setSelectedColor(color)}
+                      className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                        selectedColor === color
+                          ? 'bg-plum-50 text-plum-900 border-plum-700'
+                          : 'bg-white text-slate-700 border-stone-border hover:border-plum-600'
+                      }`}
+                    >
+                      {selectedColor === color && <Check size={13} />}
+                      {color}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Quantity + Add to Cart + Buy Now */}
+              <div className="flex flex-col sm:flex-row gap-3 mb-7">
+                {product.in_stock && product.price !== null ? (
+                  <>
+                    <div className="inline-flex items-center justify-between border border-stone-border rounded-full px-3 py-2 bg-ivory sm:w-36">
+                      <button
+                        type="button"
+                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                        className="p-1.5 text-slate-700 hover:text-plum-700 cursor-pointer"
+                        aria-label="Decrease quantity"
+                      >
+                        <Minus size={15} />
+                      </button>
+                      <span className="font-bold text-sm">{quantity}</span>
+                      <button
+                        type="button"
+                        onClick={() => setQuantity((q) => q + 1)}
+                        className="p-1.5 text-slate-700 hover:text-plum-700 cursor-pointer"
+                        aria-label="Increase quantity"
+                      >
+                        <Plus size={15} />
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => addToCart(product, { color: selectedColor, quantity })}
+                      className="flex-1 inline-flex items-center justify-center gap-2 bg-plum-950 hover:bg-plum-700 text-white py-3.5 px-6 rounded-full text-sm font-bold transition-colors cursor-pointer"
+                    >
+                      <ShoppingBag size={16} />
+                      Add to Cart
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleBuyNow}
+                      className="flex-1 inline-flex items-center justify-center gap-2 bg-gold-500 hover:bg-gold-600 text-white py-3.5 px-6 rounded-full text-sm font-bold transition-colors cursor-pointer"
+                    >
+                      Buy Now &rarr;
+                    </button>
+                  </>
+                ) : (
+                  <a
+                    href={`https://wa.me/923001234567?text=${encodeURIComponent(
+                      `Hello JT Collections, I would like to inquire about unstitched suit ${product.code} (${product.name}).`
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex-1 inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 px-6 rounded-full text-sm font-bold transition-colors"
+                  >
+                    <MessageCircle size={17} />
+                    Order / Price Inquiry on WhatsApp
+                  </a>
+                )}
+              </div>
+
+              {/* Comprehensive Unstitched Specifications Card */}
+              <div className="bg-ivory border border-stone-border rounded-2xl p-5 sm:p-6 space-y-4">
+                <h2 className="font-display text-2xl font-bold text-slate-900 flex items-center gap-2">
+                  <Sparkles size={18} className="text-gold-600" />
+                  Unstitched Suit Specifications
+                </h2>
+
+                <dl className="divide-y divide-stone-border/80 text-sm">
+                  <div className="py-2.5 grid grid-cols-1 sm:grid-cols-3 gap-1">
+                    <dt className="font-bold text-slate-700">Fabric &amp; Type</dt>
+                    <dd className="sm:col-span-2 text-slate-800">
+                      {product.fabric} — {product.pieces}
+                    </dd>
+                  </div>
+                  <div className="py-2.5 grid grid-cols-1 sm:grid-cols-3 gap-1">
+                    <dt className="font-bold text-slate-700">Shirt Details</dt>
+                    <dd className="sm:col-span-2 text-slate-700">{product.shirt_details}</dd>
+                  </div>
+                  <div className="py-2.5 grid grid-cols-1 sm:grid-cols-3 gap-1">
+                    <dt className="font-bold text-slate-700">Trouser Details</dt>
+                    <dd className="sm:col-span-2 text-slate-700">{product.trouser_details}</dd>
+                  </div>
+                  <div className="py-2.5 grid grid-cols-1 sm:grid-cols-3 gap-1">
+                    <dt className="font-bold text-slate-700">Dupatta / Shawl</dt>
+                    <dd className="sm:col-span-2 text-slate-700">{product.dupatta_details}</dd>
+                  </div>
+                  <div className="py-2.5 grid grid-cols-1 sm:grid-cols-3 gap-1">
+                    <dt className="font-bold text-slate-700">Embroidery</dt>
+                    <dd className="sm:col-span-2 text-slate-700">{product.embroidery_details}</dd>
+                  </div>
+                  <div className="py-2.5 grid grid-cols-1 sm:grid-cols-3 gap-1">
+                    <dt className="font-bold text-slate-700">Printing</dt>
+                    <dd className="sm:col-span-2 text-slate-700">{product.printing_details}</dd>
+                  </div>
+                  <div className="py-2.5 grid grid-cols-1 sm:grid-cols-3 gap-1">
+                    <dt className="font-bold text-slate-700">Care Instructions</dt>
+                    <dd className="sm:col-span-2 text-slate-600 text-xs leading-relaxed">
+                      {product.care_instructions}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {product.fabric_specs.map((spec) => (
+                    <span
+                      key={spec}
+                      className="text-[11px] font-bold bg-white border border-stone-border px-3 py-1 rounded-full text-slate-700"
+                    >
+                      {spec}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 mt-4 text-xs text-slate-600">
+                <div className="flex items-center gap-2.5 p-3 rounded-xl bg-ivory border border-stone-border">
+                  <Truck size={16} className="text-plum-700 shrink-0" />
+                  <span>Nationwide COD Delivery (2–4 Days)</span>
+                </div>
+                <div className="flex items-center gap-2.5 p-3 rounded-xl bg-ivory border border-stone-border">
+                  <ShieldCheck size={16} className="text-plum-700 shrink-0" />
+                  <span>14-Day Unstitched Fabric Exchange</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {related.length > 0 && (
+            <section className="mt-16 pt-12 border-t border-stone-border">
+              <h2 className="font-display text-3xl font-bold text-slate-900 mb-7">
+                Related {product.category} Unstitched Suits
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {related.map((p) => (
+                  <ProductCard key={p.id} product={p} />
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      </main>
+
+      {zoomOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-4"
+          onClick={() => setZoomOpen(false)}
+        >
+          <button
+            type="button"
+            onClick={() => setZoomOpen(false)}
+            aria-label="Close zoom"
+            className="absolute top-5 right-5 bg-white text-slate-900 p-2.5 rounded-full shadow-lg cursor-pointer"
+          >
+            <X size={20} />
+          </button>
+          <img
+            src={product.image_urls[activeImageIdx] || product.image_urls[0]}
+            alt={product.name}
+            className="max-h-[90vh] max-w-full rounded-xl object-contain bg-white"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
+
+      <Footer />
+    </div>
+  );
+}

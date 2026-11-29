@@ -1,9 +1,10 @@
 <?php
 /**
- * Single Product Detail Template (/product/product-name/)
+ * Single Unstitched Product Detail Template (/product/product-slug/)
  *
- * Renders gallery switcher, price & stock availability, size & color variations,
- * Add to Cart and Buy Now actions, fabric specs, and related items.
+ * Includes gallery, original & sale prices, fabric & collection,
+ * shirt/trouser/dupatta details, embroidery & printing specs, colors,
+ * care instructions, Add to Cart, Buy Now, and related products.
  *
  * @package JT_Collections
  */
@@ -42,7 +43,7 @@ if ( ! $product_data ) {
 }
 
 $gallery = $product_data['image_urls'];
-$related = jt_get_catalog_products( array( 'category' => $product_data['category_slug'], 'limit' => 4 ) );
+$related = jt_get_catalog_products( array( 'category' => $product_data['category_slug'], 'limit' => 5 ) );
 $related = array_values(
 	array_filter(
 		$related,
@@ -63,13 +64,13 @@ $related = array_values(
 				<?php echo esc_html( $product_data['category'] ); ?>
 			</a>
 			<span>/</span>
-			<span><?php echo esc_html( $product_data['name'] ); ?></span>
+			<span><?php echo esc_html( $product_data['code'] ); ?></span>
 		</nav>
 
 		<div class="jt-single-grid">
 			<!-- Gallery -->
 			<div class="jt-single-gallery">
-				<div class="jt-gallery-main">
+				<div class="jt-gallery-main jt-portrait-contain">
 					<img id="jt-main-product-img" src="<?php echo esc_url( $gallery[0] ); ?>" alt="<?php echo esc_attr( $product_data['name'] ); ?>" />
 				</div>
 				<?php if ( count( $gallery ) > 1 ) : ?>
@@ -83,28 +84,22 @@ $related = array_values(
 				<?php endif; ?>
 			</div>
 
-			<!-- Info & Variations -->
+			<!-- Unstitched Details & Order Actions -->
 			<div class="jt-single-info">
 				<div class="jt-single-badges">
-					<span class="jt-section-kicker" style="margin:0;"><?php echo esc_html( $product_data['category'] ); ?> Collection</span>
+					<span class="jt-badge jt-badge-new"><?php echo esc_html( $product_data['pieces'] ); ?></span>
 					<span class="jt-badge <?php echo ! empty( $product_data['in_stock'] ) ? 'jt-badge-stock' : 'jt-badge-out'; ?>">
 						<?php echo esc_html( $product_data['availability'] ); ?>
 					</span>
 				</div>
 
 				<h1 class="jt-single-title"><?php echo esc_html( $product_data['name'] ); ?></h1>
-
-				<div class="jt-single-rating-sku">
-					<?php if ( ! empty( $product_data['rating'] ) ) : ?>
-						<span class="jt-product-rating">&#9733; <?php echo esc_html( number_format( (float) $product_data['rating'], 1 ) ); ?> (<?php echo esc_html( $product_data['review_count'] ); ?> Reviews)</span>
-					<?php endif; ?>
-					<?php if ( ! empty( $product_data['sku'] ) ) : ?>
-						<span class="jt-sku">SKU: <?php echo esc_html( $product_data['sku'] ); ?></span>
-					<?php endif; ?>
-				</div>
+				<p class="jt-sku" style="margin-bottom:14px;">
+					Design Code: <strong><?php echo esc_html( $product_data['code'] ); ?></strong> &middot; Collection: <strong><?php echo esc_html( $product_data['collection'] ); ?></strong>
+				</p>
 
 				<div class="jt-single-price">
-					<span class="jt-price-current" style="font-size:1.75rem;"><?php echo esc_html( jt_format_pkr( $product_data['price'] ) ); ?></span>
+					<span class="jt-price-current" style="font-size:1.85rem;"><?php echo esc_html( jt_format_pkr( $product_data['price'] ) ); ?></span>
 					<?php if ( ! empty( $product_data['regular_price'] ) ) : ?>
 						<span class="jt-price-old"><?php echo esc_html( jt_format_pkr( $product_data['regular_price'] ) ); ?></span>
 					<?php endif; ?>
@@ -112,12 +107,18 @@ $related = array_values(
 
 				<p class="jt-single-desc"><?php echo esc_html( $product_data['description'] ); ?></p>
 
-				<div class="jt-specs-box">
-					<div><span>Fabric</span><strong><?php echo esc_html( $product_data['fabric'] ); ?></strong></div>
-					<div><span>Brand</span><strong>JT Collections</strong></div>
-					<div><span>Availability</span><strong><?php echo esc_html( $product_data['availability'] ); ?></strong></div>
-					<div><span>Currency</span><strong><?php echo esc_html( $product_data['currency'] ); ?></strong></div>
-				</div>
+				<?php if ( ! empty( $product_data['colors'] ) ) : ?>
+					<div class="jt-var-group">
+						<label>Available Colors</label>
+						<div class="jt-var-options" data-var-group="color">
+							<?php foreach ( $product_data['colors'] as $i => $color ) : ?>
+								<button type="button" class="jt-var-btn <?php echo 0 === $i ? 'is-selected' : ''; ?>" data-value="<?php echo esc_attr( $color ); ?>">
+									<?php echo esc_html( $color ); ?>
+								</button>
+							<?php endforeach; ?>
+						</div>
+					</div>
+				<?php endif; ?>
 
 				<?php if ( $wc_product && class_exists( 'WooCommerce' ) ) : ?>
 					<div class="jt-wc-native-cart">
@@ -128,63 +129,50 @@ $related = array_values(
 							</a>
 						<?php endif; ?>
 					</div>
+				<?php elseif ( ! empty( $product_data['in_stock'] ) && null !== $product_data['price'] ) : ?>
+					<div class="jt-single-cta-row">
+						<button
+							type="button"
+							class="jt-btn jt-btn-primary jt-add-cart-trigger"
+							data-product-slug="<?php echo esc_attr( $product_data['slug'] ); ?>"
+							data-product-name="<?php echo esc_attr( $product_data['name'] ); ?>"
+							data-product-price="<?php echo esc_attr( $product_data['price'] ); ?>"
+							data-product-image="<?php echo esc_attr( $gallery[0] ); ?>"
+						>
+							Add to Cart
+						</button>
+						<button
+							type="button"
+							class="jt-btn jt-btn-gold jt-buy-now-trigger"
+							data-product-slug="<?php echo esc_attr( $product_data['slug'] ); ?>"
+							data-product-name="<?php echo esc_attr( $product_data['name'] ); ?>"
+							data-product-price="<?php echo esc_attr( $product_data['price'] ); ?>"
+							data-product-image="<?php echo esc_attr( $gallery[0] ); ?>"
+						>
+							Buy Now &rarr;
+						</button>
+					</div>
 				<?php else : ?>
-					<!-- Interactive Size & Color Selection -->
-					<form class="jt-variation-form" id="jt-single-order-form">
-						<?php if ( ! empty( $product_data['sizes'] ) ) : ?>
-							<div class="jt-var-group">
-								<label>Select Size</label>
-								<div class="jt-var-options" data-var-group="size">
-									<?php foreach ( $product_data['sizes'] as $i => $size ) : ?>
-										<button type="button" class="jt-var-btn <?php echo 0 === $i ? 'is-selected' : ''; ?>" data-value="<?php echo esc_attr( $size ); ?>">
-											<?php echo esc_html( $size ); ?>
-										</button>
-									<?php endforeach; ?>
-								</div>
-							</div>
-						<?php endif; ?>
-
-						<?php if ( ! empty( $product_data['colors'] ) ) : ?>
-							<div class="jt-var-group">
-								<label>Select Color</label>
-								<div class="jt-var-options" data-var-group="color">
-									<?php foreach ( $product_data['colors'] as $i => $color ) : ?>
-										<button type="button" class="jt-var-btn <?php echo 0 === $i ? 'is-selected' : ''; ?>" data-value="<?php echo esc_attr( $color ); ?>">
-											<?php echo esc_html( $color ); ?>
-										</button>
-									<?php endforeach; ?>
-								</div>
-							</div>
-						<?php endif; ?>
-
-						<div class="jt-single-cta-row">
-							<?php if ( ! empty( $product_data['in_stock'] ) ) : ?>
-								<button
-									type="button"
-									class="jt-btn jt-btn-primary jt-add-cart-trigger"
-									data-product-slug="<?php echo esc_attr( $product_data['slug'] ); ?>"
-									data-product-name="<?php echo esc_attr( $product_data['name'] ); ?>"
-									data-product-price="<?php echo esc_attr( $product_data['price'] ); ?>"
-									data-product-image="<?php echo esc_attr( $gallery[0] ); ?>"
-								>
-									Add to Cart
-								</button>
-								<button
-									type="button"
-									class="jt-btn jt-btn-gold jt-buy-now-trigger"
-									data-product-slug="<?php echo esc_attr( $product_data['slug'] ); ?>"
-									data-product-name="<?php echo esc_attr( $product_data['name'] ); ?>"
-									data-product-price="<?php echo esc_attr( $product_data['price'] ); ?>"
-									data-product-image="<?php echo esc_attr( $gallery[0] ); ?>"
-								>
-									Buy Now &rarr;
-								</button>
-							<?php else : ?>
-								<button type="button" class="jt-btn jt-btn-disabled" disabled>Currently Out of Stock</button>
-							<?php endif; ?>
-						</div>
-					</form>
+					<div style="margin-top:20px;">
+						<a href="https://wa.me/923001234567" target="_blank" rel="noreferrer" class="jt-btn jt-btn-gold jt-btn-block">
+							Order / Price Inquiry on WhatsApp
+						</a>
+					</div>
 				<?php endif; ?>
+
+				<!-- Full Unstitched Specifications -->
+				<div class="jt-unstitched-specs">
+					<h3>Unstitched Suit Specifications</h3>
+					<dl class="jt-specs-dl">
+						<div><dt>Fabric &amp; Type</dt><dd><?php echo esc_html( $product_data['fabric'] . ' — ' . $product_data['pieces'] ); ?></dd></div>
+						<div><dt>Shirt Details</dt><dd><?php echo esc_html( $product_data['shirt_details'] ); ?></dd></div>
+						<div><dt>Trouser Details</dt><dd><?php echo esc_html( $product_data['trouser_details'] ); ?></dd></div>
+						<div><dt>Dupatta / Shawl</dt><dd><?php echo esc_html( $product_data['dupatta_details'] ); ?></dd></div>
+						<div><dt>Embroidery</dt><dd><?php echo esc_html( $product_data['embroidery_details'] ); ?></dd></div>
+						<div><dt>Printing</dt><dd><?php echo esc_html( $product_data['printing_details'] ); ?></dd></div>
+						<div><dt>Care Instructions</dt><dd><?php echo esc_html( $product_data['care_instructions'] ); ?></dd></div>
+					</dl>
+				</div>
 			</div>
 		</div>
 
@@ -193,7 +181,7 @@ $related = array_values(
 				<div class="jt-section-head">
 					<div>
 						<span class="jt-section-kicker">More in <?php echo esc_html( $product_data['category'] ); ?></span>
-						<h2 class="jt-section-title">You May Also Like</h2>
+						<h2 class="jt-section-title">Related Unstitched Suits</h2>
 					</div>
 				</div>
 				<div class="jt-grid-4">
