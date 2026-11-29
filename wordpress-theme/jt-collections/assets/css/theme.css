@@ -1532,11 +1532,11 @@ img.custom-logo {
 	display: inline-flex;
 	align-items: center;
 	justify-content: space-between;
-	width: 144px;
+	width: 128px;
 	border: 1px solid var(--jt-border);
 	background: var(--jt-ivory);
 	border-radius: 999px;
-	padding: 6px 14px;
+	padding: 6px 12px;
 	flex-shrink: 0;
 }
 
@@ -1564,9 +1564,16 @@ img.custom-logo {
 }
 
 .jt-single-action-bar .jt-btn {
-	flex: 1 1 180px;
+	flex: 1 1 165px;
 	min-height: 48px;
-	gap: 8px;
+	gap: 7px;
+	white-space: nowrap;
+	padding: 12px 18px;
+	font-size: 13px;
+}
+
+.jt-single-action-bar #jt-single-add-btn {
+	flex: 1.35 1 200px;
 }
 
 .jt-in-bag-banner {

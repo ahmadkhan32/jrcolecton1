@@ -296,7 +296,7 @@ export function ProductDetailPage() {
               <div className="flex flex-col sm:flex-row gap-3 mb-4">
                 {product.in_stock && product.price !== null ? (
                   <>
-                    <div className="inline-flex items-center justify-between border border-stone-border rounded-full px-3 py-2 bg-ivory sm:w-36">
+                    <div className="inline-flex items-center justify-between border border-stone-border rounded-full px-3 py-2 bg-ivory sm:w-32 shrink-0">
                       <button
                         type="button"
                         onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -318,15 +318,15 @@ export function ProductDetailPage() {
                     <button
                       type="button"
                       onClick={() => addToCart(product, { color: selectedColor, quantity }, true)}
-                      className="flex-1 inline-flex items-center justify-center gap-2 bg-plum-950 hover:bg-plum-700 text-white py-3.5 px-6 rounded-full text-sm font-bold transition-colors cursor-pointer"
+                      className="flex-[1.35] whitespace-nowrap inline-flex items-center justify-center gap-2 bg-plum-950 hover:bg-plum-700 text-white py-3.5 px-5 rounded-full text-[13px] font-bold transition-colors cursor-pointer"
                     >
-                      <ShoppingBag size={16} />
+                      <ShoppingBag size={15} />
                       Add to Cart &bull; {formatPKR(product.price * quantity)}
                     </button>
                     <button
                       type="button"
                       onClick={handleBuyNow}
-                      className="flex-1 inline-flex items-center justify-center gap-2 bg-gold-500 hover:bg-gold-600 text-white py-3.5 px-6 rounded-full text-sm font-bold transition-colors cursor-pointer"
+                      className="flex-1 whitespace-nowrap inline-flex items-center justify-center gap-2 bg-gold-500 hover:bg-gold-600 text-white py-3.5 px-5 rounded-full text-[13px] font-bold transition-colors cursor-pointer"
                     >
                       Buy Now &rarr;
                     </button>
