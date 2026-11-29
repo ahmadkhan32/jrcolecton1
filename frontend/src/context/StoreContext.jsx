@@ -193,7 +193,10 @@ export function StoreProvider({ children }) {
 
   const getProductReviews = (product) => {
     if (!product) return DEFAULT_PRODUCT_REVIEWS;
-    const localList = customReviews[product.slug] || [];
+    const localList = (customReviews[product.slug] || []).map((r) => ({
+      ...r,
+      isEditable: true,
+    }));
     const apiList = Array.isArray(product.reviews) ? product.reviews : [];
     return [...localList, ...(apiList.length > 0 ? apiList : DEFAULT_PRODUCT_REVIEWS)];
   };
@@ -207,6 +210,7 @@ export function StoreProvider({ children }) {
       date: new Date().toISOString().slice(0, 10),
       comment: input.comment.trim(),
       verified: true,
+      isEditable: true,
     };
 
     setCustomReviews((prev) => ({
@@ -217,6 +221,32 @@ export function StoreProvider({ children }) {
     showToast('Thank you! Your review has been published.');
     await submitProductReview(productSlug, newReview);
     return newReview;
+  };
+
+  const updateProductReview = (productSlug, reviewId, patch) => {
+    setCustomReviews((prev) => ({
+      ...prev,
+      [productSlug]: (prev[productSlug] || []).map((rev) =>
+        rev.id === reviewId
+          ? {
+              ...rev,
+              author: (patch.author ?? rev.author).trim() || rev.author,
+              city: (patch.city ?? rev.city).trim(),
+              rating: Math.min(5, Math.max(1, Number(patch.rating ?? rev.rating) || 5)),
+              comment: (patch.comment ?? rev.comment).trim() || rev.comment,
+            }
+          : rev
+      ),
+    }));
+    showToast('Review updated');
+  };
+
+  const deleteProductReview = (productSlug, reviewId) => {
+    setCustomReviews((prev) => ({
+      ...prev,
+      [productSlug]: (prev[productSlug] || []).filter((rev) => rev.id !== reviewId),
+    }));
+    showToast('Review deleted');
   };
 
   const cartCount = useMemo(() => cart.reduce((sum, item) => sum + item.quantity, 0), [cart]);
@@ -248,6 +278,8 @@ export function StoreProvider({ children }) {
         placeOrder,
         getProductReviews,
         addProductReview,
+        updateProductReview,
+        deleteProductReview,
         toastMessage,
         showToast,
       }}

@@ -2,16 +2,20 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   Check,
+  ChevronLeft,
+  ChevronRight,
   Film,
   Maximize2,
   MessageCircle,
   Minus,
+  Pencil,
   PlayCircle,
   Plus,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
   Star,
+  Trash2,
   Truck,
   X,
 } from 'lucide-react';
@@ -23,7 +27,17 @@ import { formatPKR, getProductVideoUrl } from '../data/catalog';
 
 export function ProductDetailPage() {
   const { slug } = useParams();
-  const { products, addToCart, openQuickBuy, getProductReviews, addProductReview } = useStore();
+  const {
+    products,
+    cart,
+    setIsCartOpen,
+    addToCart,
+    openQuickBuy,
+    getProductReviews,
+    addProductReview,
+    updateProductReview,
+    deleteProductReview,
+  } = useStore();
 
   const product = products.find((p) => p.slug === slug) || products[0];
   const related = products
@@ -38,6 +52,15 @@ export function ProductDetailPage() {
     return Number((total / reviews.length).toFixed(1));
   }, [reviews]);
 
+  const inBagForProduct = useMemo(
+    () => cart.filter((c) => c.productId === product.id),
+    [cart, product.id]
+  );
+  const inBagQty = useMemo(
+    () => inBagForProduct.reduce((s, item) => s + item.quantity, 0),
+    [inBagForProduct]
+  );
+
   const [mediaMode, setMediaMode] = useState('image'); // 'image' | 'video'
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [selectedColor, setSelectedColor] = useState(product.colors[0] || 'As Shown');
@@ -48,12 +71,16 @@ export function ProductDetailPage() {
   const [revCity, setRevCity] = useState('');
   const [revRating, setRevRating] = useState(5);
   const [revComment, setRevComment] = useState('');
+  const [editingReviewId, setEditingReviewId] = useState(null);
+  const [editComment, setEditComment] = useState('');
+  const [editRating, setEditRating] = useState(5);
 
   useEffect(() => {
     setMediaMode('image');
     setActiveImageIdx(0);
     setSelectedColor(product.colors[0] || 'As Shown');
     setQuantity(1);
+    setEditingReviewId(null);
     window.scrollTo(0, 0);
   }, [product]);
 
@@ -266,7 +293,7 @@ export function ProductDetailPage() {
               </div>
 
               {/* Quantity + Add to Cart + Buy Now */}
-              <div className="flex flex-col sm:flex-row gap-3 mb-7">
+              <div className="flex flex-col sm:flex-row gap-3 mb-4">
                 {product.in_stock && product.price !== null ? (
                   <>
                     <div className="inline-flex items-center justify-between border border-stone-border rounded-full px-3 py-2 bg-ivory sm:w-36">
@@ -290,11 +317,11 @@ export function ProductDetailPage() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => addToCart(product, { color: selectedColor, quantity })}
+                      onClick={() => addToCart(product, { color: selectedColor, quantity }, true)}
                       className="flex-1 inline-flex items-center justify-center gap-2 bg-plum-950 hover:bg-plum-700 text-white py-3.5 px-6 rounded-full text-sm font-bold transition-colors cursor-pointer"
                     >
                       <ShoppingBag size={16} />
-                      Add to Cart
+                      Add to Cart &bull; {formatPKR(product.price * quantity)}
                     </button>
                     <button
                       type="button"
@@ -318,6 +345,27 @@ export function ProductDetailPage() {
                   </a>
                 )}
               </div>
+
+              {inBagQty > 0 && product.price !== null && (
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-plum-50 border border-plum-200 text-xs">
+                  <span className="font-semibold text-plum-950">
+                    {inBagQty} {inBagQty === 1 ? 'suit' : 'suits'} currently in your bag (
+                    {formatPKR(inBagForProduct.reduce((sum, i) => sum + i.price * i.quantity, 0))})
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setIsCartOpen(true)}
+                      className="font-bold text-plum-700 hover:underline cursor-pointer"
+                    >
+                      Open Cart Drawer &rarr;
+                    </button>
+                    <Link to="/checkout/" className="font-bold text-gold-700 hover:underline">
+                      Checkout
+                    </Link>
+                  </div>
+                </div>
+              )}
 
               {/* Comprehensive Unstitched Specifications Card */}
               <div className="bg-ivory border border-stone-border rounded-2xl p-5 sm:p-6 space-y-4">
@@ -515,17 +563,92 @@ export function ProductDetailPage() {
                           {rev.date}
                         </p>
                       </div>
-                      <div className="flex items-center gap-0.5 text-amber-500">
-                        {[1, 2, 3, 4, 5].map((s) => (
-                          <Star
-                            key={s}
-                            size={14}
-                            className={s <= rev.rating ? 'fill-amber-500' : 'text-slate-200'}
-                          />
-                        ))}
+                      <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-0.5 text-amber-500">
+                          {[1, 2, 3, 4, 5].map((s) => (
+                            <Star
+                              key={s}
+                              size={14}
+                              className={s <= rev.rating ? 'fill-amber-500' : 'text-slate-200'}
+                            />
+                          ))}
+                        </div>
+                        {rev.isEditable && editingReviewId !== rev.id && (
+                          <div className="flex items-center gap-1 ml-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingReviewId(rev.id);
+                                setEditComment(rev.comment);
+                                setEditRating(rev.rating);
+                              }}
+                              aria-label="Edit review"
+                              className="p-1.5 rounded-full text-slate-400 hover:text-plum-700 hover:bg-ivory cursor-pointer"
+                            >
+                              <Pencil size={13} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => deleteProductReview(product.slug, rev.id)}
+                              aria-label="Delete review"
+                              className="p-1.5 rounded-full text-slate-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        )}
                       </div>
                     </div>
-                    <p className="text-sm text-slate-700 leading-relaxed">{rev.comment}</p>
+
+                    {editingReviewId === rev.id ? (
+                      <div className="space-y-2.5 mt-2">
+                        <div className="flex items-center gap-1">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              type="button"
+                              onClick={() => setEditRating(star)}
+                              className="p-0.5 cursor-pointer"
+                            >
+                              <Star
+                                size={16}
+                                className={star <= editRating ? 'fill-amber-500 text-amber-500' : 'text-slate-300'}
+                              />
+                            </button>
+                          ))}
+                        </div>
+                        <textarea
+                          rows={2}
+                          value={editComment}
+                          onChange={(e) => setEditComment(e.target.value)}
+                          className="w-full px-3 py-2 rounded-xl border border-stone-border text-sm"
+                        />
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              updateProductReview(product.slug, rev.id, {
+                                comment: editComment,
+                                rating: editRating,
+                              });
+                              setEditingReviewId(null);
+                            }}
+                            className="bg-plum-950 text-white px-4 py-1.5 rounded-full text-xs font-bold cursor-pointer"
+                          >
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setEditingReviewId(null)}
+                            className="border border-stone-border px-4 py-1.5 rounded-full text-xs font-bold text-slate-600 cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-slate-700 leading-relaxed">{rev.comment}</p>
+                    )}
                   </article>
                 ))}
               </div>
@@ -560,6 +683,32 @@ export function ProductDetailPage() {
           >
             <X size={20} />
           </button>
+          {product.image_urls.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveImageIdx((i) => (i - 1 + product.image_urls.length) % product.image_urls.length);
+                }}
+                aria-label="Previous image"
+                className="absolute left-4 sm:left-8 bg-white/95 text-slate-900 p-3 rounded-full shadow-lg cursor-pointer"
+              >
+                <ChevronLeft size={22} />
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveImageIdx((i) => (i + 1) % product.image_urls.length);
+                }}
+                aria-label="Next image"
+                className="absolute right-4 sm:right-8 bg-white/95 text-slate-900 p-3 rounded-full shadow-lg cursor-pointer"
+              >
+                <ChevronRight size={22} />
+              </button>
+            </>
+          )}
           <img
             src={product.image_urls[activeImageIdx] || product.image_urls[0]}
             alt={product.name}

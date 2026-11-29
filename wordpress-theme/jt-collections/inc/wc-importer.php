@@ -267,11 +267,30 @@ function jt_attach_theme_product_image( $image_url, $title = '' ) {
 		)
 	);
 
+	$source_path = JT_THEME_DIR . '/assets/images/products/' . $filename;
 	if ( ! empty( $existing ) ) {
-		return (int) $existing[0];
+		$existing_id   = (int) $existing[0];
+		$existing_file = function_exists( 'get_attached_file' ) ? get_attached_file( $existing_id ) : '';
+		if (
+			file_exists( $source_path ) &&
+			$existing_file &&
+			file_exists( $existing_file ) &&
+			( @filesize( $source_path ) !== @filesize( $existing_file ) || @md5_file( $source_path ) !== @md5_file( $existing_file ) )
+		) {
+			@copy( $source_path, $existing_file );
+			if ( ! function_exists( 'wp_generate_attachment_metadata' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+				require_once ABSPATH . 'wp-admin/includes/image.php';
+				require_once ABSPATH . 'wp-admin/includes/media.php';
+			}
+			$regen = wp_generate_attachment_metadata( $existing_id, $existing_file );
+			if ( ! is_wp_error( $regen ) && ! empty( $regen ) ) {
+				wp_update_attachment_metadata( $existing_id, $regen );
+			}
+		}
+		return $existing_id;
 	}
 
-	$source_path = JT_THEME_DIR . '/assets/images/products/' . $filename;
 	if ( ! file_exists( $source_path ) ) {
 		return 0;
 	}

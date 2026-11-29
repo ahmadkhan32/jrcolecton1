@@ -58,8 +58,11 @@ function jt_collections_enqueue_assets() {
 			'shopUrl'     => esc_url( home_url( '/shop/' ) ),
 			'cartUrl'     => esc_url( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' ) ),
 			'checkoutUrl' => esc_url( function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : home_url( '/checkout/' ) ),
+			'ajaxUrl'     => esc_url( admin_url( 'admin-ajax.php' ) ),
 			'restUrl'     => esc_url( rest_url( 'jt/v1/' ) ),
 			'nonce'       => wp_create_nonce( 'wp_rest' ),
+			'wcActive'    => class_exists( 'WooCommerce' ),
+			'initialCart' => function_exists( 'jt_wc_cart_payload' ) ? jt_wc_cart_payload() : array( 'items' => array(), 'count' => 0, 'subtotal' => 0 ),
 			'currency'    => 'PKR',
 			'pkStates'    => jt_get_pakistan_states_cities(),
 		)

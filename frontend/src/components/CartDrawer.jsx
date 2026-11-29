@@ -14,11 +14,13 @@ export function CartDrawer() {
     setIsCartOpen,
     updateQuantity,
     removeFromCart,
+    clearCart,
   } = useStore();
 
   if (!isCartOpen) return null;
 
   const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - cartSubtotal);
+  const shippingFee = cartSubtotal >= FREE_SHIPPING_THRESHOLD || cartSubtotal === 0 ? 0 : 250;
   const progressPct = Math.min(100, Math.round((cartSubtotal / FREE_SHIPPING_THRESHOLD) * 100));
 
   return (
@@ -27,7 +29,12 @@ export function CartDrawer() {
         className="absolute inset-0 bg-slate-950/50 backdrop-blur-xs"
         onClick={() => setIsCartOpen(false)}
       />
-      <aside className="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col">
+      <aside
+        className="absolute right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl flex flex-col"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Shopping Bag Drawer"
+      >
         <div className="flex items-center justify-between px-6 py-5 border-b border-stone-border">
           <div className="flex items-center gap-2.5">
             <ShoppingBag size={20} className="text-plum-700" />
@@ -35,14 +42,25 @@ export function CartDrawer() {
               Your Bag ({cartCount})
             </h3>
           </div>
-          <button
-            type="button"
-            onClick={() => setIsCartOpen(false)}
-            aria-label="Close bag"
-            className="p-2 rounded-full hover:bg-ivory cursor-pointer"
-          >
-            <X size={20} />
-          </button>
+          <div className="flex items-center gap-2">
+            {cart.length > 0 && (
+              <button
+                type="button"
+                onClick={clearCart}
+                className="text-[11px] font-bold uppercase tracking-wider text-slate-500 hover:text-red-600 px-2 py-1 rounded-full cursor-pointer"
+              >
+                Clear All
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setIsCartOpen(false)}
+              aria-label="Close bag"
+              className="p-2 rounded-full hover:bg-ivory cursor-pointer"
+            >
+              <X size={20} />
+            </button>
+          </div>
         </div>
 
         <div className="px-6 py-3.5 bg-ivory border-b border-stone-border">
@@ -81,11 +99,17 @@ export function CartDrawer() {
                 key={`${item.productId}-${item.color}`}
                 className="flex gap-4 pb-4 border-b border-stone-border"
               >
-                <img
-                  src={item.image_url}
-                  alt={item.name}
-                  className="w-20 h-24 rounded-xl object-contain bg-ivory border border-stone-border shrink-0"
-                />
+                <Link
+                  to={`/product/${item.slug}/`}
+                  onClick={() => setIsCartOpen(false)}
+                  className="shrink-0"
+                >
+                  <img
+                    src={item.image_url}
+                    alt={item.name}
+                    className="w-20 h-24 rounded-xl object-contain bg-ivory border border-stone-border"
+                  />
+                </Link>
                 <div className="flex-1 min-w-0">
                   <Link
                     to={`/product/${item.slug}/`}
@@ -95,13 +119,18 @@ export function CartDrawer() {
                     {item.name}
                   </Link>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    {item.code} · {item.pieces} · {item.color}
+                    {item.code} &middot; {item.pieces} &middot; {item.color}
                   </p>
-                  <p className="font-extrabold text-sm text-slate-900 mt-1.5">
-                    {formatPKR(item.price * item.quantity)}
-                  </p>
+                  <div className="flex items-baseline justify-between gap-2 mt-1.5">
+                    <span className="text-xs text-slate-500">
+                      {formatPKR(item.price)} &times; {item.quantity}
+                    </span>
+                    <span className="font-extrabold text-sm text-slate-900">
+                      {formatPKR(item.price * item.quantity)}
+                    </span>
+                  </div>
                   <div className="flex items-center justify-between mt-2.5">
-                    <div className="inline-flex items-center border border-stone-border rounded-full">
+                    <div className="inline-flex items-center border border-stone-border rounded-full bg-ivory">
                       <button
                         type="button"
                         onClick={() => updateQuantity(item.productId, item.color, item.quantity - 1)}
@@ -123,10 +152,11 @@ export function CartDrawer() {
                     <button
                       type="button"
                       onClick={() => removeFromCart(item.productId, item.color)}
-                      className="text-slate-400 hover:text-red-600 cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-red-600 cursor-pointer"
                       aria-label="Remove item"
                     >
-                      <Trash2 size={15} />
+                      <Trash2 size={14} />
+                      <span>Remove</span>
                     </button>
                   </div>
                 </div>
@@ -137,13 +167,25 @@ export function CartDrawer() {
 
         {cart.length > 0 && (
           <div className="p-6 border-t border-stone-border bg-ivory space-y-3">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-600 font-medium">Subtotal</span>
-              <span className="text-lg font-extrabold text-slate-900">
-                {formatPKR(cartSubtotal)}
-              </span>
+            <div className="space-y-1.5 text-xs">
+              <div className="flex items-center justify-between text-slate-600">
+                <span>Subtotal ({cartCount} {cartCount === 1 ? 'suit' : 'suits'})</span>
+                <span className="font-bold text-slate-900">{formatPKR(cartSubtotal)}</span>
+              </div>
+              <div className="flex items-center justify-between text-slate-600">
+                <span>Nationwide COD Delivery</span>
+                <span className="font-bold text-emerald-700">
+                  {shippingFee === 0 ? 'FREE' : formatPKR(shippingFee)}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-sm pt-2 border-t border-stone-border">
+                <span className="font-bold text-slate-900">Estimated Total</span>
+                <span className="text-lg font-extrabold text-plum-950">
+                  {formatPKR(cartSubtotal + shippingFee)}
+                </span>
+              </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-3 pt-1">
               <Link
                 to="/cart/"
                 onClick={() => setIsCartOpen(false)}
@@ -156,7 +198,7 @@ export function CartDrawer() {
                 onClick={() => setIsCartOpen(false)}
                 className="py-3 rounded-full bg-gold-500 hover:bg-gold-600 text-white text-center text-xs font-bold uppercase tracking-wider"
               >
-                Checkout &rarr;
+                Proceed to Checkout &rarr;
               </Link>
             </div>
           </div>

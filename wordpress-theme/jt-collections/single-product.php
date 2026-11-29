@@ -2,9 +2,11 @@
 /**
  * Single Unstitched Product Detail Template (/product/product-slug/)
  *
- * Includes Photos + Showcase Video Gallery, original & sale prices, fabric & collection,
- * shirt/trouser/dupatta details, embroidery & printing specs, colors,
- * care instructions, Add to Cart, Buy Now, Customer Reviews & Ratings, and related products.
+ * Matches JT Collections React storefront product design:
+ * Photos + Showcase Video Gallery + Zoom Lightbox, Color swatches,
+ * Inline Quantity stepper + Add to Cart (opens Cart Drawer immediately) + Buy Now,
+ * Comprehensive Unstitched Specifications + Spec tags + Trust bar,
+ * Interactive Customer Reviews & Related Unstitched Suits.
  *
  * @package JT_Collections
  */
@@ -51,9 +53,12 @@ if ( ! $product_data ) {
 	return;
 }
 
-$gallery   = ! empty( $product_data['image_urls'] ) ? $product_data['image_urls'] : array( JT_THEME_URI . '/assets/images/products/ap-1512-dhanak-ivory-blue.jpg' );
-$video_url = ! empty( $product_data['video_url'] ) ? $product_data['video_url'] : ( JT_THEME_URI . '/assets/videos/jt-fashion-showcase.mp4' );
-$reviews   = ! empty( $product_data['reviews'] ) ? $product_data['reviews'] : jt_get_starter_reviews();
+$gallery    = ! empty( $product_data['image_urls'] ) ? $product_data['image_urls'] : array( JT_THEME_URI . '/assets/images/products/ap-1512-dhanak-ivory-blue.jpg' );
+$video_url  = ! empty( $product_data['video_url'] ) ? $product_data['video_url'] : ( JT_THEME_URI . '/assets/videos/jt-fashion-showcase.mp4' );
+$reviews    = ! empty( $product_data['reviews'] ) ? $product_data['reviews'] : jt_get_starter_reviews();
+$colors     = ! empty( $product_data['colors'] ) ? $product_data['colors'] : array( 'As Shown' );
+$specs_list = ! empty( $product_data['fabric_specs'] ) ? $product_data['fabric_specs'] : array( $product_data['pieces'], $product_data['fabric'], 'Custom Tailoring Ready' );
+$wc_id      = ( $wc_product instanceof WC_Product ) ? $wc_product->get_id() : 0;
 
 $rating_sum = 0;
 foreach ( $reviews as $rev ) {
@@ -71,7 +76,7 @@ $related = array_values(
 	)
 );
 ?>
-<section class="jt-section">
+<section class="jt-section jt-single-section">
 	<div class="jt-container">
 		<nav class="jt-breadcrumb" aria-label="Breadcrumb" style="margin-bottom:28px;">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>">Home</a>
@@ -86,7 +91,7 @@ $related = array_values(
 		</nav>
 
 		<div class="jt-single-grid">
-			<!-- Media Gallery (Pictures + Showcase Video) -->
+			<!-- Media Gallery (Pictures + Showcase Video + Lightbox Zoom) -->
 			<div class="jt-single-gallery">
 				<div class="jt-gallery-main jt-portrait-contain">
 					<div class="jt-media-tabs">
@@ -101,8 +106,18 @@ $related = array_values(
 					<img
 						id="jt-main-product-img"
 						src="<?php echo esc_url( $gallery[0] ); ?>"
-						alt="<?php echo esc_attr( $product_data['name'] ); ?>"
+						alt="<?php echo esc_attr( $product_data['code'] . ' — ' . $product_data['name'] ); ?>"
 					/>
+
+					<button
+						type="button"
+						id="jt-gallery-zoom-btn"
+						class="jt-zoom-btn"
+						aria-label="Zoom product image"
+						data-gallery="<?php echo esc_attr( wp_json_encode( array_values( $gallery ) ) ); ?>"
+					>
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>
+					</button>
 
 					<div id="jt-main-video-wrap" class="jt-video-wrap" hidden>
 						<video
@@ -122,6 +137,7 @@ $related = array_values(
 							type="button"
 							class="jt-thumb-btn <?php echo 0 === $idx ? 'is-active' : ''; ?>"
 							data-img="<?php echo esc_url( $img_url ); ?>"
+							data-index="<?php echo esc_attr( $idx ); ?>"
 						>
 							<img src="<?php echo esc_url( $img_url ); ?>" alt="" />
 						</button>
@@ -134,25 +150,29 @@ $related = array_values(
 				</div>
 			</div>
 
-			<!-- Unstitched Details & Order Actions -->
+			<!-- Unstitched Details, Live Qty/Cart CRUD & Specifications -->
 			<div class="jt-single-info">
 				<div class="jt-single-badges">
 					<span class="jt-badge jt-badge-new"><?php echo esc_html( $product_data['pieces'] ); ?></span>
+					<span class="jt-badge jt-badge-cat"><?php echo esc_html( $product_data['category'] ); ?></span>
 					<span class="jt-badge <?php echo ! empty( $product_data['in_stock'] ) ? 'jt-badge-stock' : 'jt-badge-out'; ?>">
 						<?php echo esc_html( $product_data['availability'] ); ?>
 					</span>
+				</div>
+
+				<h1 class="jt-single-title"><?php echo esc_html( $product_data['name'] ); ?></h1>
+
+				<div class="jt-single-meta-row">
+					<p class="jt-sku">
+						Design Code: <strong><?php echo esc_html( $product_data['code'] ); ?></strong> &middot; Collection: <strong class="jt-collection-label"><?php echo esc_html( $product_data['collection'] ); ?></strong>
+					</p>
 					<a href="#jt-product-reviews" class="jt-badge jt-badge-rating">
 						&#9733; <?php echo esc_html( number_format( $avg_rating, 1 ) ); ?> (<?php echo esc_html( count( $reviews ) ); ?> Reviews)
 					</a>
 				</div>
 
-				<h1 class="jt-single-title"><?php echo esc_html( $product_data['name'] ); ?></h1>
-				<p class="jt-sku" style="margin-bottom:14px;">
-					Design Code: <strong><?php echo esc_html( $product_data['code'] ); ?></strong> &middot; Collection: <strong><?php echo esc_html( $product_data['collection'] ); ?></strong>
-				</p>
-
-				<div class="jt-single-price">
-					<span class="jt-price-current" style="font-size:1.85rem;"><?php echo esc_html( jt_format_pkr( $product_data['price'] ) ); ?></span>
+				<div class="jt-single-price jt-single-price-divider">
+					<span class="jt-price-current jt-single-price-num"><?php echo esc_html( jt_format_pkr( $product_data['price'] ) ); ?></span>
 					<?php if ( ! empty( $product_data['regular_price'] ) ) : ?>
 						<span class="jt-price-old"><?php echo esc_html( jt_format_pkr( $product_data['regular_price'] ) ); ?></span>
 					<?php endif; ?>
@@ -160,12 +180,13 @@ $related = array_values(
 
 				<p class="jt-single-desc"><?php echo esc_html( $product_data['description'] ); ?></p>
 
-				<?php if ( ! empty( $product_data['colors'] ) ) : ?>
+				<?php if ( ! empty( $colors ) ) : ?>
 					<div class="jt-var-group">
-						<label>Available Colors</label>
+						<label>Available Colors: <span id="jt-selected-color-name" class="jt-selected-color-text"><?php echo esc_html( $colors[0] ); ?></span></label>
 						<div class="jt-var-options" data-var-group="color">
-							<?php foreach ( $product_data['colors'] as $i => $color ) : ?>
+							<?php foreach ( $colors as $i => $color ) : ?>
 								<button type="button" class="jt-var-btn <?php echo 0 === $i ? 'is-selected' : ''; ?>" data-value="<?php echo esc_attr( $color ); ?>">
+									<span class="jt-color-check">&#10003;</span>
 									<?php echo esc_html( $color ); ?>
 								</button>
 							<?php endforeach; ?>
@@ -173,61 +194,69 @@ $related = array_values(
 					</div>
 				<?php endif; ?>
 
-				<?php if ( ( $wc_product instanceof WC_Product ) && class_exists( 'WooCommerce' ) ) : ?>
-					<div class="jt-wc-native-cart">
-						<?php
-						if ( $wc_product->is_purchasable() && function_exists( 'woocommerce_template_single_add_to_cart' ) ) {
-							woocommerce_template_single_add_to_cart();
-						}
-						?>
-						<?php if ( $wc_product->is_in_stock() && $wc_product->is_type( 'simple' ) && null !== $product_data['price'] ) : ?>
-							<button
-								type="button"
-								class="jt-btn jt-btn-gold jt-buy-now-trigger"
-								style="margin-top:12px;"
-								data-product-id="<?php echo esc_attr( $wc_product->get_id() ); ?>"
-								data-product-code="<?php echo esc_attr( $product_data['code'] ); ?>"
-								data-product-slug="<?php echo esc_attr( $product_data['slug'] ); ?>"
-								data-product-name="<?php echo esc_attr( $product_data['name'] ); ?>"
-								data-product-price="<?php echo esc_attr( $product_data['price'] ); ?>"
-								data-product-image="<?php echo esc_attr( $gallery[0] ); ?>"
-								data-product-color="<?php echo esc_attr( $product_data['colors'][0] ?? 'As Shown' ); ?>"
-								data-wc-id="<?php echo esc_attr( $wc_product->get_id() ); ?>"
-							>
-								Quick Buy Now &rarr;
-							</button>
-						<?php endif; ?>
-					</div>
-				<?php elseif ( ! empty( $product_data['in_stock'] ) && null !== $product_data['price'] ) : ?>
-					<div class="jt-single-cta-row">
+				<?php if ( ! empty( $product_data['in_stock'] ) && null !== $product_data['price'] ) : ?>
+					<div class="jt-single-action-bar">
+						<div class="jt-single-qty-pill" data-unit-price="<?php echo esc_attr( $product_data['price'] ); ?>">
+							<button type="button" id="jt-single-qty-minus" aria-label="Decrease quantity">&minus;</button>
+							<span id="jt-single-qty-val">1</span>
+							<button type="button" id="jt-single-qty-plus" aria-label="Increase quantity">+</button>
+						</div>
+
 						<button
 							type="button"
+							id="jt-single-add-btn"
 							class="jt-btn jt-btn-primary jt-add-cart-trigger"
+							data-wc-id="<?php echo esc_attr( $wc_id ); ?>"
+							data-product-id="<?php echo esc_attr( $wc_id ? $wc_id : $product_data['id'] ); ?>"
 							data-product-code="<?php echo esc_attr( $product_data['code'] ); ?>"
 							data-product-slug="<?php echo esc_attr( $product_data['slug'] ); ?>"
 							data-product-name="<?php echo esc_attr( $product_data['name'] ); ?>"
+							data-product-pieces="<?php echo esc_attr( $product_data['pieces'] ); ?>"
 							data-product-price="<?php echo esc_attr( $product_data['price'] ); ?>"
 							data-product-image="<?php echo esc_attr( $gallery[0] ); ?>"
+							data-product-url="<?php echo esc_attr( $product_data['product_url'] ); ?>"
+							data-single-source="1"
 						>
-							Add to Cart
+							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+							Add to Cart &bull; <span id="jt-single-btn-total"><?php echo esc_html( jt_format_pkr( $product_data['price'] ) ); ?></span>
 						</button>
+
 						<button
 							type="button"
 							class="jt-btn jt-btn-gold jt-buy-now-trigger"
-							data-product-id="<?php echo esc_attr( $product_data['id'] ); ?>"
+							data-product-id="<?php echo esc_attr( $wc_id ? $wc_id : $product_data['id'] ); ?>"
 							data-product-code="<?php echo esc_attr( $product_data['code'] ); ?>"
 							data-product-slug="<?php echo esc_attr( $product_data['slug'] ); ?>"
 							data-product-name="<?php echo esc_attr( $product_data['name'] ); ?>"
 							data-product-price="<?php echo esc_attr( $product_data['price'] ); ?>"
 							data-product-image="<?php echo esc_attr( $gallery[0] ); ?>"
-							data-product-color="<?php echo esc_attr( $product_data['colors'][0] ?? 'As Shown' ); ?>"
+							data-product-color="<?php echo esc_attr( $colors[0] ?? 'As Shown' ); ?>"
+							data-wc-id="<?php echo esc_attr( $wc_id ); ?>"
 						>
-							Quick Buy Now &rarr;
+							Buy Now &rarr;
 						</button>
 					</div>
+
+					<div
+						id="jt-in-bag-banner"
+						class="jt-in-bag-banner"
+						data-track-slug="<?php echo esc_attr( $product_data['slug'] ); ?>"
+						hidden
+					>
+						<span id="jt-in-bag-text">Currently in your bag</span>
+						<div class="jt-in-bag-links">
+							<button type="button" class="jt-link-btn jt-open-drawer-btn">Open Cart Drawer &rarr;</button>
+							<a href="<?php echo esc_url( function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : home_url( '/checkout/' ) ); ?>">Checkout</a>
+						</div>
+					</div>
 				<?php else : ?>
-					<div style="margin-top:20px;">
-						<a href="https://wa.me/923001234567" target="_blank" rel="noreferrer" class="jt-btn jt-btn-gold jt-btn-block">
+					<div style="margin-top:20px;margin-bottom:24px;">
+						<a
+							href="https://wa.me/923001234567?text=<?php echo rawurlencode( 'Hello JT Collections, I would like to inquire about unstitched suit ' . $product_data['code'] . ' (' . $product_data['name'] . ').' ); ?>"
+							target="_blank"
+							rel="noreferrer"
+							class="jt-btn jt-btn-gold jt-btn-block"
+						>
 							Order / Price Inquiry on WhatsApp
 						</a>
 					</div>
@@ -245,6 +274,22 @@ $related = array_values(
 						<div><dt>Printing</dt><dd><?php echo esc_html( $product_data['printing_details'] ); ?></dd></div>
 						<div><dt>Care Instructions</dt><dd><?php echo esc_html( $product_data['care_instructions'] ); ?></dd></div>
 					</dl>
+					<div class="jt-spec-pills">
+						<?php foreach ( $specs_list as $spec ) : ?>
+							<span class="jt-spec-pill"><?php echo esc_html( $spec ); ?></span>
+						<?php endforeach; ?>
+					</div>
+				</div>
+
+				<div class="jt-trust-grid">
+					<div class="jt-trust-card">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+						<span>Nationwide COD Delivery (2–4 Days)</span>
+					</div>
+					<div class="jt-trust-card">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+						<span>14-Day Unstitched Fabric Exchange</span>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -274,7 +319,7 @@ $related = array_values(
 						<div class="jt-form-row">
 							<label>
 								Your Name *
-								<input type="text" name="author" required placeholder="e.g. Ayesha Khan" />
+								<input type="text" name="author" required placeholder="e.g. Sana Tariq" />
 							</label>
 							<label>
 								City
@@ -327,7 +372,7 @@ $related = array_values(
 				<div class="jt-section-head">
 					<div>
 						<span class="jt-section-kicker">More in <?php echo esc_html( $product_data['category'] ); ?></span>
-						<h2 class="jt-section-title">Related Unstitched Suits</h2>
+						<h2 class="jt-section-title">Related <?php echo esc_html( $product_data['category'] ); ?> Unstitched Suits</h2>
 					</div>
 				</div>
 				<div class="jt-grid-4">

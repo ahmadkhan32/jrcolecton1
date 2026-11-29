@@ -119,6 +119,15 @@
 		grid-template-columns: 1fr;
 		flex-direction: column;
 	}
+	.jt-single-qty-pill {
+		width: 100%;
+	}
+	.jt-trust-grid {
+		grid-template-columns: 1fr;
+	}
+	.jt-drawer-cta-grid {
+		grid-template-columns: 1fr;
+	}
 	.jt-qb-body {
 		padding: 16px;
 	}

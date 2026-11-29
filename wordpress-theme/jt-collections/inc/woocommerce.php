@@ -581,3 +581,151 @@ function jt_wc_validate_pakistan_phone_checkout() {
 	}
 }
 add_action( 'woocommerce_checkout_process', 'jt_wc_validate_pakistan_phone_checkout' );
+
+/**
+ * Display and persist custom selected color attribute on WooCommerce Cart & Order Line Items.
+ */
+function jt_wc_display_cart_color_meta( $item_data, $cart_item ) {
+	if ( ! empty( $cart_item['jt_color'] ) ) {
+		$item_data[] = array(
+			'key'   => __( 'Color', 'jt-collections' ),
+			'value' => sanitize_text_field( $cart_item['jt_color'] ),
+		);
+	}
+	return $item_data;
+}
+add_filter( 'woocommerce_get_item_data', 'jt_wc_display_cart_color_meta', 10, 2 );
+
+function jt_wc_save_order_item_color_meta( $item, $cart_item_key, $values ) {
+	if ( ! empty( $values['jt_color'] ) ) {
+		$item->add_meta_data( 'Color', sanitize_text_field( $values['jt_color'] ), true );
+	}
+}
+add_action( 'woocommerce_checkout_create_order_line_item', 'jt_wc_save_order_item_color_meta', 10, 3 );
+
+/**
+ * Build normalized JSON payload of current WooCommerce cart for Slide-Over Cart Drawer.
+ */
+function jt_wc_cart_payload() {
+	$items    = array();
+	$count    = 0;
+	$subtotal = 0.0;
+
+	if ( function_exists( 'WC' ) && WC() && WC()->cart ) {
+		foreach ( WC()->cart->get_cart() as $cart_key => $row ) {
+			$prod = $row['data'] ?? null;
+			if ( ! ( $prod instanceof WC_Product ) ) {
+				continue;
+			}
+			$pid   = (int) ( $row['product_id'] ?? $prod->get_id() );
+			$qty   = max( 1, (int) ( $row['quantity'] ?? 1 ) );
+			$price = (float) $prod->get_price();
+			$thumb = $prod->get_image_id() ? wp_get_attachment_image_url( $prod->get_image_id(), 'medium' ) : '';
+			if ( ! $thumb ) {
+				$thumb = JT_THEME_URI . '/assets/images/products/ap-1512-dhanak-ivory-blue.jpg';
+			}
+			$pieces = get_post_meta( $pid, '_jt_pieces', true );
+			$color  = ! empty( $row['jt_color'] ) ? (string) $row['jt_color'] : 'As Shown';
+
+			$items[] = array(
+				'cartKey'   => (string) $cart_key,
+				'productId' => $pid,
+				'code'      => $prod->get_sku() ? $prod->get_sku() : strtoupper( $prod->get_slug() ),
+				'slug'      => $prod->get_slug(),
+				'name'      => $prod->get_name(),
+				'pieces'    => $pieces ? $pieces : '3-Piece Unstitched',
+				'color'     => $color,
+				'price'     => $price,
+				'qty'       => $qty,
+				'lineTotal' => $price * $qty,
+				'image'     => $thumb,
+				'url'       => get_permalink( $pid ),
+			);
+			$count    += $qty;
+			$subtotal += ( $price * $qty );
+		}
+	}
+
+	$shipping = ( $subtotal >= 5000 || $subtotal <= 0 ) ? 0 : 250;
+	return array(
+		'ok'       => true,
+		'wcActive' => ( function_exists( 'WC' ) && WC() && WC()->cart ),
+		'count'    => $count,
+		'subtotal' => $subtotal,
+		'shipping' => $shipping,
+		'total'    => $subtotal + $shipping,
+		'items'    => $items,
+	);
+}
+
+/**
+ * AJAX Cart CRUD (add / get / update / remove / clear) for WooCommerce Slide-Over Cart Drawer.
+ */
+function jt_ajax_wc_cart_crud() {
+	if ( ! class_exists( 'WooCommerce' ) ) {
+		wp_send_json_success( array( 'ok' => true, 'fallback' => true, 'count' => 0, 'subtotal' => 0, 'shipping' => 0, 'total' => 0, 'items' => array() ) );
+	}
+
+	if ( function_exists( 'wc_load_cart' ) && ( ! WC() || null === WC()->cart ) ) {
+		wc_load_cart();
+	}
+
+	if ( ! WC() || ! WC()->cart ) {
+		wp_send_json_success( array( 'ok' => true, 'fallback' => true, 'count' => 0, 'subtotal' => 0, 'shipping' => 0, 'total' => 0, 'items' => array() ) );
+	}
+
+	$op = isset( $_POST['op'] ) ? sanitize_key( wp_unslash( $_POST['op'] ) ) : 'get';
+
+	if ( 'add' === $op ) {
+		$wc_id = absint( $_POST['wc_id'] ?? $_POST['product_id'] ?? 0 );
+		$slug  = sanitize_title( (string) ( $_POST['slug'] ?? '' ) );
+		$code  = sanitize_text_field( (string) ( $_POST['code'] ?? '' ) );
+		$qty   = max( 1, absint( $_POST['quantity'] ?? 1 ) );
+		$color = sanitize_text_field( (string) ( $_POST['color'] ?? 'As Shown' ) );
+
+		if ( ! $wc_id && $code ) {
+			$wc_id = (int) wc_get_product_id_by_sku( $code );
+		}
+		if ( ! $wc_id && $slug ) {
+			$by_slug = get_page_by_path( $slug, OBJECT, 'product' );
+			if ( $by_slug ) {
+				$wc_id = (int) $by_slug->ID;
+			}
+		}
+
+		$prod = $wc_id ? wc_get_product( $wc_id ) : null;
+		if ( ! ( $prod instanceof WC_Product ) || ! $prod->is_purchasable() ) {
+			wp_send_json_success( array( 'ok' => true, 'fallback' => true ) + jt_wc_cart_payload() );
+		}
+
+		WC()->cart->add_to_cart( $wc_id, $qty, 0, array(), array( 'jt_color' => $color ) );
+		WC()->cart->calculate_totals();
+	} elseif ( 'update' === $op ) {
+		$key = sanitize_text_field( (string) ( $_POST['cart_key'] ?? '' ) );
+		$qty = intval( $_POST['quantity'] ?? 1 );
+		if ( $key ) {
+			if ( $qty <= 0 ) {
+				WC()->cart->remove_cart_item( $key );
+			} else {
+				WC()->cart->set_quantity( $key, $qty, true );
+			}
+			WC()->cart->calculate_totals();
+		}
+	} elseif ( 'remove' === $op ) {
+		$key = sanitize_text_field( (string) ( $_POST['cart_key'] ?? '' ) );
+		if ( $key ) {
+			WC()->cart->remove_cart_item( $key );
+			WC()->cart->calculate_totals();
+		}
+	} elseif ( 'clear' === $op ) {
+		WC()->cart->empty_cart();
+	}
+
+	if ( WC()->session && method_exists( WC()->session, 'set_customer_session_cookie' ) ) {
+		WC()->session->set_customer_session_cookie( true );
+	}
+
+	wp_send_json_success( jt_wc_cart_payload() );
+}
+add_action( 'wp_ajax_jt_cart_crud', 'jt_ajax_wc_cart_crud' );
+add_action( 'wp_ajax_nopriv_jt_cart_crud', 'jt_ajax_wc_cart_crud' );

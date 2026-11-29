@@ -96,6 +96,59 @@ $email = get_theme_mod( 'jt_contact_email', 'concierge@jtcolections.com' );
 
 <div class="jt-toast" id="jt-toast" role="status" aria-live="polite" hidden></div>
 
+<!-- Slide-Over Cart Drawer (Matches React Storefront CartDrawer + Real WooCommerce Sync) -->
+<div class="jt-drawer-overlay" id="jt-cart-overlay" hidden></div>
+<aside class="jt-cart-drawer" id="jt-cart-drawer" hidden role="dialog" aria-modal="true" aria-label="Shopping Bag Drawer">
+	<div class="jt-drawer-head">
+		<div class="jt-drawer-title-wrap">
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+			<h3>Your Bag (<span id="jt-drawer-count">0</span>)</h3>
+		</div>
+		<div class="jt-drawer-head-actions">
+			<button type="button" id="jt-drawer-clear" class="jt-drawer-clear-btn" hidden>Clear All</button>
+			<button type="button" id="jt-drawer-close" class="jt-drawer-close-btn" aria-label="Close shopping bag">&times;</button>
+		</div>
+	</div>
+
+	<div class="jt-drawer-ship">
+		<p id="jt-drawer-ship-text">Add Rs. 5,000/- more for free delivery</p>
+		<div class="jt-drawer-ship-track">
+			<div id="jt-drawer-ship-bar" class="jt-drawer-ship-bar" style="width:0%;"></div>
+		</div>
+	</div>
+
+	<div class="jt-drawer-items" id="jt-drawer-items"></div>
+
+	<div class="jt-drawer-footer" id="jt-drawer-footer" hidden>
+		<div class="jt-drawer-totals">
+			<div>
+				<span>Subtotal (<span id="jt-drawer-suit-label">0 suits</span>)</span>
+				<strong id="jt-drawer-subtotal">Rs. 0/-</strong>
+			</div>
+			<div>
+				<span>Nationwide COD Delivery</span>
+				<strong id="jt-drawer-shipping" style="color:#047857;">FREE</strong>
+			</div>
+			<div class="jt-drawer-grand-row">
+				<span>Estimated Total</span>
+				<strong id="jt-drawer-total">Rs. 0/-</strong>
+			</div>
+		</div>
+		<div class="jt-drawer-cta-grid">
+			<a href="<?php echo esc_url( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' ) ); ?>" id="jt-drawer-view-cart" class="jt-btn jt-btn-outline">View Cart</a>
+			<a href="<?php echo esc_url( function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : home_url( '/checkout/' ) ); ?>" id="jt-drawer-checkout" class="jt-btn jt-btn-gold">Proceed to Checkout &rarr;</a>
+		</div>
+	</div>
+</aside>
+
+<!-- Fullscreen Product Image Zoom Lightbox -->
+<div class="jt-zoom-modal" id="jt-zoom-modal" hidden role="dialog" aria-modal="true" aria-label="Zoomed Product View">
+	<button type="button" id="jt-zoom-close" class="jt-zoom-close" aria-label="Close zoom">&times;</button>
+	<button type="button" id="jt-zoom-prev" class="jt-zoom-nav jt-zoom-prev" aria-label="Previous image" hidden>&lsaquo;</button>
+	<img id="jt-zoom-img" src="" alt="" />
+	<button type="button" id="jt-zoom-next" class="jt-zoom-nav jt-zoom-next" aria-label="Next image" hidden>&rsaquo;</button>
+</div>
+
 <!-- Quick Buy Now Modal (Pakistan Cash on Delivery -> WooCommerce Orders) -->
 <div class="jt-qb-overlay" id="jt-quick-buy-modal" hidden role="dialog" aria-modal="true" aria-label="Quick Buy Now Order">
 	<div class="jt-qb-dialog" id="jt-qb-dialog">

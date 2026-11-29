@@ -70,10 +70,15 @@ $buy_now_url   = $wc_product_id
 				<a
 					href="<?php echo esc_url( $add_cart_url ); ?>"
 					class="jt-btn jt-btn-primary jt-btn-sm jt-add-cart-trigger"
+					data-product-id="<?php echo esc_attr( $product['id'] ); ?>"
+					data-product-code="<?php echo esc_attr( $product['code'] ?? '' ); ?>"
 					data-product-slug="<?php echo esc_attr( $product['slug'] ); ?>"
 					data-product-name="<?php echo esc_attr( $product['name'] ); ?>"
+					data-product-pieces="<?php echo esc_attr( $product['pieces'] ?? '3-Piece Unstitched' ); ?>"
 					data-product-price="<?php echo esc_attr( $price ); ?>"
 					data-product-image="<?php echo esc_attr( $img_main ); ?>"
+					data-product-color="<?php echo esc_attr( $product['colors'][0] ?? 'As Shown' ); ?>"
+					data-product-url="<?php echo esc_attr( $product['product_url'] ); ?>"
 					data-wc-id="<?php echo esc_attr( $wc_product_id ); ?>"
 				>
 					Add to Cart
