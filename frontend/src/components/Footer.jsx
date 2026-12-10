@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { MessageCircle } from 'lucide-react';
 import { useStore } from '../hooks/useStore';
 import { STORE_CONTACT } from '../data/editorial';
 import { BotanicalCorner } from './BrandOrnament';
@@ -140,9 +141,10 @@ export function Footer() {
         target="_blank"
         rel="noreferrer"
         aria-label={`Chat on WhatsApp ${STORE_CONTACT.phone}`}
-        className="fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-full shadow-lg text-xs font-bold tracking-wide transition-transform hover:scale-105"
+        className="fixed bottom-4 right-3.5 sm:left-4 sm:right-auto z-40 inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white p-3 sm:px-4 sm:py-2.5 rounded-full shadow-lg text-xs font-bold tracking-wide transition-transform hover:scale-105"
       >
-        <span>WhatsApp {STORE_CONTACT.phone}</span>
+        <MessageCircle size={18} className="shrink-0" />
+        <span className="hidden sm:inline">WhatsApp {STORE_CONTACT.phone}</span>
       </a>
     </footer>
   );

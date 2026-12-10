@@ -21,6 +21,7 @@ $email = get_theme_mod( 'jt_contact_email', 'tayyabjavaid71@gmail.com' );
 				<img src="<?php echo esc_url( JT_THEME_URI . '/assets/images/products/aneelas-5b-dhanak-maroon.jpg' ); ?>" alt="JT Collections Unstitched" />
 			</div>
 			<div class="jt-auth-form-panel">
+				<img src="<?php echo esc_url( JT_THEME_URI . '/assets/images/logo.png' ); ?>" alt="JT Collections — Your Identity, Our Design" class="jt-auth-brand-logo" />
 				<span class="jt-section-kicker">Member Access</span>
 				<h1 class="jt-page-title" style="font-size:2.1rem;">Welcome Back!</h1>
 				<p style="font-size:13px;color:var(--jt-muted);margin:0 0 20px;">Sign in to your JT Collections account to manage orders &amp; addresses.</p>

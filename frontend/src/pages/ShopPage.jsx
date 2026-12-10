@@ -45,6 +45,7 @@ export function ShopPage() {
   const [sortBy, setSortBy] = useState('featured');
   const [maxPrice, setMaxPrice] = useState(10000);
   const [selectedColorToken, setSelectedColorToken] = useState('');
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -188,10 +189,34 @@ export function ShopPage() {
           </nav>
         </PageBanner>
 
-        <section className="py-10 bg-ivory-soft">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <section className="py-7 sm:py-10 bg-ivory-soft">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
+            {/* Mobile Compact Filter Toggle */}
+            <div className="lg:hidden flex items-center justify-between gap-3 bg-white border border-stone-border rounded-xl px-4 py-3">
+              <button
+                type="button"
+                onClick={() => setMobileFiltersOpen((prev) => !prev)}
+                aria-expanded={mobileFiltersOpen}
+                className="inline-flex items-center gap-2 font-display text-base font-bold text-navy-950 cursor-pointer"
+              >
+                <SlidersHorizontal size={16} className="text-gold-600" />
+                {mobileFiltersOpen ? 'Hide Filters' : 'Filter Suits (Category, Cut, Price, Color)'}
+              </button>
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-gold-600 hover:underline cursor-pointer shrink-0"
+              >
+                <RotateCcw size={12} /> Reset
+              </button>
+            </div>
+
             {/* LEFT FILTER SIDEBAR */}
-            <aside className="lg:col-span-3 bg-white border border-stone-border rounded-2xl p-5 space-y-6 lg:sticky lg:top-28">
+            <aside
+              className={`${
+                mobileFiltersOpen ? 'block' : 'hidden'
+              } lg:block lg:col-span-3 bg-white border border-stone-border rounded-2xl p-5 space-y-6 lg:sticky lg:top-28`}
+            >
               <div className="flex items-center justify-between pb-3 border-b border-stone-border">
                 <span className="inline-flex items-center gap-2 font-display text-xl font-bold text-navy-950">
                   <SlidersHorizontal size={17} className="text-gold-600" />

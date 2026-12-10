@@ -127,7 +127,12 @@ export function QuickBuyModal() {
         <div className="p-5 sm:p-6 overflow-y-auto space-y-5">
           {confirmedOrder ? (
             <div className="text-center py-4 space-y-4">
-              <CheckCircle2 size={52} className="mx-auto text-emerald-600" />
+              <img
+                src="/logo.png"
+                alt="JT Collections — Your Identity, Our Design"
+                className="h-10 w-auto object-contain mx-auto"
+              />
+              <CheckCircle2 size={48} className="mx-auto text-emerald-600" />
               <div>
                 <span className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-gold-600">
                   Order Placed Successfully

@@ -79,6 +79,11 @@ export function CheckoutPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
             {confirmedOrder ? (
               <div className="max-w-2xl mx-auto bg-ivory border border-stone-border rounded-2xl p-6 sm:p-10 text-center">
+                <img
+                  src="/logo.png"
+                  alt="JT Collections — Your Identity, Our Design"
+                  className="h-11 w-auto object-contain mx-auto mb-4"
+                />
                 <CheckCircle2 size={54} className="mx-auto text-emerald-600 mb-4" />
                 <span className="text-xs font-extrabold uppercase tracking-[0.2em] text-gold-600">
                   Order Confirmed

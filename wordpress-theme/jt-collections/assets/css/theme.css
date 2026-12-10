@@ -1085,6 +1085,7 @@ button, input, select, textarea {
 	position: absolute;
 	top: 10px;
 	left: 10px;
+	right: 48px;
 	display: flex;
 	flex-wrap: wrap;
 	gap: 5px;
@@ -1098,6 +1099,10 @@ button, input, select, textarea {
 	font-weight: 700;
 	text-transform: uppercase;
 	letter-spacing: 0.05em;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .jt-badge-new {
@@ -2532,6 +2537,15 @@ button, input, select, textarea {
 	padding: 36px;
 }
 
+.jt-auth-brand-logo {
+	height: 44px;
+	width: auto;
+	max-width: 210px;
+	object-fit: contain;
+	margin-bottom: 14px;
+	display: block;
+}
+
 .jt-404-card {
 	background: var(--jt-white);
 	border: 1px solid var(--jt-border);
@@ -3306,6 +3320,11 @@ button, input, select, textarea {
 	justify-content: center;
 	cursor: pointer;
 	transition: background 0.2s, border-color 0.2s;
+}
+
+.jt-hero-slider .jt-hero-split-grid {
+	padding-left: 56px;
+	padding-right: 56px;
 }
 
 .jt-slider-arrow:hover {

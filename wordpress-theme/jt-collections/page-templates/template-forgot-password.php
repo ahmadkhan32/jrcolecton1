@@ -21,6 +21,7 @@ $email = get_theme_mod( 'jt_contact_email', 'tayyabjavaid71@gmail.com' );
 				<img src="<?php echo esc_url( JT_THEME_URI . '/assets/images/products/d-6739-khaddar-olive-gold.jpg' ); ?>" alt="JT Collections Khaddar" />
 			</div>
 			<div class="jt-auth-form-panel">
+				<img src="<?php echo esc_url( JT_THEME_URI . '/assets/images/logo.png' ); ?>" alt="JT Collections — Your Identity, Our Design" class="jt-auth-brand-logo" />
 				<span class="jt-section-kicker">Password Recovery</span>
 				<h1 class="jt-page-title" style="font-size:2.1rem;">Forgot Password?</h1>
 				<p style="font-size:13px;color:var(--jt-muted);margin:0 0 20px;">Enter your email address below and we will send reset instructions.</p>

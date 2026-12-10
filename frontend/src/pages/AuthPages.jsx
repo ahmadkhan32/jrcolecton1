@@ -45,6 +45,11 @@ export function LoginPage() {
 
             {/* Right Auth Panel */}
             <div className="md:col-span-7 p-6 sm:p-10">
+              <img
+                src="/logo.png"
+                alt="JT Collections — Your Identity, Our Design"
+                className="h-11 w-auto object-contain mb-4"
+              />
               <div className="flex gap-2 mb-6 border-b border-stone-border pb-3">
                 <button
                   type="button"
@@ -182,6 +187,11 @@ export function ForgotPasswordPage() {
             </div>
 
             <div className="md:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+              <img
+                src="/logo.png"
+                alt="JT Collections — Your Identity, Our Design"
+                className="h-11 w-auto object-contain self-start mb-4"
+              />
               <h1 className="font-display text-3xl font-bold text-navy-950 mb-1">
                 Forgot Password?
               </h1>

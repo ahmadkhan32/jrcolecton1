@@ -30,12 +30,12 @@ export function ProductCard({ product }) {
         className="border-b border-stone-border/60"
         imgClassName="transition-transform duration-500 group-hover:scale-[1.03]"
       >
-        <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5 pointer-events-none">
-          <span className="bg-navy-950/90 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
+        <div className="absolute top-2 left-2 right-11 sm:top-2.5 sm:left-2.5 sm:right-12 flex flex-wrap gap-1 pointer-events-none">
+          <span className="bg-navy-950/90 text-white text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full max-w-full truncate">
             {product.pieces}
           </span>
           {images.length > 1 && (
-            <span className="bg-white/95 text-navy-950 border border-stone-border text-[10px] font-bold px-2 py-1 rounded-full">
+            <span className="hidden min-[440px]:inline-flex bg-white/95 text-navy-950 border border-stone-border text-[9px] sm:text-[10px] font-bold px-2 py-0.5 sm:py-1 rounded-full">
               {images.length} Photos
             </span>
           )}

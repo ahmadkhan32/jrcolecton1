@@ -80,7 +80,7 @@ export function HomePage() {
 
         {/* DARK NAVY TRUST & SERVICE BENEFITS BAND */}
         <section className="bg-navy-950 text-white py-9 border-y border-gold-500/25">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 min-[480px]:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
             {[
               { icon: Truck, title: 'Free Delivery', sub: 'All Over Pakistan (Orders Rs. 5,000+)' },
               { icon: ShieldCheck, title: 'Secure Payments', sub: '100% Verified Cash on Delivery' },

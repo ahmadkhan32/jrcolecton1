@@ -51,7 +51,7 @@ export function HeroSlide({ slide, categories = [], productCount = 34, isFirst =
   const focal = slide.focalPosition || 'center top';
 
   return (
-    <div className="relative max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+    <div className="relative max-w-7xl mx-auto px-4 sm:px-14 xl:px-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
       <div className={`lg:col-span-7 flex flex-col ${alignClasses}`}>
         {slide.eyebrow && (
           <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-gold-400 mb-3">
@@ -59,23 +59,23 @@ export function HeroSlide({ slide, categories = [], productCount = 34, isFirst =
           </span>
         )}
 
-        <HeadingTag className="font-display text-4xl sm:text-6xl font-bold leading-[1.06] mb-4 text-white">
+        <HeadingTag className="font-display text-[32px] min-[380px]:text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] mb-3.5 sm:mb-4 text-white">
           {slide.heading}
         </HeadingTag>
 
         {slide.subheading && (
-          <p className="text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-gold-300 mb-3">
+          <p className="text-[11px] sm:text-sm font-bold uppercase tracking-[0.18em] text-gold-300 mb-3">
             {slide.subheading}
           </p>
         )}
 
         {slide.description && (
-          <p className="text-base sm:text-lg text-slate-200/90 leading-relaxed max-w-xl mb-8">
+          <p className="text-sm sm:text-lg text-slate-200/90 leading-relaxed max-w-xl mb-6 sm:mb-8">
             {slide.description}
           </p>
         )}
 
-        <div className={`flex flex-wrap gap-3 mb-7 ${btnAlign}`}>
+        <div className={`flex flex-wrap gap-2.5 sm:gap-3 mb-6 sm:mb-7 ${btnAlign}`}>
           <SmartCtaLink
             url={slide.primaryUrl || '/shop/'}
             label={
@@ -85,14 +85,14 @@ export function HeroSlide({ slide, categories = [], productCount = 34, isFirst =
                   : slide.primaryLabel
                 : `Shop Winter Collection (${productCount})`
             }
-            className="inline-flex items-center gap-2 bg-gold-500 hover:bg-gold-600 text-white px-7 py-3.5 rounded-lg text-sm font-bold tracking-wide transition-colors shadow-lg"
+            className="inline-flex items-center gap-2 bg-gold-500 hover:bg-gold-600 text-white px-5 sm:px-7 py-3 sm:py-3.5 rounded-lg text-xs sm:text-sm font-bold tracking-wide transition-colors shadow-lg"
           />
 
           <SmartCtaLink
             url={slide.secondaryUrl || STORE_CONTACT.whatsappUrl}
             label={slide.secondaryLabel || `WhatsApp ${STORE_CONTACT.phone}`}
             isSecondary
-            className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-gold-400/50 text-white px-6 py-3.5 rounded-lg text-sm font-semibold transition-colors"
+            className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-gold-400/50 text-white px-5 sm:px-6 py-3 sm:py-3.5 rounded-lg text-xs sm:text-sm font-semibold transition-colors"
           />
         </div>
 

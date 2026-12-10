@@ -251,7 +251,8 @@ $email     = get_theme_mod( 'jt_contact_email', 'tayyabjavaid71@gmail.com' );
 	class="jt-wa-float"
 	aria-label="WhatsApp <?php echo esc_attr( $phone ); ?>"
 >
-	WhatsApp <?php echo esc_html( $phone ); ?>
+	<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg>
+	<span class="jt-wa-label">WhatsApp <?php echo esc_html( $phone ); ?></span>
 </a>
 
 <?php wp_footer(); ?>

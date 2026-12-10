@@ -164,11 +164,10 @@ export function ProductDetailPage() {
                   {product.category}
                 </span>
                 <span
-                  className={`text-[11px] font-bold px-3 py-1 rounded-full ${
-                    product.in_stock
-                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                      : 'bg-amber-50 text-amber-800 border border-amber-200'
-                  }`}
+                  className={`text-[11px] font-bold px-3 py-1 rounded-full ${product.in_stock
+                    ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                    : 'bg-amber-50 text-amber-800 border border-amber-200'
+                    }`}
                 >
                   {product.availability}
                 </span>
@@ -251,11 +250,10 @@ export function ProductDetailPage() {
                         key={color}
                         type="button"
                         onClick={() => setSelectedColor(color)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
-                          selectedColor === color
-                            ? 'bg-navy-950 text-white border-navy-950'
-                            : 'bg-white text-slate-700 border-stone-border hover:border-gold-500'
-                        }`}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition-all cursor-pointer ${selectedColor === color
+                          ? 'bg-navy-950 text-white border-navy-950'
+                          : 'bg-white text-slate-700 border-stone-border hover:border-gold-500'
+                          }`}
                       >
                         {selectedColor === color && <Check size={12} />}
                         {color}
@@ -405,11 +403,10 @@ export function ProductDetailPage() {
                   key={t.key}
                   type="button"
                   onClick={() => setActiveInfoTab(t.key)}
-                  className={`px-5 py-3 text-sm font-bold border-b-2 transition-colors cursor-pointer ${
-                    activeInfoTab === t.key
-                      ? 'border-gold-500 text-navy-950'
-                      : 'border-transparent text-slate-500 hover:text-navy-950'
-                  }`}
+                  className={`px-5 py-3 text-sm font-bold border-b-2 transition-colors cursor-pointer ${activeInfoTab === t.key
+                    ? 'border-gold-500 text-navy-950'
+                    : 'border-transparent text-slate-500 hover:text-navy-950'
+                    }`}
                 >
                   {t.label}
                 </button>

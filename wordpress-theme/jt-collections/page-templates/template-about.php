@@ -65,7 +65,7 @@ $about_img    = ! empty( $page_media['sectionImage'] ) ? $page_media['sectionIma
 			</div>
 			<div class="jt-grid-4">
 				<?php foreach ( $cats as $c ) : ?>
-					<a href="<?php echo esc_url( $c['url'] ); ?>" class="jt-pillar" style="padding:20px;">
+					<a href="<?php echo esc_url( $c['url'] ); ?>" class="jt-pillar">
 						<span class="jt-section-kicker" style="font-size:10px;"><?php echo esc_html( $c['count'] ); ?> Suits</span>
 						<h3 style="font-family:'Playfair Display',serif;font-size:1.45rem;margin:4px 0 8px;"><?php echo esc_html( $c['name'] ); ?></h3>
 						<span style="font-size:13px;line-height:1.5;display:block;"><?php echo esc_html( $c['description'] ); ?></span>

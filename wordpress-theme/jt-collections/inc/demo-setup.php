@@ -36,6 +36,52 @@ function jt_get_storefront_pages_config() {
 	);
 }
 
+/**
+ * Helper: insert a WordPress nav menu item linked to an actual Page or Product Category (with URL fallback).
+ */
+function jt_add_nav_menu_item_smart( $menu_id, $title, $url, $parent_id = 0, $page_id = 0, $tax_slug = '' ) {
+	if ( $tax_slug && taxonomy_exists( 'product_cat' ) ) {
+		$term = get_term_by( 'slug', $tax_slug, 'product_cat' );
+		if ( $term && ! is_wp_error( $term ) ) {
+			return wp_update_nav_menu_item(
+				$menu_id,
+				0,
+				array(
+					'menu-item-title'     => $title,
+					'menu-item-object'    => 'product_cat',
+					'menu-item-object-id' => (int) $term->term_id,
+					'menu-item-type'      => 'taxonomy',
+					'menu-item-parent-id' => (int) $parent_id,
+					'menu-item-status'    => 'publish',
+				)
+			);
+		}
+	}
+	if ( $page_id > 0 ) {
+		return wp_update_nav_menu_item(
+			$menu_id,
+			0,
+			array(
+				'menu-item-title'     => $title,
+				'menu-item-object'    => 'page',
+				'menu-item-object-id' => (int) $page_id,
+				'menu-item-type'      => 'post_type',
+				'menu-item-parent-id' => (int) $parent_id,
+				'menu-item-status'    => 'publish',
+			)
+		);
+	}
+	return wp_update_nav_menu_item(
+		$menu_id,
+		0,
+		array(
+			'menu-item-title'     => $title,
+			'menu-item-url'       => $url,
+			'menu-item-parent-id' => (int) $parent_id,
+			'menu-item-status'    => 'publish',
+		)
+	);
+}
 function jt_provision_theme_defaults( $force = false ) {
 	$pages = jt_get_storefront_pages_config();
 
@@ -103,46 +149,29 @@ function jt_provision_theme_defaults( $force = false ) {
 			if ( empty( wp_get_nav_menu_items( $menu_id ) ) ) {
 				$shop_url = home_url( '/shop/' );
 
-				wp_update_nav_menu_item( $menu_id, 0, array(
-					'menu-item-title'  => 'Home',
-					'menu-item-url'    => home_url( '/' ),
-					'menu-item-status' => 'publish',
-				) );
+				jt_add_nav_menu_item_smart( $menu_id, 'Home', home_url( '/' ), 0, (int) ( $page_ids['home'] ?? 0 ) );
 
-				$shop_parent = wp_update_nav_menu_item( $menu_id, 0, array(
-					'menu-item-title'  => 'Shop',
-					'menu-item-url'    => $shop_url,
-					'menu-item-status' => 'publish',
-				) );
+				$shop_parent = jt_add_nav_menu_item_smart( $menu_id, 'Shop', $shop_url, 0, (int) ( $page_ids['shop'] ?? 0 ) );
 				foreach ( array(
-					'All Unstitched Suits' => $shop_url,
-					'Dhanak Collection'    => home_url( '/product-category/dhanak/' ),
-					'Khaddar Collection'   => home_url( '/product-category/khaddar/' ),
-					'Linen Collection'     => home_url( '/product-category/linen/' ),
-					'Karandi & Winter'     => home_url( '/product-category/karandi/' ),
-				) as $label => $url ) {
-					wp_update_nav_menu_item( $menu_id, 0, array(
-						'menu-item-title'     => $label,
-						'menu-item-url'       => $url,
-						'menu-item-parent-id' => $shop_parent,
-						'menu-item-status'    => 'publish',
-					) );
+					'All Unstitched Suits' => array( 'url' => $shop_url, 'page' => 'shop', 'tax' => '' ),
+					'Dhanak Collection'    => array( 'url' => home_url( '/product-category/dhanak/' ), 'page' => '', 'tax' => 'dhanak' ),
+					'Khaddar Collection'   => array( 'url' => home_url( '/product-category/khaddar/' ), 'page' => '', 'tax' => 'khaddar' ),
+					'Linen Collection'     => array( 'url' => home_url( '/product-category/linen/' ), 'page' => '', 'tax' => 'linen' ),
+					'Karandi & Winter'     => array( 'url' => home_url( '/product-category/karandi/' ), 'page' => '', 'tax' => 'karandi' ),
+				) as $label => $cfg ) {
+					jt_add_nav_menu_item_smart( $menu_id, $label, $cfg['url'], (int) $shop_parent, (int) ( $cfg['page'] ? ( $page_ids[ $cfg['page'] ] ?? 0 ) : 0 ), $cfg['tax'] );
 				}
 
 				foreach ( array(
-					'Dhanak'   => home_url( '/product-category/dhanak/' ),
-					'Khaddar'  => home_url( '/product-category/khaddar/' ),
-					'Linen'    => home_url( '/product-category/linen/' ),
-					'Karandi'  => home_url( '/product-category/karandi/' ),
-					'About Us' => home_url( '/about-us/' ),
-					'Blog'     => home_url( '/blog/' ),
-					'Contact'  => home_url( '/contact/' ),
-				) as $label => $url ) {
-					wp_update_nav_menu_item( $menu_id, 0, array(
-						'menu-item-title'  => $label,
-						'menu-item-url'    => $url,
-						'menu-item-status' => 'publish',
-					) );
+					'Dhanak'   => array( 'url' => home_url( '/product-category/dhanak/' ), 'page' => '', 'tax' => 'dhanak' ),
+					'Khaddar'  => array( 'url' => home_url( '/product-category/khaddar/' ), 'page' => '', 'tax' => 'khaddar' ),
+					'Linen'    => array( 'url' => home_url( '/product-category/linen/' ), 'page' => '', 'tax' => 'linen' ),
+					'Karandi'  => array( 'url' => home_url( '/product-category/karandi/' ), 'page' => '', 'tax' => 'karandi' ),
+					'About Us' => array( 'url' => home_url( '/about-us/' ), 'page' => 'about-us', 'tax' => '' ),
+					'Blog'     => array( 'url' => home_url( '/blog/' ), 'page' => 'blog', 'tax' => '' ),
+					'Contact'  => array( 'url' => home_url( '/contact/' ), 'page' => 'contact', 'tax' => '' ),
+				) as $label => $cfg ) {
+					jt_add_nav_menu_item_smart( $menu_id, $label, $cfg['url'], 0, (int) ( $cfg['page'] ? ( $page_ids[ $cfg['page'] ] ?? 0 ) : 0 ), $cfg['tax'] );
 				}
 			}
 
@@ -157,23 +186,23 @@ function jt_provision_theme_defaults( $force = false ) {
 		'footer_categories' => array(
 			'name'  => 'JT Quick Links',
 			'items' => array(
-				'Home'     => home_url( '/' ),
-				'Shop'     => home_url( '/shop/' ),
-				'About Us' => home_url( '/about-us/' ),
-				'Blog'     => home_url( '/blog/' ),
-				'Contact'  => home_url( '/contact/' ),
+				'Home'     => array( 'url' => home_url( '/' ), 'page' => 'home' ),
+				'Shop'     => array( 'url' => home_url( '/shop/' ), 'page' => 'shop' ),
+				'About Us' => array( 'url' => home_url( '/about-us/' ), 'page' => 'about-us' ),
+				'Blog'     => array( 'url' => home_url( '/blog/' ), 'page' => 'blog' ),
+				'Contact'  => array( 'url' => home_url( '/contact/' ), 'page' => 'contact' ),
 			),
 		),
 		'footer_company'    => array(
 			'name'  => 'JT Customer Care',
 			'items' => array(
-				'Track Order'     => home_url( '/track-order/' ),
-				'My Wishlist'     => home_url( '/wishlist/' ),
-				'My Account'      => home_url( '/my-account/' ),
-				'FAQ'             => home_url( '/faq/' ),
-				'Shipping Policy' => home_url( '/shipping-policy/' ),
-				'Returns Policy'  => home_url( '/returns-policy/' ),
-				'Privacy Policy'  => home_url( '/privacy-policy/' ),
+				'Track Order'     => array( 'url' => home_url( '/track-order/' ), 'page' => 'track-order' ),
+				'My Wishlist'     => array( 'url' => home_url( '/wishlist/' ), 'page' => 'wishlist' ),
+				'My Account'      => array( 'url' => home_url( '/my-account/' ), 'page' => 'my-account' ),
+				'FAQ'             => array( 'url' => home_url( '/faq/' ), 'page' => 'faq' ),
+				'Shipping Policy' => array( 'url' => home_url( '/shipping-policy/' ), 'page' => 'shipping-policy' ),
+				'Returns Policy'  => array( 'url' => home_url( '/returns-policy/' ), 'page' => 'returns-policy' ),
+				'Privacy Policy'  => array( 'url' => home_url( '/privacy-policy/' ), 'page' => 'privacy-policy' ),
 			),
 		),
 	);
@@ -188,12 +217,8 @@ function jt_provision_theme_defaults( $force = false ) {
 			$fid = $fmenu ? $fmenu->term_id : wp_create_nav_menu( $cfg['name'] );
 			if ( $fid && ! is_wp_error( $fid ) ) {
 				if ( empty( wp_get_nav_menu_items( $fid ) ) ) {
-					foreach ( $cfg['items'] as $label => $url ) {
-						wp_update_nav_menu_item( $fid, 0, array(
-							'menu-item-title'  => $label,
-							'menu-item-url'    => $url,
-							'menu-item-status' => 'publish',
-						) );
+					foreach ( $cfg['items'] as $label => $item_cfg ) {
+						jt_add_nav_menu_item_smart( $fid, $label, $item_cfg['url'], 0, (int) ( $page_ids[ $item_cfg['page'] ] ?? 0 ) );
 					}
 				}
 				$locations[ $loc ] = $fid;
@@ -313,6 +338,14 @@ function jt_add_theme_setup_page() {
 		'jt_render_theme_setup_page'
 	);
 
+	add_theme_page(
+		__( 'JT Store Pages', 'jt-collections' ),
+		__( 'JT Store Pages', 'jt-collections' ),
+		'manage_options',
+		'jt-store-pages',
+		'jt_render_store_pages_admin_page'
+	);
+
 	if ( function_exists( 'jt_render_slider_manager_page' ) ) {
 		add_theme_page(
 			__( 'Slider Manager', 'jt-collections' ),
@@ -345,7 +378,81 @@ function jt_add_theme_setup_page() {
 }
 add_action( 'admin_menu', 'jt_add_theme_setup_page' );
 
+/**
+ * Shared table renderer listing all storefront & policy pages (reused in Setup & Appearance -> Store Pages).
+ */
+function jt_render_store_pages_table() {
+	$store_pages = jt_get_storefront_pages_config();
+	?>
+	<h2 style="margin:0 0 10px;">Storefront &amp; Policy Pages Under Appearance (<?php echo esc_html( count( $store_pages ) ); ?> Pages)</h2>
+	<p class="description" style="margin-bottom:12px;">All theme pages are provisioned automatically and appear under WordPress <strong>Pages</strong> and <strong>Appearance &rarr; Menus</strong>. Use the links below to edit or preview any page directly.</p>
+	<table class="widefat striped">
+		<thead>
+			<tr>
+				<th>Page Title</th>
+				<th>Route Slug</th>
+				<th>Assigned Template</th>
+				<th>Status</th>
+				<th>Actions</th>
+			</tr>
+		</thead>
+		<tbody>
+			<?php foreach ( $store_pages as $slug => $cfg ) : ?>
+				<?php
+				$page_obj = get_page_by_path( $slug );
+				$view_url = $page_obj ? get_permalink( $page_obj->ID ) : home_url( '/' . ( 'home' === $slug ? '' : $slug . '/' ) );
+				$edit_url = $page_obj ? get_edit_post_link( $page_obj->ID ) : '';
+				?>
+				<tr>
+					<td><strong><?php echo esc_html( $cfg['title'] ); ?></strong></td>
+					<td><code>/<?php echo esc_html( 'home' === $slug ? '' : $slug . '/' ); ?></code></td>
+					<td><code><?php echo esc_html( $cfg['template'] ? $cfg['template'] : 'Theme / WooCommerce Default' ); ?></code></td>
+					<td><?php echo $page_obj ? '✅ Published' : '⚠️ Missing (click Sync All Pages)'; ?></td>
+					<td style="display:flex;gap:6px;flex-wrap:wrap;">
+						<?php if ( $edit_url ) : ?>
+							<a href="<?php echo esc_url( $edit_url ); ?>" class="button button-small">Edit Page</a>
+						<?php endif; ?>
+						<a href="<?php echo esc_url( $view_url ); ?>" target="_blank" rel="noreferrer" class="button button-small">View Live</a>
+					</td>
+				</tr>
+			<?php endforeach; ?>
+		</tbody>
+	</table>
+	<?php
+}
+
+/**
+ * Dedicated Appearance -> JT Store Pages admin screen.
+ */
+function jt_render_store_pages_admin_page() {
+	if ( isset( $_POST['jt_resync_defaults'] ) && check_admin_referer( 'jt_resync_action', 'jt_resync_nonce' ) ) {
+		jt_provision_theme_defaults( true );
+		echo '<div class="notice notice-success is-dismissible"><p><strong>JT Collections:</strong> All Storefront Pages &amp; Menus synced cleanly!</p></div>';
+	}
+	?>
+	<div class="wrap">
+		<h1>JT Collections — Appearance &rarr; Storefront Pages Directory</h1>
+		<div style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:20px;max-width:980px;margin-top:16px;">
+			<form method="post" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;">
+				<?php wp_nonce_field( 'jt_resync_action', 'jt_resync_nonce' ); ?>
+				<button type="submit" name="jt_resync_defaults" value="1" class="button button-primary">Sync Missing Storefront Pages &amp; Menus</button>
+				<a href="<?php echo esc_url( admin_url( 'nav-menus.php' ) ); ?>" class="button button-secondary">Open Appearance &rarr; Menus</a>
+				<a href="<?php echo esc_url( admin_url( 'customize.php' ) ); ?>" class="button button-secondary">Open Appearance &rarr; Customize</a>
+				<a href="<?php echo esc_url( admin_url( 'themes.php?page=jt-appearance-page-media' ) ); ?>" class="button button-secondary">Edit Page Banners &amp; Images</a>
+				<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=page' ) ); ?>" class="button button-secondary">WordPress Pages Editor</a>
+			</form>
+			<?php jt_render_store_pages_table(); ?>
+		</div>
+	</div>
+	<?php
+}
+
 function jt_render_theme_setup_page() {
+	if ( isset( $_POST['jt_reset_hd_logo'] ) && check_admin_referer( 'jt_resync_action', 'jt_resync_nonce' ) ) {
+		remove_theme_mod( 'custom_logo' );
+		set_theme_mod( 'jt_prefer_bundled_logo', true );
+		echo '<div class="notice notice-success is-dismissible"><p><strong>JT Collections:</strong> Header Logo switched cleanly to the bundled HD transparent <code>logo.png</code>!</p></div>';
+	}
 	if ( isset( $_POST['jt_resync_defaults'] ) && check_admin_referer( 'jt_resync_action', 'jt_resync_nonce' ) ) {
 		jt_provision_theme_defaults( true );
 		echo '<div class="notice notice-success is-dismissible"><p><strong>JT Collections:</strong> All Storefront Pages, Appearance Menus, and Unstitched Categories synced cleanly!</p></div>';
@@ -355,13 +462,19 @@ function jt_render_theme_setup_page() {
 	$counts      = $wc_active ? wp_count_posts( 'product' ) : null;
 	$wc_count    = ( $counts && isset( $counts->publish ) ) ? (int) $counts->publish : 0;
 	$batch_nonce = wp_create_nonce( 'jt_setup_batch_nonce' );
-	$store_pages = jt_get_storefront_pages_config();
 	?>
 	<div class="wrap">
 		<h1>JT Collections — WordPress &amp; WooCommerce Complete Store Setup</h1>
 		<div style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:20px;max-width:960px;margin-top:16px;">
 			<table class="widefat striped" style="margin-bottom:20px;">
 				<tbody>
+					<tr>
+						<td><strong>Active Header Brand Logo</strong></td>
+						<td style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+							<img src="<?php echo esc_url( JT_THEME_URI . '/assets/images/logo.png' ); ?>" alt="JT Collections Logo" style="height:40px;width:auto;object-fit:contain;background:#fff;padding:4px 8px;border:1px solid #E5DDD0;border-radius:6px;" />
+							<span class="description">Transparent HD <code>assets/images/logo.png</code></span>
+						</td>
+					</tr>
 					<tr><td><strong>Appearance &rarr; Menus Support</strong></td><td><?php echo current_theme_supports( 'menus' ) ? '✅ Enabled' : '❌ Missing'; ?></td></tr>
 					<tr><td><strong>Primary Header Menu</strong></td><td><?php echo ! empty( $locations['primary'] ) ? '✅ Assigned' : '⚠️ Fallback active'; ?></td></tr>
 					<tr><td><strong>WooCommerce Plugin</strong></td><td><?php echo $wc_active ? '✅ Active' : '⚠️ Not Installed / Inactive'; ?></td></tr>
@@ -384,6 +497,7 @@ function jt_render_theme_setup_page() {
 			<form method="post" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px;">
 				<?php wp_nonce_field( 'jt_resync_action', 'jt_resync_nonce' ); ?>
 				<button type="submit" name="jt_resync_defaults" value="1" class="button button-secondary button-hero">Sync All Pages, Menus &amp; Categories</button>
+				<button type="submit" name="jt_reset_hd_logo" value="1" class="button button-secondary button-hero">Use Bundled HD Transparent Logo</button>
 				<a href="<?php echo esc_url( admin_url( 'themes.php?page=jt-catalog-manager' ) ); ?>" class="button button-secondary button-hero">Manage Suit Prices, Images &amp; Videos</a>
 				<a href="<?php echo esc_url( admin_url( 'themes.php?page=jt-appearance-slider-manager' ) ); ?>" class="button button-secondary button-hero">Homepage Slider Manager</a>
 				<a href="<?php echo esc_url( admin_url( 'themes.php?page=jt-appearance-page-media' ) ); ?>" class="button button-secondary button-hero">Page Banners &amp; Backgrounds</a>
@@ -391,40 +505,7 @@ function jt_render_theme_setup_page() {
 				<a href="<?php echo esc_url( admin_url( 'edit.php?post_type=page' ) ); ?>" class="button button-secondary button-hero">All WordPress Pages</a>
 			</form>
 
-			<h2 style="margin:0 0 10px;">Storefront &amp; Policy Pages Under Appearance (<?php echo esc_html( count( $store_pages ) ); ?> Pages)</h2>
-			<p class="description" style="margin-bottom:12px;">All theme pages are provisioned automatically and appear under WordPress <strong>Pages</strong> and <strong>Appearance &rarr; Menus</strong>. Use the links below to edit or preview any page directly.</p>
-			<table class="widefat striped">
-				<thead>
-					<tr>
-						<th>Page Title</th>
-						<th>Route Slug</th>
-						<th>Assigned Template</th>
-						<th>Status</th>
-						<th>Actions</th>
-					</tr>
-				</thead>
-				<tbody>
-					<?php foreach ( $store_pages as $slug => $cfg ) : ?>
-						<?php
-						$page_obj = get_page_by_path( $slug );
-						$view_url = $page_obj ? get_permalink( $page_obj->ID ) : home_url( '/' . ( 'home' === $slug ? '' : $slug . '/' ) );
-						$edit_url = $page_obj ? get_edit_post_link( $page_obj->ID ) : '';
-						?>
-						<tr>
-							<td><strong><?php echo esc_html( $cfg['title'] ); ?></strong></td>
-							<td><code>/<?php echo esc_html( 'home' === $slug ? '' : $slug . '/' ); ?></code></td>
-							<td><code><?php echo esc_html( $cfg['template'] ? $cfg['template'] : 'Theme / WooCommerce Default' ); ?></code></td>
-							<td><?php echo $page_obj ? '✅ Published' : '⚠️ Missing (click Sync All Pages)'; ?></td>
-							<td style="display:flex;gap:6px;flex-wrap:wrap;">
-								<?php if ( $edit_url ) : ?>
-									<a href="<?php echo esc_url( $edit_url ); ?>" class="button button-small">Edit Page</a>
-								<?php endif; ?>
-								<a href="<?php echo esc_url( $view_url ); ?>" target="_blank" rel="noreferrer" class="button button-small">View Live</a>
-							</td>
-						</tr>
-					<?php endforeach; ?>
-				</tbody>
-			</table>
+			<?php jt_render_store_pages_table(); ?>
 		</div>
 	</div>
 

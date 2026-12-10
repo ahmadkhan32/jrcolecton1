@@ -149,6 +149,11 @@ function jt_collections_customize_register( $wp_customize ) {
 			'label'   => __( 'Accent Gold Color', 'jt-collections' ),
 			'type'    => 'text',
 		),
+		'jt_mobile_per_page'   => array(
+			'default' => '6',
+			'label'   => __( 'Mobile Shop Products Per Page', 'jt-collections' ),
+			'type'    => 'number',
+		),
 	);
 
 	foreach ( $settings as $key => $cfg ) {
@@ -156,7 +161,7 @@ function jt_collections_customize_register( $wp_customize ) {
 			$key,
 			array(
 				'default'           => $cfg['default'],
-				'sanitize_callback' => 'sanitize_text_field',
+				'sanitize_callback' => 'number' === $cfg['type'] ? 'absint' : 'sanitize_text_field',
 			)
 		);
 		$wp_customize->add_control(
@@ -168,8 +173,62 @@ function jt_collections_customize_register( $wp_customize ) {
 			)
 		);
 	}
+
+	$wp_customize->add_setting(
+		'jt_prefer_bundled_logo',
+		array(
+			'default'           => false,
+			'sanitize_callback' => 'wp_validate_boolean',
+		)
+	);
+	$wp_customize->add_control(
+		'jt_prefer_bundled_logo',
+		array(
+			'label'   => __( 'Always Use Theme HD Transparent Logo (logo.png)', 'jt-collections' ),
+			'section' => 'jt_branding_section',
+			'type'    => 'checkbox',
+		)
+	);
 }
 add_action( 'customize_register', 'jt_collections_customize_register' );
+
+/**
+ * Fallback Site Icon to bundled transparent JT shield favicon.png when Customizer icon is unset.
+ */
+function jt_site_icon_fallback( $url ) {
+	if ( empty( $url ) ) {
+		return JT_THEME_URI . '/assets/images/favicon.png';
+	}
+	return $url;
+}
+add_filter( 'get_site_icon_url', 'jt_site_icon_fallback' );
+
+/**
+ * Brand WordPress wp-login.php with JT Collections HD transparent logo & navy/gold styling.
+ */
+function jt_custom_login_branding() {
+	$logo_url = esc_url( JT_THEME_URI . '/assets/images/logo.png' );
+	$icon_url = esc_url( JT_THEME_URI . '/assets/images/favicon.png' );
+	echo '<link rel="icon" type="image/png" href="' . $icon_url . '" />';
+	echo '<style>
+		body.login { background: #F8F3EA; }
+		#login h1 a, .login h1 a {
+			background-image: url("' . $logo_url . '");
+			background-size: contain;
+			background-repeat: no-repeat;
+			background-position: center;
+			width: 240px;
+			height: 84px;
+			margin-bottom: 16px;
+		}
+		.login form { border-radius: 14px; border: 1px solid #E5DDD0; box-shadow: 0 12px 32px rgba(7,31,53,0.08); }
+		.wp-core-ui .button-primary { background: #071F35; border-color: #071F35; color: #FFFFFF; border-radius: 8px; }
+		.wp-core-ui .button-primary:hover { background: #C99A45; border-color: #C99A45; color: #071F35; }
+	</style>';
+}
+add_action( 'login_enqueue_scripts', 'jt_custom_login_branding' );
+add_filter( 'login_headerurl', function () { return home_url( '/' ); } );
+add_filter( 'login_headertext', function () { return 'JT Collections — Your Identity, Our Design'; } );
 
 function jt_get_default_nav_structure() {
 	$shop_url = function_exists( 'wc_get_page_permalink' ) && wc_get_page_id( 'shop' ) > 0

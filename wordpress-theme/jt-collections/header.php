@@ -88,7 +88,7 @@ $cart_count   = ( function_exists( 'WC' ) && WC() && WC()->cart ) ? WC()->cart->
 		</button>
 
 		<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="jt-brand-lockup" rel="home" aria-label="<?php bloginfo( 'name' ); ?>">
-			<?php if ( has_custom_logo() ) : ?>
+			<?php if ( ! get_theme_mod( 'jt_prefer_bundled_logo', false ) && has_custom_logo() ) : ?>
 				<span class="jt-custom-logo"><?php the_custom_logo(); ?></span>
 			<?php else : ?>
 				<img src="<?php echo esc_url( JT_THEME_URI . '/assets/images/logo.png' ); ?>" alt="JT Collections — Your Identity, Our Design" class="jt-brand-logo-sm" />

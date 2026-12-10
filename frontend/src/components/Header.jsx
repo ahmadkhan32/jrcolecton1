@@ -51,27 +51,27 @@ export function Header() {
 
       {/* Main White Brand + Search + Utility Icons + Centered Navy Menu */}
       <header className="sticky top-0 z-40 bg-white shadow-xs border-b border-stone-border">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 grid grid-cols-[1fr_auto_1fr] lg:flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
-          {/* Left: Mobile Toggle (col 1 on mobile/tablet) */}
+        <div className="relative max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
+          {/* Left: Mobile Toggle */}
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open menu"
-            className="lg:hidden justify-self-start w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-stone-border flex items-center justify-center text-navy-950 hover:border-gold-500 cursor-pointer shrink-0"
+            className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-stone-border flex items-center justify-center text-navy-950 hover:border-gold-500 cursor-pointer shrink-0 z-20"
           >
             <Menu size={20} />
           </button>
 
-          {/* Mathematically Centered Mobile Logo / Left Desktop Logo */}
+          {/* Mathematically 0px-Centered Mobile Logo / Left Desktop Logo */}
           <Link
             to="/"
-            className="justify-self-center lg:justify-self-auto inline-flex items-center justify-center group focus:outline-none shrink-0"
+            className="max-lg:absolute max-lg:left-1/2 max-lg:-translate-x-1/2 max-lg:z-10 inline-flex items-center justify-center group focus:outline-none shrink-0"
             aria-label="JT Collections Home"
           >
             <img
               src="/logo.png"
               alt="JT Collections — Your Identity, Our Design"
-              className="h-9 min-[380px]:h-10 sm:h-11 lg:h-12 w-auto max-w-[132px] min-[380px]:max-w-[168px] sm:max-w-[205px] object-contain shrink-0"
+              className="h-7 min-[360px]:h-9 sm:h-11 lg:h-12 w-auto max-w-[100px] min-[360px]:max-w-[152px] sm:max-w-[195px] object-contain shrink-0"
             />
             <span className="sr-only">JT Collections — Your Identity, Our Design</span>
           </Link>

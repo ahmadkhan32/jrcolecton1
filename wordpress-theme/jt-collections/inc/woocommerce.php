@@ -503,7 +503,11 @@ function jt_is_mobile_pagination() {
  * Products per page: strictly 6 on mobile (3 rows x 2 cards), full catalog (48) on desktop.
  */
 function jt_get_archive_per_page() {
-	return jt_is_mobile_pagination() ? 6 : 48;
+	if ( jt_is_mobile_pagination() ) {
+		$mob_per_page = absint( get_theme_mod( 'jt_mobile_per_page', 6 ) );
+		return $mob_per_page >= 2 ? $mob_per_page : 6;
+	}
+	return 48;
 }
 
 /**
