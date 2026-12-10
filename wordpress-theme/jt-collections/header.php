@@ -128,9 +128,10 @@ $cart_count   = ( function_exists( 'WC' ) && WC() && WC()->cart ) ? WC()->cart->
 		</div>
 	</div>
 
-	<!-- Dark Navy Navigation Menu Bar -->
+	<!-- Dark Navy Navigation Menu Bar (Mathematically Centered Desktop Nav) -->
 	<div class="jt-menubar-wrap">
 		<div class="jt-container jt-menubar-flex">
+			<div class="jt-menubar-spacer" aria-hidden="true"></div>
 			<nav class="jt-desktop-nav" aria-label="<?php esc_attr_e( 'Primary Menu', 'jt-collections' ); ?>">
 				<?php
 				if ( has_nav_menu( 'primary' ) ) {

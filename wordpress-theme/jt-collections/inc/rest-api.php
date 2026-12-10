@@ -102,6 +102,41 @@ function jt_register_rest_routes() {
 			'permission_callback' => '__return_true',
 		)
 	);
+
+	// Capability-gated WooCommerce Product CRUD for authenticated WordPress Administrators / Shop Managers.
+	register_rest_route(
+		'jt/v1',
+		'/admin/products',
+		array(
+			array(
+				'methods'             => 'GET',
+				'callback'            => 'jt_rest_get_products',
+				'permission_callback' => 'jt_user_can_manage_store',
+			),
+			array(
+				'methods'             => 'POST',
+				'callback'            => 'jt_rest_admin_upsert_product',
+				'permission_callback' => 'jt_user_can_manage_store',
+			),
+		)
+	);
+
+	register_rest_route(
+		'jt/v1',
+		'/admin/products/(?P<id>\d+)',
+		array(
+			array(
+				'methods'             => 'PUT, PATCH',
+				'callback'            => 'jt_rest_admin_upsert_product',
+				'permission_callback' => 'jt_user_can_manage_store',
+			),
+			array(
+				'methods'             => 'DELETE',
+				'callback'            => 'jt_rest_admin_delete_product',
+				'permission_callback' => 'jt_user_can_manage_store',
+			),
+		)
+	);
 }
 add_action( 'rest_api_init', 'jt_register_rest_routes' );
 
@@ -132,12 +167,15 @@ function jt_rest_strip_wc_obj( $products ) {
 function jt_rest_get_catalog() {
 	return rest_ensure_response(
 		array(
-			'brand'        => 'JT Collections',
-			'tagline'      => get_theme_mod( 'jt_hero_title', 'Winter Elegance, Woven for You' ),
-			'currency'     => 'PKR',
-			'categories'   => jt_get_primary_categories(),
-			'products'     => jt_rest_strip_wc_obj( jt_get_catalog_products( array( 'limit' => 100 ) ) ),
-			'testimonials' => jt_get_testimonials(),
+			'brand'           => 'JT Collections',
+			'tagline'         => get_theme_mod( 'jt_hero_title', 'Winter Elegance, Woven for You' ),
+			'currency'        => 'PKR',
+			'categories'      => jt_get_primary_categories(),
+			'products'        => jt_rest_strip_wc_obj( jt_get_catalog_products( array( 'limit' => 100 ) ) ),
+			'testimonials'    => jt_get_testimonials(),
+			'slides'          => function_exists( 'jt_get_hero_slides' ) ? jt_get_hero_slides( array( 'only_active' => true, 'respect_mode' => true ) ) : array(),
+			'slider_settings' => function_exists( 'jt_get_slider_settings' ) ? jt_get_slider_settings() : array(),
+			'pages_media'     => function_exists( 'jt_get_all_page_media' ) ? jt_get_all_page_media() : array(),
 		)
 	);
 }
@@ -460,4 +498,88 @@ function jt_rest_submit_contact( WP_REST_Request $request ) {
 			'message' => 'Your message has been received by JT Collections.',
 		)
 	);
+}
+
+/**
+ * Capability-gated WooCommerce Product Create / Update REST endpoint.
+ */
+function jt_rest_admin_upsert_product( WP_REST_Request $request ) {
+	if ( ! class_exists( 'WooCommerce' ) || ! class_exists( 'WC_Product_Simple' ) ) {
+		return new WP_Error( 'wc_inactive', 'WooCommerce must be active.', array( 'status' => 400 ) );
+	}
+
+	$params     = $request->get_json_params();
+	$params     = is_array( $params ) ? $params : $request->get_body_params();
+	$product_id = absint( $request['id'] ?? ( $params['id'] ?? 0 ) );
+
+	$product = $product_id ? wc_get_product( $product_id ) : new WC_Product_Simple();
+	if ( ! $product ) {
+		return new WP_Error( 'not_found', 'Product not found.', array( 'status' => 404 ) );
+	}
+
+	if ( isset( $params['name'] ) ) {
+		$product->set_name( sanitize_text_field( (string) $params['name'] ) );
+	}
+	if ( isset( $params['sku'] ) ) {
+		$product->set_sku( sanitize_text_field( (string) $params['sku'] ) );
+	}
+	if ( isset( $params['regular_price'] ) ) {
+		$product->set_regular_price( trim( sanitize_text_field( (string) $params['regular_price'] ) ) );
+	}
+	if ( isset( $params['sale_price'] ) ) {
+		$product->set_sale_price( trim( sanitize_text_field( (string) $params['sale_price'] ) ) );
+	}
+	if ( isset( $params['stock_status'] ) ) {
+		$product->set_stock_status( 'outofstock' === $params['stock_status'] ? 'outofstock' : 'instock' );
+	}
+	if ( isset( $params['description'] ) ) {
+		$product->set_description( wp_kses_post( (string) $params['description'] ) );
+	}
+	if ( isset( $params['short_description'] ) ) {
+		$product->set_short_description( sanitize_textarea_field( (string) $params['short_description'] ) );
+	}
+	if ( isset( $params['main_image_id'] ) ) {
+		$product->set_image_id( absint( $params['main_image_id'] ) );
+	}
+	if ( isset( $params['gallery_image_ids'] ) && is_array( $params['gallery_image_ids'] ) ) {
+		$product->set_gallery_image_ids( array_values( array_filter( array_map( 'absint', $params['gallery_image_ids'] ) ) ) );
+	}
+	if ( isset( $params['category'] ) ) {
+		$term = get_term_by( 'slug', sanitize_title( (string) $params['category'] ), 'product_cat' );
+		if ( $term && ! is_wp_error( $term ) ) {
+			$product->set_category_ids( array( (int) $term->term_id ) );
+		}
+	}
+
+	$product->set_status( 'publish' );
+	$saved_id = $product->save();
+
+	if ( isset( $params['video_gallery'] ) && function_exists( 'jt_sanitize_product_videos_payload' ) ) {
+		$clean_videos = jt_sanitize_product_videos_payload( $params['video_gallery'] );
+		update_post_meta( $saved_id, '_jt_product_videos', wp_json_encode( $clean_videos ) );
+		if ( ! empty( $clean_videos[0]['mp4'] ) ) {
+			update_post_meta( $saved_id, '_jt_video_url', $clean_videos[0]['mp4'] );
+		}
+	}
+	if ( isset( $params['colors'] ) ) {
+		$c_str = is_array( $params['colors'] ) ? implode( ', ', array_map( 'sanitize_text_field', $params['colors'] ) ) : sanitize_text_field( (string) $params['colors'] );
+		update_post_meta( $saved_id, '_jt_colors', $c_str );
+	}
+
+	$norm = jt_normalize_wc_product( wc_get_product( $saved_id ) );
+	unset( $norm['wc_product'] );
+	return rest_ensure_response( array( 'ok' => true, 'product' => $norm ) );
+}
+
+/**
+ * Capability-gated WooCommerce Product Delete REST endpoint.
+ */
+function jt_rest_admin_delete_product( WP_REST_Request $request ) {
+	$product_id = absint( $request['id'] ?? 0 );
+	$post       = $product_id ? get_post( $product_id ) : null;
+	if ( ! $post || 'product' !== $post->post_type ) {
+		return new WP_Error( 'not_found', 'Product not found.', array( 'status' => 404 ) );
+	}
+	wp_trash_post( $product_id );
+	return rest_ensure_response( array( 'ok' => true, 'deleted_id' => $product_id ) );
 }

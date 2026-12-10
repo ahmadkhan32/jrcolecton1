@@ -4,7 +4,7 @@ import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { ProductCard } from '../components/ProductCard';
-import { BotanicalCorner } from '../components/BrandOrnament';
+import { PageBanner } from '../components/BrandOrnament';
 import { useStore } from '../hooks/useStore';
 
 const SLUG_ALIAS = {
@@ -25,7 +25,7 @@ const COLOR_FILTERS = [
 ];
 
 export function ShopPage() {
-  const { categories, products } = useStore();
+  const { categories, products, getPageMedia } = useStore();
   const { slug: routeCategorySlug } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -105,28 +105,25 @@ export function ShopPage() {
       <Navbar />
 
       <main className="flex-1">
-        {/* Navy Banner Header matching Screenshot #2 */}
-        <section className="relative overflow-hidden bg-navy-950 text-white py-10 sm:py-12 border-b border-gold-500/25">
-          <BotanicalCorner position="top-left" dark />
-          <BotanicalCorner position="top-right" dark />
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 text-center">
-            <nav className="text-xs text-slate-300 flex items-center justify-center gap-2 mb-2.5">
-              <Link to="/" className="hover:text-gold-400">Home</Link>
-              <span>/</span>
-              <span className="text-gold-300 font-semibold">
-                {activeCategoryObj ? `${activeCategoryObj.name} Collection` : 'Shop Collections'}
-              </span>
-            </nav>
-            <h1 className="font-display text-4xl sm:text-5xl font-bold text-white">
-              {activeCategoryObj ? `${activeCategoryObj.name} Collection` : 'Our Collections'}
-            </h1>
-            <p className="text-slate-300 mt-2 max-w-2xl mx-auto text-sm sm:text-base">
-              {activeCategoryObj
-                ? activeCategoryObj.description
-                : `Discover all ${products.length} unstitched embroidered 2-piece & 3-piece clothing styles across Pakistan.`}
-            </p>
-          </div>
-        </section>
+        {/* Banner Header synced dynamically with WordPress Page Media */}
+        <PageBanner
+          darkDefault
+          pageMedia={getPageMedia(selectedCategory || 'shop')}
+          title={activeCategoryObj ? `${activeCategoryObj.name} Collection` : 'Our Collections'}
+          subtitle={
+            activeCategoryObj
+              ? activeCategoryObj.description
+              : `Discover all ${products.length} unstitched embroidered 2-piece & 3-piece clothing styles across Pakistan.`
+          }
+        >
+          <nav className="text-xs text-slate-300 flex items-center justify-center gap-2 mb-2.5">
+            <Link to="/" className="hover:text-gold-400">Home</Link>
+            <span>/</span>
+            <span className="text-gold-300 font-semibold">
+              {activeCategoryObj ? `${activeCategoryObj.name} Collection` : 'Shop Collections'}
+            </span>
+          </nav>
+        </PageBanner>
 
         <section className="py-10 bg-ivory-soft">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

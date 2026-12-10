@@ -74,3 +74,88 @@ export function SectionHeading({ kicker, title, align = 'center', subtitle }) {
     </div>
   );
 }
+
+export function PageBanner({
+  pageMedia,
+  kicker,
+  title,
+  subtitle,
+  darkDefault = false,
+  children,
+}) {
+  const desktopImg = pageMedia?.bgImage || pageMedia?.desktopBanner || '';
+  const mobileImg = pageMedia?.mobileBanner || desktopImg;
+  const hasImg = Boolean(desktopImg);
+  const bgColor = pageMedia?.bgColor || '';
+  const resolvedTitle = pageMedia?.sectionHeading || title;
+  const resolvedSub = pageMedia?.description || subtitle;
+  const isDark = darkDefault || hasImg;
+
+  return (
+    <section
+      className={`relative overflow-hidden border-b py-10 sm:py-12 ${
+        darkDefault
+          ? 'bg-navy-950 text-white border-gold-500/25'
+          : 'bg-ivory border-stone-border text-navy-950'
+      }`}
+      style={bgColor ? { backgroundColor: bgColor } : undefined}
+    >
+      {hasImg && (
+        <>
+          <picture className="pointer-events-none">
+            <source media="(max-width: 767px)" srcSet={mobileImg} />
+            <img
+              src={desktopImg}
+              alt={resolvedTitle || 'JT Collections Banner'}
+              className="absolute inset-0 w-full h-full object-cover object-center"
+              loading="eager"
+            />
+          </picture>
+          <div className="absolute inset-0 bg-navy-950/70" aria-hidden="true" />
+        </>
+      )}
+
+      <BotanicalCorner position="top-left" dark={isDark} />
+      <BotanicalCorner position="top-right" dark={isDark} />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 text-center">
+        {children}
+        {kicker && (
+          <span
+            className={`text-[11px] font-bold uppercase tracking-[0.22em] block mb-1.5 ${
+              isDark ? 'text-gold-400' : 'text-gold-600'
+            }`}
+          >
+            {kicker}
+          </span>
+        )}
+        <h1
+          className={`font-display text-3xl sm:text-5xl font-bold tracking-tight ${
+            isDark ? 'text-white' : 'text-navy-950'
+          }`}
+        >
+          {resolvedTitle}
+        </h1>
+        {resolvedSub && (
+          <p
+            className={`text-sm sm:text-base mt-2 max-w-2xl mx-auto ${
+              isDark ? 'text-slate-200' : 'text-slate-600'
+            }`}
+          >
+            {resolvedSub}
+          </p>
+        )}
+        {pageMedia?.ctaLabel && pageMedia?.ctaUrl && (
+          <div className="mt-5">
+            <a
+              href={pageMedia.ctaUrl}
+              className="inline-flex items-center gap-2 bg-gold-500 hover:bg-gold-600 text-white px-6 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider"
+            >
+              {pageMedia.ctaLabel}
+            </a>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

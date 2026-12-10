@@ -49,9 +49,14 @@ if ( ! $active_cat ) {
 	$active_cat = $all_cats[0];
 }
 
-$products = jt_get_catalog_products( array( 'category' => $active_cat['slug'], 'limit' => 100 ) );
+$products     = jt_get_catalog_products( array( 'category' => $active_cat['slug'], 'limit' => 100 ) );
+$page_media   = function_exists( 'jt_get_page_media_config' ) ? jt_get_page_media_config( $active_cat['slug'] ) : array();
+$banner_style = function_exists( 'jt_get_page_banner_style' ) ? jt_get_page_banner_style( $page_media ) : '';
+$cat_heading  = ! empty( $page_media['sectionHeading'] ) ? $page_media['sectionHeading'] : ( $active_cat['name'] . ' Collection' );
+$cat_desc     = ! empty( $page_media['description'] ) ? $page_media['description'] : $active_cat['description'];
+$cat_hero_img = ! empty( $page_media['sectionImage'] ) ? $page_media['sectionImage'] : $active_cat['image_url'];
 ?>
-<section class="jt-navy-banner jt-has-corners">
+<section class="jt-navy-banner jt-has-corners" style="<?php echo esc_attr( $banner_style ); ?>">
 	<?php echo jt_botanical_corner_svg( 'top-left', true ); ?>
 	<?php echo jt_botanical_corner_svg( 'top-right', true ); ?>
 	<div class="jt-container jt-rel-z jt-cat-hero-grid">
@@ -64,8 +69,8 @@ $products = jt_get_catalog_products( array( 'category' => $active_cat['slug'], '
 				<span style="color:var(--jt-gold);font-weight:700;"><?php echo esc_html( $active_cat['name'] ); ?></span>
 			</nav>
 			<span class="jt-section-kicker jt-kicker-gold"><?php echo esc_html( $active_cat['fabric'] ?? $active_cat['name'] ); ?></span>
-			<h1 class="jt-page-title" style="color:#fff;"><?php echo esc_html( $active_cat['name'] ); ?> Collection</h1>
-			<p class="jt-page-subtitle" style="color:rgba(255,255,255,0.82);"><?php echo esc_html( $active_cat['description'] ); ?></p>
+			<h1 class="jt-page-title" style="color:#fff;"><?php echo esc_html( $cat_heading ); ?></h1>
+			<p class="jt-page-subtitle" style="color:rgba(255,255,255,0.82);"><?php echo esc_html( $cat_desc ); ?></p>
 
 			<div class="jt-filter-pills" style="margin-top:20px;">
 				<a href="<?php echo esc_url( home_url( '/shop/' ) ); ?>" class="jt-pill">All Suits</a>
@@ -77,7 +82,7 @@ $products = jt_get_catalog_products( array( 'category' => $active_cat['slug'], '
 			</div>
 		</div>
 		<div class="jt-cat-hero-media jt-portrait-contain" style="max-height:320px;border-radius:16px;overflow:hidden;border:2px solid rgba(201,154,69,0.5);">
-			<img src="<?php echo esc_url( $active_cat['image_url'] ); ?>" alt="<?php echo esc_attr( $active_cat['name'] ); ?>" />
+			<img src="<?php echo esc_url( $cat_hero_img ); ?>" alt="<?php echo esc_attr( $active_cat['name'] ); ?>" />
 		</div>
 	</div>
 </section>

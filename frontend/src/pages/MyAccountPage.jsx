@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
-import { BotanicalCorner, SectionHeading } from '../components/BrandOrnament';
+import { PageBanner } from '../components/BrandOrnament';
 import { useStore } from '../hooks/useStore';
 import { formatPKR } from '../data/catalog';
 import { SAMPLE_TRACKABLE_ORDERS } from '../data/editorial';
@@ -26,6 +26,7 @@ export function MyAccountPage() {
     logoutUser,
     updateAccountDetails,
     updateShippingAddress,
+    getPageMedia,
   } = useStore();
 
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -62,16 +63,11 @@ export function MyAccountPage() {
     <div className="flex flex-col min-h-screen bg-white">
       <Navbar />
       <main className="flex-1">
-        <section className="relative overflow-hidden bg-ivory border-b border-stone-border py-10">
-          <BotanicalCorner position="top-left" />
-          <BotanicalCorner position="top-right" />
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 text-center">
-            <SectionHeading
-              title="My Account"
-              subtitle="Manage your orders, delivery addresses, wishlist, and profile"
-            />
-          </div>
-        </section>
+        <PageBanner
+          pageMedia={getPageMedia('my-account')}
+          title="My Account"
+          subtitle="Manage your orders, delivery addresses, wishlist, and profile"
+        />
 
         <section className="py-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

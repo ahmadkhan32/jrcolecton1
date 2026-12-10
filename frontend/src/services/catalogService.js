@@ -4,6 +4,7 @@ import {
   PRIMARY_CATEGORIES,
   getProductVideoUrl,
 } from '../data/catalog';
+import { DEFAULT_SLIDER_DATA } from '../data/editorial';
 
 const WP_BASE_URL = (import.meta.env.VITE_WP_API_URL || 'https://jtcolections.com').replace(/\/$/, '');
 
@@ -90,6 +91,20 @@ function mergeStarterWithLiveWpProduct(starter, wpProd) {
       wpProd.video_url && !wpProd.video_url.includes('jt-fashion-showcase.mp4')
         ? wpProd.video_url
         : starter.video_url || getProductVideoUrl(starter),
+    video_gallery:
+      Array.isArray(wpProd.video_gallery) && wpProd.video_gallery.length > 0
+        ? wpProd.video_gallery
+        : [
+            {
+              title: 'Runway Showcase',
+              mp4:
+                wpProd.video_url && !wpProd.video_url.includes('jt-fashion-showcase.mp4')
+                  ? wpProd.video_url
+                  : starter.video_url || getProductVideoUrl(starter),
+              webm: '',
+              poster: mergedImages[0] || '/images/products/ap-1512-dhanak-ivory-blue.jpg',
+            },
+          ],
     product_url: `/product/${starter.slug}/`,
   };
 }
@@ -124,6 +139,17 @@ function normalizeCustomWpProduct(wpProd) {
     availability: wpProd.availability || (wpProd.in_stock ? 'In stock' : 'Out of stock'),
     image_urls: images,
     video_url: wpProd.video_url || getProductVideoUrl(wpProd),
+    video_gallery:
+      Array.isArray(wpProd.video_gallery) && wpProd.video_gallery.length > 0
+        ? wpProd.video_gallery
+        : [
+            {
+              title: 'Product Video',
+              mp4: wpProd.video_url || getProductVideoUrl(wpProd),
+              webm: '',
+              poster: images[0],
+            },
+          ],
     product_url: toRelativeAppPath(wpProd.product_url || `/product/${wpProd.slug}/`),
   };
 }
@@ -144,14 +170,18 @@ export async function fetchStorefrontData() {
       categories: PRIMARY_CATEGORIES,
       products: DEFAULT_PRODUCTS,
       navMenu: DEFAULT_NAV_MENU,
+      sliderData: DEFAULT_SLIDER_DATA,
+      pagesMedia: {},
       source: 'local',
     };
   }
 
   try {
-    const [catalogRes, menusRes] = await Promise.all([
+    const [catalogRes, menusRes, sliderRes, pagesRes] = await Promise.all([
       fetchWithTimeout(`${WP_BASE_URL}/wp-json/jt/v1/catalog`),
       fetchWithTimeout(`${WP_BASE_URL}/wp-json/jt/v1/menus`).catch(() => null),
+      fetchWithTimeout(`${WP_BASE_URL}/wp-json/jt/v1/slider`).catch(() => null),
+      fetchWithTimeout(`${WP_BASE_URL}/wp-json/jt/v1/pages-media`).catch(() => null),
     ]);
 
     if (!catalogRes || !catalogRes.ok) {
@@ -160,6 +190,8 @@ export async function fetchStorefrontData() {
 
     const catalogJson = await catalogRes.json();
     const menusJson = menusRes && menusRes.ok ? await menusRes.json() : null;
+    const sliderJson = sliderRes && sliderRes.ok ? await sliderRes.json() : null;
+    const pagesJson = pagesRes && pagesRes.ok ? await pagesRes.json() : null;
 
     const mappedMenu =
       menusJson && Array.isArray(menusJson.primary) && menusJson.primary.length > 0
@@ -239,10 +271,29 @@ export async function fetchStorefrontData() {
       };
     });
 
+    const resolvedSlider =
+      sliderJson && Array.isArray(sliderJson.slides) && sliderJson.slides.length > 0
+        ? sliderJson
+        : Array.isArray(catalogJson.slides) && catalogJson.slides.length > 0
+          ? {
+              settings: catalogJson.slider_settings || DEFAULT_SLIDER_DATA.settings,
+              slides: catalogJson.slides,
+            }
+          : DEFAULT_SLIDER_DATA;
+
+    const resolvedPagesMedia =
+      pagesJson && typeof pagesJson === 'object'
+        ? pagesJson
+        : catalogJson.pages_media && typeof catalogJson.pages_media === 'object'
+          ? catalogJson.pages_media
+          : {};
+
     return {
       categories: mergedCategories,
       products: allProducts,
       navMenu: mappedMenu,
+      sliderData: resolvedSlider,
+      pagesMedia: resolvedPagesMedia,
       source: 'wordpress',
     };
   } catch {
@@ -250,6 +301,8 @@ export async function fetchStorefrontData() {
       categories: PRIMARY_CATEGORIES,
       products: DEFAULT_PRODUCTS,
       navMenu: DEFAULT_NAV_MENU,
+      sliderData: DEFAULT_SLIDER_DATA,
+      pagesMedia: {},
       source: 'local',
     };
   }

@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { CheckCircle2, MessageCircle, Package, Search, Truck } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
-import { BotanicalCorner, SectionHeading } from '../components/BrandOrnament';
+import { PageBanner } from '../components/BrandOrnament';
 import { useStore } from '../hooks/useStore';
 import { formatPKR } from '../data/catalog';
 import { SAMPLE_TRACKABLE_ORDERS, STORE_CONTACT } from '../data/editorial';
@@ -17,7 +17,7 @@ const TRACK_STEPS = [
 ];
 
 export function TrackOrderPage() {
-  const { orders } = useStore();
+  const { orders, getPageMedia } = useStore();
   const [searchParams] = useSearchParams();
   const initialQuery = searchParams.get('order') || '';
 
@@ -96,16 +96,11 @@ export function TrackOrderPage() {
     <div className="flex flex-col min-h-screen bg-white">
       <Navbar />
       <main className="flex-1">
-        <section className="relative overflow-hidden bg-ivory border-b border-stone-border py-10">
-          <BotanicalCorner position="top-left" />
-          <BotanicalCorner position="top-right" />
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 text-center">
-            <SectionHeading
-              title="Track Your Order"
-              subtitle="Enter your order number to follow live dispatch progress across Pakistan"
-            />
-          </div>
-        </section>
+        <PageBanner
+          pageMedia={getPageMedia('track-order')}
+          title="Track Your Order"
+          subtitle="Enter your order number to follow live dispatch progress across Pakistan"
+        />
 
         <section className="py-12">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-8">

@@ -7,7 +7,8 @@ import { useStore } from '../hooks/useStore';
 import { STORE_CONTACT } from '../data/editorial';
 
 export function LoginPage() {
-  const { loginUser, registerUser } = useStore();
+  const { loginUser, registerUser, getPageMedia } = useStore();
+  const loginMedia = getPageMedia('login');
   const navigate = useNavigate();
   const [mode, setMode] = useState('login'); // 'login' | 'register'
   const [name, setName] = useState('');
@@ -36,7 +37,7 @@ export function LoginPage() {
             {/* Left Portrait Showcase */}
             <div className="md:col-span-5 bg-navy-950 relative min-h-[260px]">
               <img
-                src="/images/products/aneelas-5b-dhanak-maroon.jpg"
+                src={loginMedia?.sectionImage || loginMedia?.desktopBanner || '/images/products/aneelas-5b-dhanak-maroon.jpg'}
                 alt="JT Collections"
                 className="w-full h-full object-cover object-top"
               />
@@ -152,7 +153,8 @@ export function LoginPage() {
 }
 
 export function ForgotPasswordPage() {
-  const { showToast } = useStore();
+  const { showToast, getPageMedia } = useStore();
+  const forgotMedia = getPageMedia('forgot-password');
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
 
@@ -173,7 +175,7 @@ export function ForgotPasswordPage() {
           <div className="bg-white border border-stone-border rounded-2xl overflow-hidden shadow-lg grid grid-cols-1 md:grid-cols-12">
             <div className="md:col-span-5 bg-navy-950 relative min-h-[260px]">
               <img
-                src="/images/products/d-6739-khaddar-olive-gold.jpg"
+                src={forgotMedia?.sectionImage || forgotMedia?.desktopBanner || '/images/products/d-6739-khaddar-olive-gold.jpg'}
                 alt="JT Collections Khaddar"
                 className="w-full h-full object-cover object-top"
               />

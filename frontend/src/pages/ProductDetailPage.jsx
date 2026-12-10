@@ -2,15 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   Check,
-  ChevronLeft,
-  ChevronRight,
-  Film,
-  Heart,
-  Maximize2,
   MessageCircle,
   Minus,
   Pencil,
-  PlayCircle,
   Plus,
   RefreshCw,
   ShieldCheck,
@@ -18,11 +12,11 @@ import {
   Star,
   Trash2,
   Truck,
-  X,
 } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { ProductCard } from '../components/ProductCard';
+import { ProductGallery } from '../components/ProductGallery';
 import { useStore } from '../hooks/useStore';
 import { formatPKR, getProductVideoUrl } from '../data/catalog';
 import { STORE_CONTACT } from '../data/editorial';
@@ -72,13 +66,21 @@ export function ProductDetailPage() {
   const safeColors =
     Array.isArray(product.colors) && product.colors.length > 0 ? product.colors : ['As Shown'];
   const cutOptions = ['Unstitched (Standard Cut)', 'Unstitched + Loose Fabric'];
+  const productVideos = useMemo(() => {
+    if (Array.isArray(product.video_gallery) && product.video_gallery.length > 0) {
+      return product.video_gallery.map((v) => ({
+        title: v.title || 'Runway Video',
+        mp4: v.mp4 || v.mp4_url || videoUrl,
+        webm: v.webm || v.webm_url || '',
+        poster: v.poster || safeImages[0],
+      }));
+    }
+    return [{ title: 'Runway Video', mp4: videoUrl, webm: '', poster: safeImages[0] }];
+  }, [product.video_gallery, videoUrl, safeImages]);
 
-  const [mediaMode, setMediaMode] = useState('image');
-  const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [selectedColor, setSelectedColor] = useState(safeColors[0]);
   const [selectedCut, setSelectedCut] = useState(cutOptions[0]);
   const [quantity, setQuantity] = useState(1);
-  const [zoomOpen, setZoomOpen] = useState(false);
   const [activeInfoTab, setActiveInfoTab] = useState('description'); // 'description' | 'reviews' | 'shipping'
 
   const [revAuthor, setRevAuthor] = useState('');
@@ -96,8 +98,6 @@ export function ProductDetailPage() {
       : 0;
 
   useEffect(() => {
-    setMediaMode('image');
-    setActiveImageIdx(0);
     setSelectedColor((Array.isArray(product.colors) && product.colors[0]) || 'As Shown');
     setQuantity(1);
     setEditingReviewId(null);
@@ -143,145 +143,16 @@ export function ProductDetailPage() {
             <span className="text-navy-950 font-semibold">{product.code}</span>
           </nav>
 
-          {/* Main Product Split: Left Vertical Thumbnails + Portrait Gallery | Right Purchase Panel */}
+          {/* Main Product Split: Left Reusable ProductGallery + Video | Right Purchase Panel */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-            {/* Gallery Column */}
-            <div className="lg:col-span-6 flex flex-col-reverse sm:flex-row gap-3">
-              {/* Thumbnail Strip */}
-              <div className="flex sm:flex-col gap-2.5 shrink-0 sm:w-20 overflow-x-auto sm:overflow-visible">
-                {safeImages.map((img, idx) => (
-                  <button
-                    key={img + idx}
-                    type="button"
-                    onClick={() => {
-                      setMediaMode('image');
-                      setActiveImageIdx(idx);
-                    }}
-                    className={`w-16 h-20 sm:w-20 sm:h-24 rounded-xl overflow-hidden border-2 bg-white p-1 shrink-0 cursor-pointer transition-all ${
-                      mediaMode === 'image' && activeImageIdx === idx
-                        ? 'border-gold-500 ring-2 ring-gold-300/60'
-                        : 'border-stone-border opacity-80 hover:opacity-100'
-                    }`}
-                  >
-                    <img src={img} alt="" className="w-full h-full object-contain" />
-                  </button>
-                ))}
-
-                <button
-                  type="button"
-                  onClick={() => setMediaMode('video')}
-                  className={`w-16 h-20 sm:w-20 sm:h-24 rounded-xl overflow-hidden border-2 bg-navy-950 text-white p-1.5 shrink-0 flex flex-col items-center justify-center gap-1 cursor-pointer transition-all ${
-                    mediaMode === 'video'
-                      ? 'border-gold-500 ring-2 ring-gold-300'
-                      : 'border-stone-border opacity-90 hover:opacity-100'
-                  }`}
-                >
-                  <Film size={18} className="text-gold-400" />
-                  <span className="text-[9.5px] font-bold uppercase tracking-wider text-center leading-tight">
-                    Video
-                  </span>
-                </button>
-              </div>
-
-              {/* Large Main Media Box */}
-              <div className="flex-1 relative aspect-[3/4] rounded-2xl overflow-hidden border border-stone-border bg-white p-2">
-                {mediaMode === 'video' ? (
-                  <video
-                    key={videoUrl}
-                    src={videoUrl}
-                    poster={safeImages[activeImageIdx] || safeImages[0]}
-                    controls
-                    autoPlay
-                    playsInline
-                    preload="auto"
-                    className="w-full h-full object-contain bg-navy-950 rounded-xl"
-                  />
-                ) : (
-                  <>
-                    <img
-                      src={safeImages[activeImageIdx] || safeImages[0]}
-                      alt={`${product.code} — ${product.name}`}
-                      onClick={() => setZoomOpen(true)}
-                      className="w-full h-full object-contain cursor-zoom-in"
-                    />
-                    {safeImages.length > 1 && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveImageIdx((i) => (i - 1 + safeImages.length) % safeImages.length);
-                          }}
-                          aria-label="Previous product image"
-                          className="absolute left-3 top-1/2 -translate-y-1/2 bg-white/95 hover:bg-navy-950 hover:text-white border border-stone-border rounded-full p-2 shadow-md transition-colors cursor-pointer"
-                        >
-                          <ChevronLeft size={18} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveImageIdx((i) => (i + 1) % safeImages.length);
-                          }}
-                          aria-label="Next product image"
-                          className="absolute right-3 top-1/2 -translate-y-1/2 bg-white/95 hover:bg-navy-950 hover:text-white border border-stone-border rounded-full p-2 shadow-md transition-colors cursor-pointer"
-                        >
-                          <ChevronRight size={18} />
-                        </button>
-                      </>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setZoomOpen(true)}
-                      aria-label="Zoom product image"
-                      className="absolute bottom-4 right-4 bg-white/95 hover:bg-navy-950 hover:text-white border border-stone-border rounded-full p-2.5 shadow-md transition-colors cursor-pointer"
-                    >
-                      <Maximize2 size={16} />
-                    </button>
-                  </>
-                )}
-
-                {/* Top Media Switcher Pills */}
-                <div className="absolute top-4 left-4 flex items-center gap-1.5 bg-white/95 backdrop-blur-sm border border-stone-border rounded-full p-1 shadow-xs">
-                  <button
-                    type="button"
-                    onClick={() => setMediaMode('image')}
-                    className={`px-3 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
-                      mediaMode === 'image'
-                        ? 'bg-navy-950 text-white'
-                        : 'text-slate-700 hover:text-navy-950'
-                    }`}
-                  >
-                    Photos ({safeImages.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setMediaMode('video')}
-                    className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
-                      mediaMode === 'video'
-                        ? 'bg-navy-950 text-white'
-                        : 'text-slate-700 hover:text-navy-950'
-                    }`}
-                  >
-                    <PlayCircle size={13} /> Video
-                  </button>
-                </div>
-
-                {/* Top-right Wishlist Heart */}
-                <button
-                  type="button"
-                  onClick={() => toggleWishlist(product)}
-                  aria-label={wishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
-                  className={`absolute top-4 right-4 w-9 h-9 rounded-full border shadow-xs flex items-center justify-center cursor-pointer transition-colors ${
-                    wishlisted
-                      ? 'bg-red-50 border-red-200 text-red-600'
-                      : 'bg-white/95 border-stone-border text-slate-600 hover:text-red-500'
-                  }`}
-                >
-                  <Heart size={16} className={wishlisted ? 'fill-red-500 text-red-500' : ''} />
-                </button>
-              </div>
-            </div>
+            <ProductGallery
+              key={product.slug}
+              product={product}
+              images={safeImages}
+              videos={productVideos}
+              wishlisted={wishlisted}
+              onToggleWishlist={() => toggleWishlist(product)}
+            />
 
             {/* Right Purchase Details Panel */}
             <div className="lg:col-span-6">
@@ -827,54 +698,6 @@ export function ProductDetailPage() {
           )}
         </div>
       </main>
-
-      {zoomOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-navy-950/90 flex items-center justify-center p-4"
-          onClick={() => setZoomOpen(false)}
-        >
-          <button
-            type="button"
-            onClick={() => setZoomOpen(false)}
-            aria-label="Close zoom"
-            className="absolute top-5 right-5 bg-white text-navy-950 p-2.5 rounded-full shadow-lg cursor-pointer"
-          >
-            <X size={20} />
-          </button>
-          {safeImages.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setActiveImageIdx((i) => (i - 1 + safeImages.length) % safeImages.length);
-                }}
-                aria-label="Previous image"
-                className="absolute left-4 sm:left-8 bg-white/95 text-navy-950 p-3 rounded-full shadow-lg cursor-pointer"
-              >
-                <ChevronLeft size={22} />
-              </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setActiveImageIdx((i) => (i + 1) % safeImages.length);
-                }}
-                aria-label="Next image"
-                className="absolute right-4 sm:right-8 bg-white/95 text-navy-950 p-3 rounded-full shadow-lg cursor-pointer"
-              >
-                <ChevronRight size={22} />
-              </button>
-            </>
-          )}
-          <img
-            src={safeImages[activeImageIdx] || safeImages[0]}
-            alt={product.name}
-            className="max-h-[90vh] max-w-full rounded-xl object-contain bg-white"
-            onClick={(e) => e.stopPropagation()}
-          />
-        </div>
-      )}
 
       <Footer />
     </div>

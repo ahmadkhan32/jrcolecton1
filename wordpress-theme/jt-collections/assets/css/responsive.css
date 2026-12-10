@@ -3,6 +3,10 @@
    ========================================================================== */
 
 @media (max-width: 1200px) {
+	.jt-menubar-flex {
+		grid-template-columns: minmax(96px, 1fr) auto minmax(96px, 1fr);
+		gap: 8px;
+	}
 	.jt-nav-link {
 		padding: 11px 10px;
 		font-size: 12.5px;

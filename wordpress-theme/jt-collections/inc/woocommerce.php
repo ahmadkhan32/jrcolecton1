@@ -204,9 +204,24 @@ function jt_normalize_wc_product( $product ) {
 	$pieces     = $product->get_meta( '_jt_pieces' ) ? $product->get_meta( '_jt_pieces' ) : ( $product->get_attribute( 'pieces' ) ? $product->get_attribute( 'pieces' ) : '3-Piece Unstitched' );
 	$collection = $product->get_meta( '_jt_collection' ) ? $product->get_meta( '_jt_collection' ) : $cat_name . ' Unstitched Collection';
 	$video_url  = $product->get_meta( '_jt_video_url' ) ? $product->get_meta( '_jt_video_url' ) : ( JT_THEME_URI . '/assets/videos/jt-fashion-showcase.mp4' );
+	$video_list = function_exists( 'jt_get_product_videos_array' )
+		? jt_get_product_videos_array( $product->get_id(), $video_url, $image_urls[0] ?? '' )
+		: array(
+			array(
+				'title'     => 'Product Showcase',
+				'mp4'       => $video_url,
+				'webm'      => '',
+				'poster'    => $image_urls[0] ?? '',
+				'sortOrder' => 1,
+			),
+		);
+	if ( ! empty( $video_list[0]['mp4'] ) ) {
+		$video_url = $video_list[0]['mp4'];
+	}
 	$care       = $product->get_meta( '_jt_care_instructions' ) ? $product->get_meta( '_jt_care_instructions' ) : 'Do not use bleach. Wash colored fabric separately from white. Iron at moderate temperature. Soak unstitched fabric in lukewarm water for 2 hours before stitching.';
 	$regular    = $product->get_regular_price();
 	$active     = $product->get_price();
+	$short_desc = wp_strip_all_tags( $product->get_short_description() );
 
 	return array(
 		'id'                 => $product->get_id(),
@@ -218,7 +233,8 @@ function jt_normalize_wc_product( $product ) {
 		'collection'         => $collection,
 		'pieces'             => $pieces,
 		'fabric'             => $fabric,
-		'description'        => wp_strip_all_tags( $product->get_short_description() ? $product->get_short_description() : $product->get_description() ),
+		'short_description'  => $short_desc,
+		'description'        => wp_strip_all_tags( $product->get_description() ? $product->get_description() : $short_desc ),
 		'price'              => '' !== $active ? (float) $active : null,
 		'regular_price'      => ( '' !== $regular && (float) $regular > (float) $active ) ? (float) $regular : null,
 		'currency'           => get_woocommerce_currency(),
@@ -235,6 +251,7 @@ function jt_normalize_wc_product( $product ) {
 		'in_stock'           => ( '' !== $active ) && $product->is_in_stock(),
 		'image_urls'         => $image_urls,
 		'video_url'          => $video_url,
+		'video_gallery'      => $video_list,
 		'reviews'            => jt_get_product_reviews_list( $product->get_id() ),
 		'product_url'        => get_permalink( $product->get_id() ),
 		'is_featured'        => $product->is_featured(),

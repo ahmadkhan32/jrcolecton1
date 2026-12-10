@@ -2,24 +2,22 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Headphones,
-  MessageCircle,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
   Star,
   Truck,
 } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
+import { HeroSlider } from '../components/HeroSlider';
 import { CategoryCard } from '../components/CategoryCard';
 import { ProductCard } from '../components/ProductCard';
 import { BotanicalCorner, SectionHeading } from '../components/BrandOrnament';
 import { useStore } from '../hooks/useStore';
-import { HERO_BANNER_IMAGE } from '../data/catalog';
 import { HOME_TESTIMONIALS, STORE_CONTACT } from '../data/editorial';
 
 export function HomePage() {
-  const { categories, products } = useStore();
+  const { categories, products, sliderData } = useStore();
   const featured = products.filter((p) => p.is_featured).slice(0, 8);
 
   return (
@@ -27,67 +25,12 @@ export function HomePage() {
       <Navbar />
 
       <main className="flex-1">
-        {/* HERO BANNER — Navy #071F35 + Gold #C99A45 + Editorial Portrait */}
-        <section className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-[#0A2642] to-[#0E3254] text-white py-12 sm:py-16 lg:py-20">
-          <BotanicalCorner position="bottom-left" dark />
-
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7">
-              <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-gold-400 mb-3">
-                <Sparkles size={13} /> JT Collections &mdash; Your Identity, Our Design
-              </span>
-              <h1 className="font-display text-4xl sm:text-6xl font-bold leading-[1.06] mb-5 text-white">
-                Winter Elegance,
-                <br />
-                <span className="text-gold-300">Woven for You</span>
-              </h1>
-              <p className="text-base sm:text-lg text-slate-200/90 leading-relaxed max-w-xl mb-8">
-                Authentic unstitched 2-piece &amp; 3-piece embroidered suits across Dhanak, Khaddar,
-                Linen, and Digital Karandi &mdash; crafted for bespoke tailoring across Pakistan.
-              </p>
-
-              <div className="flex flex-wrap gap-3 mb-7">
-                <Link
-                  to="/shop/"
-                  className="inline-flex items-center gap-2 bg-gold-500 hover:bg-gold-600 text-white px-7 py-3.5 rounded-lg text-sm font-bold tracking-wide transition-colors shadow-lg"
-                >
-                  Shop Winter Collection ({products.length}) <ArrowRight size={16} />
-                </Link>
-                <a
-                  href={STORE_CONTACT.whatsappUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-gold-400/50 text-white px-6 py-3.5 rounded-lg text-sm font-semibold transition-colors"
-                >
-                  <MessageCircle size={16} className="text-gold-400" />
-                  WhatsApp {STORE_CONTACT.phone}
-                </a>
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                {categories.map((cat) => (
-                  <Link
-                    key={cat.slug}
-                    to={cat.category_url}
-                    className="px-4 py-1.5 rounded-full bg-white/10 hover:bg-gold-500 border border-white/20 hover:border-gold-500 text-xs font-semibold text-slate-100 hover:text-navy-950 transition-colors"
-                  >
-                    {cat.name} ({cat.product_count})
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 flex justify-center">
-              <div className="w-full max-w-md rounded-2xl overflow-hidden border-2 border-gold-500/50 shadow-2xl bg-navy-900">
-                <img
-                  src={HERO_BANNER_IMAGE}
-                  alt="JT Collections — Exclusive Embroidered Unstitched Collection 2026"
-                  className="w-full h-auto object-contain"
-                />
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* UNIFIED WORDPRESS-MANAGED HERO SLIDER (Images & Muted Autoplay Videos) */}
+        <HeroSlider
+          sliderData={sliderData}
+          categories={categories}
+          productCount={products.length}
+        />
 
         {/* SHOP BY FABRIC — Ivory Botanical Showcase */}
         <section className="relative overflow-hidden py-14 sm:py-16 bg-ivory border-y border-stone-border">

@@ -2,29 +2,25 @@ import { Link } from 'react-router-dom';
 import { Check, MessageCircle } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
-import { BotanicalCorner, SectionHeading } from '../components/BrandOrnament';
+import { PageBanner, SectionHeading } from '../components/BrandOrnament';
 import { HERO_BANNER_IMAGE } from '../data/catalog';
 import { STORE_CONTACT } from '../data/editorial';
 import { useStore } from '../hooks/useStore';
 
 export function AboutPage() {
-  const { categories } = useStore();
+  const { categories, getPageMedia } = useStore();
+  const pageMedia = getPageMedia('about-us');
 
   return (
     <div className="flex flex-col min-h-screen bg-white">
       <Navbar />
       <main className="flex-1">
-        <section className="relative overflow-hidden bg-ivory border-b border-stone-border py-10">
-          <BotanicalCorner position="top-left" />
-          <BotanicalCorner position="top-right" />
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 text-center">
-            <SectionHeading
-              kicker="Our Story"
-              title="About Us"
-              subtitle="JT Collections — Your Identity, Our Design"
-            />
-          </div>
-        </section>
+        <PageBanner
+          pageMedia={pageMedia}
+          kicker="Our Story"
+          title="About Us"
+          subtitle="JT Collections — Your Identity, Our Design"
+        />
 
         <section className="py-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-14">
@@ -79,7 +75,7 @@ export function AboutPage() {
 
               <div className="lg:col-span-5">
                 <img
-                  src={HERO_BANNER_IMAGE}
+                  src={pageMedia?.sectionImage || HERO_BANNER_IMAGE}
                   alt="JT Collections Portrait Showcase"
                   className="w-full rounded-2xl border-2 border-gold-400/60 shadow-lg object-cover"
                 />

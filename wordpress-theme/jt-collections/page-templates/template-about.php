@@ -10,17 +10,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 get_header();
-$phone     = get_theme_mod( 'jt_contact_phone', '+92 334 8829157' );
-$wa_digits = preg_replace( '/\D+/', '', $phone );
-$cats      = jt_get_primary_categories();
+$phone        = get_theme_mod( 'jt_contact_phone', '+92 334 8829157' );
+$wa_digits    = preg_replace( '/\D+/', '', $phone );
+$cats         = jt_get_primary_categories();
+$page_media   = function_exists( 'jt_get_page_media_config' ) ? jt_get_page_media_config( 'about-us' ) : array();
+$banner_style = function_exists( 'jt_get_page_banner_style' ) ? jt_get_page_banner_style( $page_media ) : '';
+$about_img    = ! empty( $page_media['sectionImage'] ) ? $page_media['sectionImage'] : ( JT_THEME_URI . '/assets/images/products/jt-hero-exclusive-collection.jpg' );
 ?>
-<section class="jt-page-hero jt-has-corners">
+<section class="jt-page-hero jt-has-corners" style="<?php echo esc_attr( $banner_style ); ?>">
 	<?php echo jt_botanical_corner_svg( 'top-left', false ); ?>
 	<?php echo jt_botanical_corner_svg( 'top-right', false ); ?>
 	<div class="jt-container jt-rel-z" style="text-align:center;">
 		<span class="jt-section-kicker">Our Story</span>
-		<h1 class="jt-page-title">About Us</h1>
-		<p class="jt-page-subtitle" style="margin:0 auto;">JT Collections &mdash; Your Identity, Our Design</p>
+		<h1 class="jt-page-title"><?php echo esc_html( ! empty( $page_media['sectionHeading'] ) ? $page_media['sectionHeading'] : 'About Us' ); ?></h1>
+		<p class="jt-page-subtitle" style="margin:0 auto;"><?php echo esc_html( ! empty( $page_media['description'] ) ? $page_media['description'] : 'JT Collections — Your Identity, Our Design' ); ?></p>
 	</div>
 </section>
 
@@ -47,7 +50,7 @@ $cats      = jt_get_primary_categories();
 			</div>
 
 			<div class="jt-about-visual">
-				<img src="<?php echo esc_url( JT_THEME_URI . '/assets/images/products/jt-hero-exclusive-collection.jpg' ); ?>" alt="JT Collections Exclusive" />
+				<img src="<?php echo esc_url( $about_img ); ?>" alt="JT Collections Exclusive" />
 			</div>
 		</div>
 

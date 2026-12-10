@@ -2,28 +2,23 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
-import { BotanicalCorner, SectionHeading } from '../components/BrandOrnament';
+import { PageBanner } from '../components/BrandOrnament';
 import { useStore } from '../hooks/useStore';
 import { formatPKR } from '../data/catalog';
 
 export function CartPage() {
-  const { cart, cartSubtotal, updateQuantity, removeFromCart, clearCart } = useStore();
+  const { cart, cartSubtotal, updateQuantity, removeFromCart, clearCart, getPageMedia } = useStore();
   const shipping = cartSubtotal >= 5000 || cartSubtotal === 0 ? 0 : 250;
 
   return (
     <div className="flex flex-col min-h-screen bg-white">
       <Navbar />
       <main className="flex-1">
-        <section className="relative overflow-hidden bg-ivory border-b border-stone-border py-10">
-          <BotanicalCorner position="top-left" />
-          <BotanicalCorner position="top-right" />
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 text-center">
-            <SectionHeading
-              title="Your Cart"
-              subtitle="Review your selected unstitched suits before Cash on Delivery checkout"
-            />
-          </div>
-        </section>
+        <PageBanner
+          pageMedia={getPageMedia('cart')}
+          title="Your Cart"
+          subtitle="Review your selected unstitched suits before Cash on Delivery checkout"
+        />
 
         <section className="py-10 sm:py-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">

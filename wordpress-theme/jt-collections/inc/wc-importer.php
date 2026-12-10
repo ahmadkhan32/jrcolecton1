@@ -161,6 +161,9 @@ function jt_render_product_specs_metabox( $post ) {
 		echo '</tr>';
 	}
 	echo '</tbody></table>';
+	if ( function_exists( 'jt_render_product_video_gallery_ui' ) ) {
+		jt_render_product_video_gallery_ui( $post->ID );
+	}
 	?>
 	<script>
 	(function($){

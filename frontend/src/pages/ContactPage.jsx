@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
-import { BotanicalCorner, SectionHeading } from '../components/BrandOrnament';
+import { PageBanner } from '../components/BrandOrnament';
 import { useStore } from '../hooks/useStore';
 import { STORE_CONTACT } from '../data/editorial';
 import { submitContactInquiry } from '../services/catalogService';
 
 export function ContactPage() {
-  const { showToast } = useStore();
+  const { showToast, getPageMedia } = useStore();
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [name, setName] = useState('');
@@ -35,17 +35,12 @@ export function ContactPage() {
     <div className="flex flex-col min-h-screen bg-white">
       <Navbar />
       <main className="flex-1">
-        <section className="relative overflow-hidden bg-ivory border-b border-stone-border py-10">
-          <BotanicalCorner position="top-left" />
-          <BotanicalCorner position="top-right" />
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 text-center">
-            <SectionHeading
-              kicker="We Are Here To Help"
-              title="Contact Us"
-              subtitle="Order unstitched Dhanak, Khaddar, Linen & Karandi suits directly via WhatsApp or message our team below."
-            />
-          </div>
-        </section>
+        <PageBanner
+          pageMedia={getPageMedia('contact')}
+          kicker="We Are Here To Help"
+          title="Contact Us"
+          subtitle="Order unstitched Dhanak, Khaddar, Linen & Karandi suits directly via WhatsApp or message our team below."
+        />
 
         <section className="py-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

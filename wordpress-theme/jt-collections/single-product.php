@@ -55,6 +55,14 @@ if ( ! $product_data ) {
 
 $gallery    = ! empty( $product_data['image_urls'] ) ? $product_data['image_urls'] : array( JT_THEME_URI . '/assets/images/products/ap-1512-dhanak-ivory-blue.jpg' );
 $video_url  = ! empty( $product_data['video_url'] ) ? $product_data['video_url'] : ( JT_THEME_URI . '/assets/videos/jt-fashion-showcase.mp4' );
+$video_list = ! empty( $product_data['video_gallery'] ) ? $product_data['video_gallery'] : array(
+	array(
+		'title'  => 'Video',
+		'mp4'    => $video_url,
+		'webm'   => '',
+		'poster' => $gallery[0],
+	),
+);
 $reviews    = ! empty( $product_data['reviews'] ) ? $product_data['reviews'] : jt_get_starter_reviews();
 $colors     = ! empty( $product_data['colors'] ) ? $product_data['colors'] : array( 'As Shown' );
 $specs_list = ! empty( $product_data['fabric_specs'] ) ? $product_data['fabric_specs'] : array( $product_data['pieces'], $product_data['fabric'], 'Custom Tailoring Ready' );
@@ -108,10 +116,19 @@ $related = array_values(
 						</button>
 					<?php endforeach; ?>
 
-					<button type="button" class="jt-thumb-btn jt-video-thumb-btn" data-media-mode="video">
-						<span class="jt-video-play-icon">&#9654;</span>
-						<span>Video</span>
-					</button>
+					<?php foreach ( $video_list as $vidx => $vitem ) : ?>
+						<button
+							type="button"
+							class="jt-thumb-btn jt-video-thumb-btn"
+							data-media-mode="video"
+							data-video-mp4="<?php echo esc_url( $vitem['mp4'] ?? $video_url ); ?>"
+							data-video-webm="<?php echo esc_url( $vitem['webm'] ?? '' ); ?>"
+							data-video-poster="<?php echo esc_url( ! empty( $vitem['poster'] ) ? $vitem['poster'] : $gallery[0] ); ?>"
+						>
+							<span class="jt-video-play-icon">&#9654;</span>
+							<span><?php echo 0 === $vidx ? 'Video' : esc_html( 'Video ' . ( $vidx + 1 ) ); ?></span>
+						</button>
+					<?php endforeach; ?>
 				</div>
 
 				<div class="jt-gallery-main jt-portrait-contain">
@@ -119,8 +136,15 @@ $related = array_values(
 						<button type="button" class="jt-media-tab is-active" data-media-mode="image">
 							Photos (<?php echo esc_html( count( $gallery ) ); ?>)
 						</button>
-						<button type="button" class="jt-media-tab" data-media-mode="video">
-							&#9654; Video
+						<button
+							type="button"
+							class="jt-media-tab"
+							data-media-mode="video"
+							data-video-mp4="<?php echo esc_url( $video_list[0]['mp4'] ?? $video_url ); ?>"
+							data-video-webm="<?php echo esc_url( $video_list[0]['webm'] ?? '' ); ?>"
+							data-video-poster="<?php echo esc_url( ! empty( $video_list[0]['poster'] ) ? $video_list[0]['poster'] : $gallery[0] ); ?>"
+						>
+							&#9654; Videos (<?php echo esc_html( count( $video_list ) ); ?>)
 						</button>
 					</div>
 
@@ -157,9 +181,10 @@ $related = array_values(
 					<div id="jt-main-video-wrap" class="jt-video-wrap" hidden>
 						<video
 							id="jt-main-product-video"
-							src="<?php echo esc_url( $video_url ); ?>"
-							poster="<?php echo esc_url( $gallery[0] ); ?>"
+							src="<?php echo esc_url( $video_list[0]['mp4'] ?? $video_url ); ?>"
+							poster="<?php echo esc_url( ! empty( $video_list[0]['poster'] ) ? $video_list[0]['poster'] : $gallery[0] ); ?>"
 							controls
+							muted
 							playsinline
 							preload="metadata"
 						></video>

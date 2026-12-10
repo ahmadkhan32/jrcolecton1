@@ -2,27 +2,22 @@ import { Link } from 'react-router-dom';
 import { Heart, ShoppingBag, Trash2 } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
-import { BotanicalCorner, SectionHeading } from '../components/BrandOrnament';
+import { PageBanner } from '../components/BrandOrnament';
 import { useStore } from '../hooks/useStore';
 import { formatPKR } from '../data/catalog';
 
 export function WishlistPage() {
-  const { wishlistProducts, toggleWishlist, addToCart } = useStore();
+  const { wishlistProducts, toggleWishlist, addToCart, getPageMedia } = useStore();
 
   return (
     <div className="flex flex-col min-h-screen bg-white">
       <Navbar />
       <main className="flex-1">
-        <section className="relative overflow-hidden bg-ivory border-b border-stone-border py-10">
-          <BotanicalCorner position="top-left" />
-          <BotanicalCorner position="top-right" />
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 text-center">
-            <SectionHeading
-              title="My Wishlist"
-              subtitle="Save your favorite unstitched Dhanak, Khaddar, Linen & Karandi suits"
-            />
-          </div>
-        </section>
+        <PageBanner
+          pageMedia={getPageMedia('wishlist')}
+          title="My Wishlist"
+          subtitle="Save your favorite unstitched Dhanak, Khaddar, Linen & Karandi suits"
+        />
 
         <section className="py-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">

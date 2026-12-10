@@ -53,8 +53,13 @@ if ( 'price' === $sort_by ) {
 } elseif ( 'price-desc' === $sort_by ) {
 	usort( $products, function ( $a, $b ) { return ( $b['price'] ?? 0 ) <=> ( $a['price'] ?? 0 ); } );
 }
+
+$page_media    = function_exists( 'jt_get_page_media_config' ) ? jt_get_page_media_config( 'shop' ) : array();
+$banner_style  = function_exists( 'jt_get_page_banner_style' ) ? jt_get_page_banner_style( $page_media ) : '';
+$banner_title  = ! empty( $page_media['sectionHeading'] ) ? $page_media['sectionHeading'] : 'Our Collections';
+$banner_desc   = ! empty( $page_media['description'] ) ? $page_media['description'] : ( 'Discover all ' . count( $products ) . ' unstitched Dhanak, Khaddar, Linen & Karandi styles.' );
 ?>
-<section class="jt-navy-banner jt-has-corners">
+<section class="jt-navy-banner jt-has-corners" style="<?php echo esc_attr( $banner_style ); ?>">
 	<?php echo jt_botanical_corner_svg( 'top-left', true ); ?>
 	<?php echo jt_botanical_corner_svg( 'top-right', true ); ?>
 	<div class="jt-container jt-rel-z" style="text-align:center;">
@@ -63,9 +68,9 @@ if ( 'price' === $sort_by ) {
 			<span>/</span>
 			<span style="color:var(--jt-gold);font-weight:700;">Shop</span>
 		</nav>
-		<h1 class="jt-page-title" style="color:#fff;">Our Collections</h1>
+		<h1 class="jt-page-title" style="color:#fff;"><?php echo esc_html( $banner_title ); ?></h1>
 		<p class="jt-page-subtitle" style="color:rgba(255,255,255,0.8);margin:0 auto;">
-			Discover all <?php echo esc_html( count( $products ) ); ?> unstitched Dhanak, Khaddar, Linen &amp; Karandi styles.
+			<?php echo esc_html( $banner_desc ); ?>
 		</p>
 	</div>
 </section>

@@ -2,25 +2,22 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Calendar, Clock } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
-import { BotanicalCorner, SectionHeading } from '../components/BrandOrnament';
+import { PageBanner } from '../components/BrandOrnament';
 import { BLOG_POSTS } from '../data/editorial';
+import { useStore } from '../hooks/useStore';
 
 export function BlogPage() {
+  const { getPageMedia } = useStore();
   return (
     <div className="flex flex-col min-h-screen bg-white">
       <Navbar />
       <main className="flex-1">
-        <section className="relative overflow-hidden bg-ivory border-b border-stone-border py-10">
-          <BotanicalCorner position="top-left" />
-          <BotanicalCorner position="top-right" />
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 text-center">
-            <SectionHeading
-              kicker="Fashion Tips & Latest Trends"
-              title="Our Blog"
-              subtitle="Care guides, seasonal styling inspiration, and fabric spotlights for JT Collections"
-            />
-          </div>
-        </section>
+        <PageBanner
+          pageMedia={getPageMedia('blog')}
+          kicker="Fashion Tips & Latest Trends"
+          title="Our Blog"
+          subtitle="Care guides, seasonal styling inspiration, and fabric spotlights for JT Collections"
+        />
 
         <section className="py-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-7">

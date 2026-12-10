@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
-import { BotanicalCorner, SectionHeading } from '../components/BrandOrnament';
+import { PageBanner } from '../components/BrandOrnament';
 import { useStore } from '../hooks/useStore';
 import { formatPKR } from '../data/catalog';
 import { STORE_CONTACT } from '../data/editorial';
@@ -14,7 +14,7 @@ import {
 } from '../data/pakistanLocations';
 
 export function CheckoutPage() {
-  const { cart, cartSubtotal, placeOrder, accountState } = useStore();
+  const { cart, cartSubtotal, placeOrder, accountState, getPageMedia } = useStore();
   const [customerName, setCustomerName] = useState(
     accountState.isSignedIn ? accountState.user.name : ''
   );
@@ -69,16 +69,11 @@ export function CheckoutPage() {
     <div className="flex flex-col min-h-screen bg-white">
       <Navbar />
       <main className="flex-1">
-        <section className="relative overflow-hidden bg-ivory border-b border-stone-border py-10">
-          <BotanicalCorner position="top-left" />
-          <BotanicalCorner position="top-right" />
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 text-center">
-            <SectionHeading
-              title="Checkout"
-              subtitle="Complete your order securely with nationwide Cash on Delivery"
-            />
-          </div>
-        </section>
+        <PageBanner
+          pageMedia={getPageMedia('checkout')}
+          title="Checkout"
+          subtitle="Complete your order securely with nationwide Cash on Delivery"
+        />
 
         <section className="py-10 sm:py-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">

@@ -201,7 +201,7 @@
 		if (videoThumb) videoThumb.classList.remove('is-active');
 	}
 
-	function setProductMediaMode(mode, imgSrc, idx) {
+	function setProductMediaMode(mode, imgSrc, idx, videoMeta) {
 		if (mode === 'video') {
 			if (mainImg) mainImg.hidden = true;
 			if (zoomBtn) zoomBtn.hidden = true;
@@ -209,11 +209,22 @@
 			if (galleryNext) galleryNext.hidden = true;
 			if (mainVideoWrap) mainVideoWrap.hidden = false;
 			document.querySelectorAll('.jt-thumb-btn').forEach((b) => b.classList.remove('is-active'));
-			const videoThumb = document.querySelector('.jt-video-thumb-btn');
-			if (videoThumb) videoThumb.classList.add('is-active');
+			if (videoMeta && videoMeta.btn) {
+				videoMeta.btn.classList.add('is-active');
+			} else {
+				const videoThumb = document.querySelector('.jt-video-thumb-btn');
+				if (videoThumb) videoThumb.classList.add('is-active');
+			}
 			if (mainVideo) {
+				const nextMp4 = videoMeta && (videoMeta.mp4 || videoMeta.webm);
+				if (nextMp4 && mainVideo.getAttribute('src') !== nextMp4) {
+					mainVideo.setAttribute('src', nextMp4);
+					if (videoMeta.poster) mainVideo.setAttribute('poster', videoMeta.poster);
+					mainVideo.load();
+				}
+				mainVideo.muted = true;
 				mainVideo.currentTime = 0;
-				mainVideo.play().catch(() => {});
+				mainVideo.play().catch(() => { });
 			}
 		} else {
 			if (mainVideo) mainVideo.pause();
@@ -260,7 +271,16 @@
 
 	document.querySelectorAll('.jt-media-tab').forEach((tab) => {
 		tab.addEventListener('click', function () {
-			setProductMediaMode(this.getAttribute('data-media-mode') || 'image');
+			const mode = this.getAttribute('data-media-mode') || 'image';
+			if (mode === 'video') {
+				setProductMediaMode('video', '', null, {
+					mp4: this.getAttribute('data-video-mp4') || '',
+					webm: this.getAttribute('data-video-webm') || '',
+					poster: this.getAttribute('data-video-poster') || '',
+				});
+				return;
+			}
+			setProductMediaMode('image');
 		});
 	});
 
@@ -268,7 +288,12 @@
 		btn.addEventListener('click', function () {
 			const mode = this.getAttribute('data-media-mode');
 			if (mode === 'video') {
-				setProductMediaMode('video');
+				setProductMediaMode('video', '', null, {
+					btn: this,
+					mp4: this.getAttribute('data-video-mp4') || '',
+					webm: this.getAttribute('data-video-webm') || '',
+					poster: this.getAttribute('data-video-poster') || '',
+				});
 				return;
 			}
 			setProductMediaMode('image', this.getAttribute('data-img'), Number(this.getAttribute('data-index') || 0));
@@ -1162,5 +1187,100 @@
 				}
 			});
 		}
+	}
+
+	// =========================================================================
+	// Homepage Hero Slider (Image, Video & Mixed Carousel with Reduced Motion)
+	// =========================================================================
+	const heroSlider = document.getElementById('jt-hero-slider');
+	if (heroSlider) {
+		const slides = Array.from(heroSlider.querySelectorAll('.jt-hero-slide'));
+		const dots = Array.from(heroSlider.querySelectorAll('.jt-slider-dot'));
+		const prevArrow = heroSlider.querySelector('.jt-slider-prev');
+		const nextArrow = heroSlider.querySelector('.jt-slider-next');
+		const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const autoplay = heroSlider.getAttribute('data-autoplay') === '1' && !reducedMotion;
+		const intervalMs = Math.max(2500, Number(heroSlider.getAttribute('data-interval') || 6000));
+		const pauseHover = heroSlider.getAttribute('data-pause-hover') === '1';
+
+		let curIdx = 0;
+		let slideTimer = null;
+
+		function handleSlideMediaPlayback(slideEl, isActive) {
+			const vid = slideEl.querySelector('.jt-hero-video');
+			const fallbackImg = slideEl.querySelector('.jt-hero-video-fallback');
+			if (!vid) return;
+			if (isActive) {
+				vid.muted = true;
+				vid.playsInline = true;
+				if (vid.preload === 'none') vid.preload = 'auto';
+				const playPromise = vid.play();
+				if (playPromise && typeof playPromise.catch === 'function') {
+					playPromise.catch(() => {
+						if (fallbackImg) {
+							vid.hidden = true;
+							fallbackImg.hidden = false;
+						}
+					});
+				}
+			} else {
+				vid.pause();
+			}
+		}
+
+		slides.forEach((sl) => {
+			const vid = sl.querySelector('.jt-hero-video');
+			const fallbackImg = sl.querySelector('.jt-hero-video-fallback');
+			if (vid && fallbackImg) {
+				vid.addEventListener('error', () => {
+					vid.hidden = true;
+					fallbackImg.hidden = false;
+				});
+			}
+		});
+
+		function showSlide(nextIdx) {
+			if (!slides.length) return;
+			curIdx = ((nextIdx % slides.length) + slides.length) % slides.length;
+			slides.forEach((sl, idx) => {
+				const active = idx === curIdx;
+				sl.hidden = !active;
+				sl.classList.toggle('is-active', active);
+				handleSlideMediaPlayback(sl, active);
+			});
+			dots.forEach((dot, idx) => {
+				dot.classList.toggle('is-active', idx === curIdx);
+			});
+		}
+
+		function startAutoSlide() {
+			if (!autoplay || slides.length < 2) return;
+			stopAutoSlide();
+			slideTimer = setInterval(() => showSlide(curIdx + 1), intervalMs);
+		}
+
+		function stopAutoSlide() {
+			if (slideTimer) {
+				clearInterval(slideTimer);
+				slideTimer = null;
+			}
+		}
+
+		if (prevArrow) prevArrow.addEventListener('click', () => { showSlide(curIdx - 1); startAutoSlide(); });
+		if (nextArrow) nextArrow.addEventListener('click', () => { showSlide(curIdx + 1); startAutoSlide(); });
+		dots.forEach((dot) => {
+			dot.addEventListener('click', () => {
+				showSlide(Number(dot.getAttribute('data-slide-to') || 0));
+				startAutoSlide();
+			});
+		});
+
+		if (pauseHover) {
+			heroSlider.addEventListener('mouseenter', stopAutoSlide);
+			heroSlider.addEventListener('mouseleave', startAutoSlide);
+		}
+
+		showSlide(0);
+		startAutoSlide();
 	}
 })();

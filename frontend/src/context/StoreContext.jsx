@@ -5,7 +5,7 @@ import {
   DEFAULT_PRODUCT_REVIEWS,
   PRIMARY_CATEGORIES,
 } from '../data/catalog';
-import { STORE_CONTACT } from '../data/editorial';
+import { DEFAULT_SLIDER_DATA, STORE_CONTACT } from '../data/editorial';
 import {
   fetchStorefrontData,
   submitOrderToWordPress,
@@ -32,6 +32,8 @@ export function StoreProvider({ children }) {
   const [categories, setCategories] = useState(PRIMARY_CATEGORIES);
   const [products, setProducts] = useState(DEFAULT_PRODUCTS);
   const [navMenu, setNavMenu] = useState(DEFAULT_NAV_MENU);
+  const [sliderData, setSliderData] = useState(DEFAULT_SLIDER_DATA);
+  const [pagesMedia, setPagesMedia] = useState({});
   const [dataSource, setDataSource] = useState('local');
 
   const [cart, setCart] = useState(() => {
@@ -108,6 +110,8 @@ export function StoreProvider({ children }) {
       setCategories(res.categories);
       setProducts(res.products);
       setNavMenu(res.navMenu);
+      if (res.sliderData) setSliderData(res.sliderData);
+      if (res.pagesMedia) setPagesMedia(res.pagesMedia);
       setDataSource(res.source);
     });
     return () => {
@@ -396,12 +400,17 @@ export function StoreProvider({ children }) {
     [cart]
   );
 
+  const getPageMedia = (slug) => (pagesMedia && slug ? pagesMedia[slug] || null : null);
+
   return (
     <StoreContext.Provider
       value={{
         categories,
         products,
         navMenu,
+        sliderData,
+        pagesMedia,
+        getPageMedia,
         dataSource,
         cart,
         cartCount,
