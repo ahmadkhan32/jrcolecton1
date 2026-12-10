@@ -50,6 +50,16 @@ if ( ! $active_cat ) {
 }
 
 $products     = jt_get_catalog_products( array( 'category' => $active_cat['slug'], 'limit' => 100 ) );
+$paged_raw    = get_query_var( 'paged' ) ? get_query_var( 'paged' ) : ( isset( $_GET['paged'] ) ? wp_unslash( $_GET['paged'] ) : 1 );
+$paged        = max( 1, absint( $paged_raw ) );
+$total_items  = count( $products );
+$per_page     = function_exists( 'jt_get_archive_per_page' ) ? jt_get_archive_per_page() : 48;
+$total_pages  = max( 1, (int) ceil( $total_items / $per_page ) );
+$current_page = min( $paged, $total_pages );
+$paged_items  = array_slice( $products, ( $current_page - 1 ) * $per_page, $per_page );
+$range_start  = $total_items > 0 ? ( ( $current_page - 1 ) * $per_page ) + 1 : 0;
+$range_end    = min( $total_items, $range_start + count( $paged_items ) - 1 );
+
 $page_media   = function_exists( 'jt_get_page_media_config' ) ? jt_get_page_media_config( $active_cat['slug'] ) : array();
 $banner_style = function_exists( 'jt_get_page_banner_style' ) ? jt_get_page_banner_style( $page_media ) : '';
 $cat_heading  = ! empty( $page_media['sectionHeading'] ) ? $page_media['sectionHeading'] : ( $active_cat['name'] . ' Collection' );
@@ -87,22 +97,33 @@ $cat_hero_img = ! empty( $page_media['sectionImage'] ) ? $page_media['sectionIma
 	</div>
 </section>
 
-<section class="jt-section" style="background:var(--jt-ivory-soft);padding:46px 0;">
+<section class="jt-section" style="background:var(--jt-ivory-soft);padding:46px 0;" id="jt-products-grid" data-jt-mobile-page-size="<?php echo esc_attr( $per_page ); ?>" data-jt-total-items="<?php echo esc_attr( $total_items ); ?>">
 	<div class="jt-container">
 		<div class="jt-shop-toolbar-card">
 			<h2 class="jt-section-title" style="font-size:1.5rem;margin:0;">
 				Unstitched <?php echo esc_html( $active_cat['name'] ); ?> Suits
 			</h2>
-			<span class="jt-shop-count"><strong><?php echo esc_html( count( $products ) ); ?></strong> items</span>
+			<span class="jt-shop-count">
+				<?php if ( $total_pages > 1 && $total_items > 0 ) : ?>
+					Showing <strong><?php echo esc_html( $range_start . '–' . $range_end ); ?></strong> of <strong><?php echo esc_html( $total_items ); ?></strong> items
+				<?php else : ?>
+					<strong><?php echo esc_html( $total_items ); ?></strong> items
+				<?php endif; ?>
+			</span>
 		</div>
 
 		<div class="jt-grid-4">
 			<?php
-			foreach ( $products as $item ) {
+			foreach ( $paged_items as $item ) {
 				get_template_part( 'template-parts/product-card', null, array( 'product' => $item ) );
 			}
 			?>
 		</div>
+		<?php
+		if ( function_exists( 'jt_render_product_pagination' ) ) {
+			jt_render_product_pagination( $total_items, $per_page, $current_page, $active_cat['url'], array() );
+		}
+		?>
 	</div>
 </section>
 <?php

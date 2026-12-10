@@ -689,7 +689,7 @@ export function ProductDetailPage() {
               <h2 className="font-display text-3xl font-bold text-navy-950 mb-6">
                 Related {product.category} Unstitched Suits
               </h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
                 {related.map((p) => (
                   <ProductCard key={p.id} product={p} />
                 ))}

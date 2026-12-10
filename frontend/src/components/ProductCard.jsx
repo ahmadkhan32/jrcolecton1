@@ -55,51 +55,53 @@ export function ProductCard({ product }) {
         </button>
       </ImageFrame>
 
-      <div className="p-4 flex flex-col flex-1">
-        <div className="flex items-center justify-between gap-2 text-[11px] mb-1">
+      <div className="p-2.5 sm:p-4 flex flex-col flex-1">
+        <div className="flex items-center justify-between gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] mb-1">
           <Link
             to={`/product-category/${product.category_slug}/`}
-            className="font-bold uppercase tracking-wider text-gold-600 hover:underline"
+            className="font-bold uppercase tracking-wider text-gold-600 hover:underline truncate"
           >
             {product.category}
           </Link>
-          <span className="text-slate-500 font-semibold truncate">{product.code}</span>
+          <span className="text-slate-500 font-semibold truncate shrink-0">{product.code}</span>
         </div>
 
         <Link to={`/product/${product.slug}/`}>
-          <h3 className="font-sans text-[14.5px] font-bold text-navy-950 leading-snug line-clamp-2 hover:text-gold-600 transition-colors mb-1">
+          <h3 className="font-sans text-[13px] sm:text-[14.5px] font-bold text-navy-950 leading-snug line-clamp-2 hover:text-gold-600 transition-colors mb-1">
             {product.name}
           </h3>
         </Link>
 
-        <p className="text-xs text-slate-500 mb-3 line-clamp-1">{product.fabric}</p>
+        <p className="text-[11px] sm:text-xs text-slate-500 mb-2 sm:mb-3 line-clamp-1">
+          {product.fabric}
+        </p>
 
-        <div className="flex items-baseline gap-2 mb-4">
-          <span className="text-base font-extrabold text-navy-950">
+        <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2 mb-3 sm:mb-4">
+          <span className="text-sm sm:text-base font-extrabold text-navy-950">
             {formatPKR(product.price)}
           </span>
           {product.regular_price && product.price && product.regular_price > product.price && (
-            <span className="text-xs text-slate-400 line-through">
+            <span className="text-[11px] sm:text-xs text-slate-400 line-through">
               {formatPKR(product.regular_price)}
             </span>
           )}
         </div>
 
-        <div className="mt-auto grid grid-cols-2 gap-2">
+        <div className="mt-auto grid grid-cols-1 min-[400px]:grid-cols-2 gap-1.5 sm:gap-2">
           {product.in_stock && product.price !== null ? (
             <>
               <button
                 type="button"
                 onClick={() => addToCart(product)}
-                className="inline-flex items-center justify-center gap-1.5 bg-gold-500 hover:bg-gold-600 text-white text-xs font-bold py-2.5 px-3 rounded-lg transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-1 sm:gap-1.5 bg-gold-500 hover:bg-gold-600 text-white text-[11px] sm:text-xs font-bold py-2 sm:py-2.5 px-2 sm:px-3 rounded-lg transition-colors cursor-pointer whitespace-nowrap min-w-0"
               >
-                <ShoppingBag size={13} />
+                <ShoppingBag size={13} className="shrink-0" />
                 Add to Cart
               </button>
               <button
                 type="button"
                 onClick={handleBuyNow}
-                className="inline-flex items-center justify-center border border-navy-950/25 hover:border-navy-950 hover:bg-navy-950 hover:text-white text-navy-950 text-xs font-bold py-2.5 px-3 rounded-lg transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center border border-navy-950/25 hover:border-navy-950 hover:bg-navy-950 hover:text-white text-navy-950 text-[11px] sm:text-xs font-bold py-2 sm:py-2.5 px-2 sm:px-3 rounded-lg transition-colors cursor-pointer whitespace-nowrap min-w-0"
               >
                 Buy Now
               </button>

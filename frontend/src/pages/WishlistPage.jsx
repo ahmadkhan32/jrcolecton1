@@ -39,7 +39,7 @@ export function WishlistPage() {
                 </Link>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
                 {wishlistProducts.map((product) => (
                   <article
                     key={product.id}
@@ -61,40 +61,40 @@ export function WishlistPage() {
                         <Heart size={15} className="fill-red-500 text-red-500" />
                       </button>
                     </ImageFrame>
-                    <div className="p-4 flex flex-col flex-1">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-gold-600 mb-1">
+                    <div className="p-2.5 sm:p-4 flex flex-col flex-1">
+                      <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-gold-600 mb-1 truncate">
                         {product.code} &middot; {product.category}
                       </span>
                       <Link
                         to={`/product/${product.slug}/`}
-                        className="font-bold text-sm text-navy-950 hover:text-gold-600 line-clamp-2 mb-2"
+                        className="font-bold text-[13px] sm:text-sm text-navy-950 hover:text-gold-600 line-clamp-2 mb-2"
                       >
                         {product.name}
                       </Link>
-                      <div className="flex items-baseline gap-2 mb-4">
-                        <span className="text-base font-extrabold text-navy-950">
+                      <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2 mb-3 sm:mb-4">
+                        <span className="text-sm sm:text-base font-extrabold text-navy-950">
                           {formatPKR(product.price)}
                         </span>
                         {product.regular_price && product.regular_price > product.price && (
-                          <span className="text-xs text-slate-400 line-through">
+                          <span className="text-[11px] sm:text-xs text-slate-400 line-through">
                             {formatPKR(product.regular_price)}
                           </span>
                         )}
                       </div>
 
-                      <div className="mt-auto flex items-center gap-2">
+                      <div className="mt-auto flex items-center gap-1.5 sm:gap-2">
                         <button
                           type="button"
                           onClick={() => addToCart(product)}
-                          className="flex-1 inline-flex items-center justify-center gap-1.5 bg-navy-950 hover:bg-navy-800 text-white text-xs font-bold py-2.5 px-3 rounded-lg cursor-pointer"
+                          className="flex-1 inline-flex items-center justify-center gap-1 bg-navy-950 hover:bg-navy-800 text-white text-[11px] sm:text-xs font-bold py-2 sm:py-2.5 px-2 sm:px-3 rounded-lg cursor-pointer whitespace-nowrap min-w-0"
                         >
-                          <ShoppingBag size={13} /> Add to Cart
+                          <ShoppingBag size={13} className="shrink-0" /> Add to Cart
                         </button>
                         <button
                           type="button"
                           onClick={() => toggleWishlist(product)}
                           aria-label="Delete item from wishlist"
-                          className="p-2.5 rounded-lg border border-stone-border text-slate-400 hover:text-red-600 hover:border-red-300 cursor-pointer"
+                          className="p-2 sm:p-2.5 rounded-lg border border-stone-border text-slate-400 hover:text-red-600 hover:border-red-300 cursor-pointer shrink-0"
                         >
                           <Trash2 size={14} />
                         </button>

@@ -164,7 +164,9 @@ button, input, select, textarea {
 .jt-brand-logo-sm {
 	height: 46px;
 	width: auto;
+	max-width: 195px;
 	object-fit: contain;
+	display: block;
 }
 
 .jt-brand-text-wrap {
@@ -501,10 +503,23 @@ button, input, select, textarea {
 }
 
 .jt-mobile-brand {
+	display: inline-flex;
+	align-items: center;
 	font-family: "Playfair Display", Georgia, serif;
 	font-size: 20px;
 	font-weight: 700;
 	color: var(--jt-white);
+}
+
+.jt-mobile-drawer-logo {
+	height: 36px;
+	width: auto;
+	max-width: 165px;
+	object-fit: contain;
+	background: var(--jt-white);
+	border-radius: 8px;
+	padding: 4px 10px;
+	display: block;
 }
 
 .jt-mobile-close {
@@ -2564,16 +2579,19 @@ button, input, select, textarea {
 .jt-footer-logo-wrap {
 	display: inline-flex;
 	align-items: center;
-	gap: 10px;
-	margin-bottom: 12px;
+	margin-bottom: 14px;
 }
 
 .jt-footer-logo {
-	height: 48px;
+	height: 54px;
+	width: auto;
+	max-width: 240px;
 	background: var(--jt-white);
-	border-radius: 10px;
-	padding: 4px 8px;
+	border-radius: 12px;
+	padding: 6px 12px;
 	object-fit: contain;
+	display: block;
+	box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
 }
 
 .jt-footer-logo-wrap span strong {
@@ -3336,4 +3354,78 @@ button, input, select, textarea {
 	.jt-hero-slide {
 		transition: none;
 	}
+}
+
+/* ==========================================================================
+   Pagination Controls (Mobile 6/Page + Server-Side WooCommerce Pagination)
+   ========================================================================== */
+.jt-pagination-wrap {
+	margin-top: 30px;
+	padding-top: 22px;
+	border-top: 1px solid var(--jt-border);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+}
+
+.jt-pagination-summary {
+	font-size: 12.5px;
+	color: var(--jt-muted);
+	margin: 0;
+}
+
+.jt-pagination-summary strong {
+	color: var(--jt-primary);
+}
+
+.jt-pagination-nav {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+}
+
+.jt-page-btn {
+	min-width: 38px;
+	height: 38px;
+	padding: 0 12px;
+	border-radius: 10px;
+	border: 1px solid var(--jt-border);
+	background: var(--jt-white);
+	color: var(--jt-primary);
+	font-size: 13px;
+	font-weight: 700;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	text-decoration: none;
+	transition: background 0.18s, border-color 0.18s, color 0.18s;
+}
+
+.jt-page-btn:hover {
+	border-color: var(--jt-gold);
+	color: var(--jt-gold-hover);
+	background: var(--jt-ivory-soft);
+}
+
+.jt-page-btn.is-active {
+	background: var(--jt-primary);
+	border-color: var(--jt-primary);
+	color: var(--jt-gold-light);
+	cursor: default;
+}
+
+.jt-page-btn.is-disabled {
+	opacity: 0.45;
+	pointer-events: none;
+	cursor: not-allowed;
+}
+
+.jt-page-ellipsis {
+	padding: 0 6px;
+	color: var(--jt-muted);
+	font-weight: 700;
 }

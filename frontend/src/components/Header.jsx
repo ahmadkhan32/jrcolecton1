@@ -51,43 +51,35 @@ export function Header() {
 
       {/* Main White Brand + Search + Utility Icons + Centered Navy Menu */}
       <header className="sticky top-0 z-40 bg-white shadow-xs border-b border-stone-border">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3 md:gap-6">
-          {/* Left: Mobile Toggle + Brand Wordmark & Logo */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open menu"
-              className="lg:hidden w-10 h-10 rounded-xl border border-stone-border flex items-center justify-center text-navy-950 hover:border-gold-500 cursor-pointer"
-            >
-              <Menu size={20} />
-            </button>
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 grid grid-cols-[1fr_auto_1fr] lg:flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
+          {/* Left: Mobile Toggle (col 1 on mobile/tablet) */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open menu"
+            className="lg:hidden justify-self-start w-9 h-9 sm:w-10 sm:h-10 rounded-xl border border-stone-border flex items-center justify-center text-navy-950 hover:border-gold-500 cursor-pointer shrink-0"
+          >
+            <Menu size={20} />
+          </button>
 
-            <Link
-              to="/"
-              className="flex items-center gap-2.5 group focus:outline-none"
-              aria-label="JT Collections Home"
-            >
-              <img
-                src="/logo.png"
-                alt="JT Collections"
-                className="h-11 sm:h-12 w-auto object-contain shrink-0"
-              />
-              <div className="hidden sm:block leading-tight">
-                <span className="font-display text-xl md:text-2xl font-bold text-navy-950 tracking-tight block">
-                  JT Collections
-                </span>
-                <span className="font-display italic text-[11.5px] text-gold-600 block">
-                  Your Identity, Our Design
-                </span>
-              </div>
-            </Link>
-          </div>
+          {/* Mathematically Centered Mobile Logo / Left Desktop Logo */}
+          <Link
+            to="/"
+            className="justify-self-center lg:justify-self-auto inline-flex items-center justify-center group focus:outline-none shrink-0"
+            aria-label="JT Collections Home"
+          >
+            <img
+              src="/logo.png"
+              alt="JT Collections — Your Identity, Our Design"
+              className="h-9 min-[380px]:h-10 sm:h-11 lg:h-12 w-auto max-w-[132px] min-[380px]:max-w-[168px] sm:max-w-[205px] object-contain shrink-0"
+            />
+            <span className="sr-only">JT Collections — Your Identity, Our Design</span>
+          </Link>
 
-          {/* Center: Prominent Search Input + Gold Search Button */}
+          {/* Center: Prominent Search Input + Gold Search Button (Desktop) */}
           <form
             onSubmit={handleSearchSubmit}
-            className="hidden md:flex flex-1 max-w-lg items-center border border-stone-border rounded-lg overflow-hidden bg-ivory-soft focus-within:border-gold-500 transition-colors"
+            className="hidden lg:flex flex-1 max-w-lg items-center border border-stone-border rounded-lg overflow-hidden bg-ivory-soft focus-within:border-gold-500 transition-colors"
           >
             <input
               type="search"
@@ -107,23 +99,23 @@ export function Header() {
           </form>
 
           {/* Right: Account, Wishlist, and Bag Drawer Trigger */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="justify-self-end flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2.5 shrink-0">
             <Link
               to="/my-account/"
               aria-label={accountState.isSignedIn ? 'My Account' : 'Account'}
-              className="w-10 h-10 rounded-full border border-stone-border hover:border-gold-500 flex items-center justify-center text-navy-950 hover:text-gold-600 transition-colors"
+              className="w-8 h-8 min-[380px]:w-9 min-[380px]:h-9 sm:w-10 sm:h-10 rounded-full border border-stone-border hover:border-gold-500 flex items-center justify-center text-navy-950 hover:text-gold-600 transition-colors shrink-0"
               title={accountState.isSignedIn ? accountState.user.name : 'My Account'}
             >
-              <User size={18} />
+              <User size={17} />
             </Link>
 
             <Link
               to="/wishlist/"
               aria-label="Wishlist"
-              className="relative w-10 h-10 rounded-full border border-stone-border hover:border-gold-500 flex items-center justify-center text-navy-950 hover:text-gold-600 transition-colors"
+              className="relative hidden min-[400px]:flex w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-stone-border hover:border-gold-500 items-center justify-center text-navy-950 hover:text-gold-600 transition-colors shrink-0"
               title="My Wishlist"
             >
-              <Heart size={18} />
+              <Heart size={17} />
               {wishlistCount > 0 && (
                 <span className="absolute -top-1 -right-1 bg-navy-950 text-white min-w-[18px] h-[18px] px-1 rounded-full inline-flex items-center justify-center text-[10px] font-bold">
                   {wishlistCount}
@@ -135,9 +127,9 @@ export function Header() {
               type="button"
               onClick={() => setIsCartOpen(true)}
               aria-label="Open shopping cart"
-              className="relative inline-flex items-center gap-2 bg-navy-950 hover:bg-navy-800 text-white px-3.5 py-2.5 rounded-full text-xs font-bold tracking-wide transition-colors cursor-pointer"
+              className="relative inline-flex items-center gap-1.5 sm:gap-2 bg-navy-950 hover:bg-navy-800 text-white px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-full text-xs font-bold tracking-wide transition-colors cursor-pointer shrink-0"
             >
-              <ShoppingBag size={16} />
+              <ShoppingBag size={15} />
               <span className="hidden sm:inline">Cart</span>
               <span className="bg-gold-500 text-white min-w-5 h-5 px-1.5 rounded-full inline-flex items-center justify-center text-[11px] font-extrabold">
                 {cartCount}
@@ -149,8 +141,8 @@ export function Header() {
         {/* Navigation Component (Centered Desktop Menu + Mobile Drawer) */}
         <Navigation mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
 
-        {/* Mobile Search Bar */}
-        <div className="md:hidden border-t border-stone-border/70 bg-ivory-soft px-3 py-2">
+        {/* Mobile & Tablet Search Bar */}
+        <div className="lg:hidden border-t border-stone-border/70 bg-ivory-soft px-3 py-2">
           <form
             onSubmit={handleSearchSubmit}
             className="flex items-center border border-stone-border rounded-lg overflow-hidden bg-white"

@@ -99,9 +99,13 @@ export function Navigation({ mobileOpen, onCloseMobile }) {
             onClick={onCloseMobile}
           />
           <aside className="absolute right-0 top-0 bottom-0 w-80 max-w-[88vw] bg-white shadow-2xl flex flex-col">
-            <div className="flex items-center justify-between px-5 py-3.5 bg-navy-950 text-white">
-              <Link to="/" onClick={onCloseMobile} className="inline-flex items-center gap-2">
-                <span className="font-display text-lg font-bold">JT Collections</span>
+            <div className="flex items-center justify-between px-4 py-3 bg-navy-950 text-white">
+              <Link to="/" onClick={onCloseMobile} className="inline-flex items-center" aria-label="JT Collections Home">
+                <img
+                  src="/logo.png"
+                  alt="JT Collections"
+                  className="h-9 w-auto max-w-[165px] object-contain bg-white rounded-lg px-2 py-1 shadow-xs"
+                />
               </Link>
               <button
                 type="button"

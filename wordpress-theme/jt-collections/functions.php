@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'JT_THEME_VERSION', '2.9.1' );
+define( 'JT_THEME_VERSION', '2.9.2' );
 define( 'JT_THEME_DIR', get_template_directory() );
 define( 'JT_THEME_URI', get_template_directory_uri() );
 

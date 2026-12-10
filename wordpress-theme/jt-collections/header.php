@@ -32,6 +32,8 @@ $cart_count   = ( function_exists( 'WC' ) && WC() && WC()->cart ) ? WC()->cart->
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<link rel="icon" type="image/png" href="<?php echo esc_url( JT_THEME_URI . '/assets/images/favicon.png' ); ?>" />
+	<link rel="apple-touch-icon" href="<?php echo esc_url( JT_THEME_URI . '/assets/images/favicon.png' ); ?>" />
 	<?php wp_head(); ?>
 	<style id="jt-logo-inline-override">
 		img.custom-logo,
@@ -39,11 +41,12 @@ $cart_count   = ( function_exists( 'WC' ) && WC() && WC()->cart ) ? WC()->cart->
 		.jt-custom-logo img,
 		.jt-site-header img.custom-logo,
 		.jt-site-header .custom-logo-link img,
-		header .custom-logo-link img {
-			height: 48px !important;
+		header .custom-logo-link img,
+		.jt-brand-logo-sm {
+			height: 46px !important;
 			max-height: 48px !important;
 			width: auto !important;
-			max-width: 170px !important;
+			max-width: 195px !important;
 			object-fit: contain !important;
 			display: block !important;
 			flex-shrink: 0 !important;
@@ -78,25 +81,20 @@ $cart_count   = ( function_exists( 'WC' ) && WC() && WC()->cart ) ? WC()->cart->
 </div>
 
 <header class="jt-site-header" id="jt-site-header">
-	<!-- Main White Header Row: Brand Left | Centered Search | Account + Wishlist + Cart Right -->
+	<!-- Main White Header Row: Mobile Hamburger Left | Centered Logo | Search + Actions Right -->
 	<div class="jt-container jt-header-inner jt-header-main-flex">
-		<div class="jt-header-left">
-			<button type="button" class="jt-mobile-toggle" id="jt-mobile-menu-toggle" aria-label="<?php esc_attr_e( 'Open Menu', 'jt-collections' ); ?>" aria-expanded="false" aria-controls="jt-mobile-drawer">
-				<span></span><span></span><span></span>
-			</button>
+		<button type="button" class="jt-mobile-toggle" id="jt-mobile-menu-toggle" aria-label="<?php esc_attr_e( 'Open Menu', 'jt-collections' ); ?>" aria-expanded="false" aria-controls="jt-mobile-drawer">
+			<span></span><span></span><span></span>
+		</button>
 
-			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="jt-brand-lockup" rel="home" aria-label="<?php bloginfo( 'name' ); ?>">
-				<?php if ( has_custom_logo() ) : ?>
-					<span class="jt-custom-logo"><?php the_custom_logo(); ?></span>
-				<?php else : ?>
-					<img src="<?php echo esc_url( JT_THEME_URI . '/assets/images/logo.png' ); ?>" alt="JT Collections" class="jt-brand-logo-sm" />
-				<?php endif; ?>
-				<span class="jt-brand-text-wrap">
-					<strong class="jt-brand-name">JT Collections</strong>
-					<em class="jt-brand-sub">Your Identity, Our Design</em>
-				</span>
-			</a>
-		</div>
+		<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="jt-brand-lockup" rel="home" aria-label="<?php bloginfo( 'name' ); ?>">
+			<?php if ( has_custom_logo() ) : ?>
+				<span class="jt-custom-logo"><?php the_custom_logo(); ?></span>
+			<?php else : ?>
+				<img src="<?php echo esc_url( JT_THEME_URI . '/assets/images/logo.png' ); ?>" alt="JT Collections — Your Identity, Our Design" class="jt-brand-logo-sm" />
+			<?php endif; ?>
+			<span class="screen-reader-text">JT Collections — Your Identity, Our Design</span>
+		</a>
 
 		<!-- Centered Search Form -->
 		<form role="search" method="get" action="<?php echo esc_url( home_url( '/shop/' ) ); ?>" class="jt-header-search">
@@ -177,7 +175,9 @@ $cart_count   = ( function_exists( 'WC' ) && WC() && WC()->cart ) ? WC()->cart->
 <div class="jt-mobile-overlay" id="jt-mobile-overlay" hidden></div>
 <aside class="jt-mobile-drawer" id="jt-mobile-drawer" aria-label="<?php esc_attr_e( 'Mobile Navigation', 'jt-collections' ); ?>" hidden>
 	<div class="jt-mobile-drawer-head">
-		<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="jt-mobile-brand">JT Collections</a>
+		<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="jt-mobile-brand" aria-label="JT Collections Home">
+			<img src="<?php echo esc_url( JT_THEME_URI . '/assets/images/logo.png' ); ?>" alt="JT Collections" class="jt-mobile-drawer-logo" />
+		</a>
 		<button type="button" class="jt-mobile-close" id="jt-mobile-menu-close" aria-label="<?php esc_attr_e( 'Close Menu', 'jt-collections' ); ?>">&times;</button>
 	</div>
 	<nav class="jt-mobile-nav">

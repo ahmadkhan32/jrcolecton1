@@ -22,12 +22,9 @@ $email     = get_theme_mod( 'jt_contact_email', 'tayyabjavaid71@gmail.com' );
 
 	<div class="jt-container jt-footer-grid">
 		<div class="jt-footer-brand-col">
-			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="jt-footer-logo-wrap">
-				<img src="<?php echo esc_url( JT_THEME_URI . '/assets/images/logo.png' ); ?>" alt="JT Collections" class="jt-footer-logo" />
-				<span>
-					<strong>JT Collections</strong>
-					<em>Your Identity, Our Design</em>
-				</span>
+			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="jt-footer-logo-wrap" aria-label="JT Collections — Your Identity, Our Design">
+				<img src="<?php echo esc_url( JT_THEME_URI . '/assets/images/logo.png' ); ?>" alt="JT Collections — Your Identity, Our Design" class="jt-footer-logo" />
+				<span class="screen-reader-text">JT Collections — Your Identity, Our Design</span>
 			</a>
 			<p class="jt-footer-tagline">
 				Premium Pakistani unstitched women's clothing in Dhanak, Khaddar, Linen, and Digital Karandi — woven for timeless elegance across every season.

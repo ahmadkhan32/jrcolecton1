@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
+import { ChevronLeft, ChevronRight, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { ProductCard } from '../components/ProductCard';
@@ -27,19 +27,32 @@ const COLOR_FILTERS = [
 export function ShopPage() {
   const { categories, products, getPageMedia } = useStore();
   const { slug: routeCategorySlug } = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const gridTopRef = useRef(null);
 
   const paramCat = (routeCategorySlug || searchParams.get('category') || '').toLowerCase();
   const normalizedParamCat = SLUG_ALIAS[paramCat] || paramCat;
   const paramQuery = searchParams.get('q') || '';
+  const urlPage = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
 
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false
+  );
   const [selectedCategory, setSelectedCategory] = useState(normalizedParamCat);
   const [piecesFilter, setPiecesFilter] = useState('');
   const [searchTerm, setSearchTerm] = useState(paramQuery);
   const [sortBy, setSortBy] = useState('featured');
   const [maxPrice, setMaxPrice] = useState(10000);
   const [selectedColorToken, setSelectedColorToken] = useState('');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const mq = window.matchMedia('(max-width: 767px)');
+    const onChange = (e) => setIsMobile(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     setSelectedCategory(normalizedParamCat);
@@ -81,6 +94,55 @@ export function ShopPage() {
     return list;
   }, [products, selectedCategory, piecesFilter, searchTerm, sortBy, maxPrice, selectedColorToken]);
 
+  const clearPageParam = () => {
+    if (searchParams.has('page')) {
+      const next = new URLSearchParams(searchParams);
+      next.delete('page');
+      setSearchParams(next, { replace: true });
+    }
+  };
+
+  const perPage = isMobile ? 6 : filteredProducts.length || 6;
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / perPage));
+  const currentPage = Math.min(urlPage, totalPages);
+
+  const paginatedProducts = useMemo(() => {
+    if (!isMobile) return filteredProducts;
+    const start = (currentPage - 1) * 6;
+    return filteredProducts.slice(start, start + 6);
+  }, [isMobile, filteredProducts, currentPage]);
+
+  const startItem = filteredProducts.length === 0 ? 0 : (currentPage - 1) * perPage + 1;
+  const endItem = Math.min(filteredProducts.length, startItem + paginatedProducts.length - 1);
+
+  const pageNumbers = useMemo(() => {
+    if (totalPages <= 5) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    const items = [1];
+    const start = Math.max(2, currentPage - 1);
+    const end = Math.min(totalPages - 1, currentPage + 1);
+    if (start > 2) items.push('ellipsis-left');
+    for (let i = start; i <= end; i += 1) items.push(i);
+    if (end < totalPages - 1) items.push('ellipsis-right');
+    items.push(totalPages);
+    return items;
+  }, [currentPage, totalPages]);
+
+  const goToPage = (nextPage) => {
+    const safePage = Math.max(1, Math.min(totalPages, nextPage));
+    const next = new URLSearchParams(searchParams);
+    if (safePage <= 1) {
+      next.delete('page');
+    } else {
+      next.set('page', String(safePage));
+    }
+    setSearchParams(next);
+    if (gridTopRef.current) {
+      gridTopRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   const selectCategory = (slug) => {
     setSelectedCategory(slug);
     const qSuffix = searchTerm.trim() ? `?q=${encodeURIComponent(searchTerm.trim())}` : '';
@@ -98,6 +160,7 @@ export function ShopPage() {
     setMaxPrice(10000);
     setSelectedColorToken('');
     setSortBy('featured');
+    clearPageParam();
   };
 
   return (
@@ -188,7 +251,10 @@ export function ShopPage() {
                     <button
                       key={pc || 'all'}
                       type="button"
-                      onClick={() => setPiecesFilter(pc)}
+                      onClick={() => {
+                        setPiecesFilter(pc);
+                        clearPageParam();
+                      }}
                       className={`px-3 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition-colors ${
                         piecesFilter === pc
                           ? 'bg-gold-500 text-white border-gold-500'
@@ -215,7 +281,10 @@ export function ShopPage() {
                   max="10000"
                   step="500"
                   value={maxPrice}
-                  onChange={(e) => setMaxPrice(Number(e.target.value))}
+                  onChange={(e) => {
+                    setMaxPrice(Number(e.target.value));
+                    clearPageParam();
+                  }}
                   aria-label="Maximum PKR price"
                   className="w-full accent-[#C99A45] cursor-pointer"
                 />
@@ -235,9 +304,10 @@ export function ShopPage() {
                       <button
                         key={clr.token}
                         type="button"
-                        onClick={() =>
-                          setSelectedColorToken(active ? '' : clr.token)
-                        }
+                        onClick={() => {
+                          setSelectedColorToken(active ? '' : clr.token);
+                          clearPageParam();
+                        }}
                         title={clr.label}
                         className={`w-7 h-7 rounded-full border-2 transition-transform cursor-pointer ${
                           active
@@ -254,11 +324,16 @@ export function ShopPage() {
             </aside>
 
             {/* RIGHT MAIN PRODUCT GRID */}
-            <div className="lg:col-span-9">
+            <div ref={gridTopRef} className="lg:col-span-9 scroll-mt-24">
               <div className="bg-white border border-stone-border rounded-2xl p-4 mb-6 flex flex-wrap items-center justify-between gap-4">
                 <p className="text-sm font-semibold text-navy-950">
-                  Showing <span className="font-extrabold">{filteredProducts.length}</span> of{' '}
-                  {products.length} unstitched suits
+                  Showing{' '}
+                  <span className="font-extrabold">
+                    {isMobile && filteredProducts.length > 0
+                      ? `${startItem}–${endItem} of ${filteredProducts.length}`
+                      : filteredProducts.length}
+                  </span>{' '}
+                  of {products.length} unstitched suits
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3">
@@ -270,7 +345,10 @@ export function ShopPage() {
                     <input
                       type="search"
                       value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
+                      onChange={(e) => {
+                        setSearchTerm(e.target.value);
+                        clearPageParam();
+                      }}
                       placeholder="Code or name..."
                       className="pl-8 pr-3 py-2 text-xs rounded-lg border border-stone-border bg-ivory-soft focus:outline-none focus:border-gold-500"
                     />
@@ -278,7 +356,10 @@ export function ShopPage() {
 
                   <select
                     value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value)}
+                    onChange={(e) => {
+                      setSortBy(e.target.value);
+                      clearPageParam();
+                    }}
                     aria-label="Sort unstitched suits"
                     className="text-xs font-semibold border border-stone-border rounded-lg px-3 py-2 bg-white text-navy-950"
                   >
@@ -289,12 +370,84 @@ export function ShopPage() {
                 </div>
               </div>
 
-              {filteredProducts.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
-                  {filteredProducts.map((product) => (
-                    <ProductCard key={product.id} product={product} />
-                  ))}
-                </div>
+              {paginatedProducts.length > 0 ? (
+                <>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4 lg:gap-5">
+                    {paginatedProducts.map((product) => (
+                      <ProductCard key={product.id} product={product} />
+                    ))}
+                  </div>
+
+                  {/* Mobile 6-Per-Page Pagination (3 rows x 2 cards) */}
+                  {isMobile && totalPages > 1 && (
+                    <nav
+                      aria-label="Mobile product pagination"
+                      className="mt-7 pt-5 border-t border-stone-border flex flex-col items-center gap-3"
+                    >
+                      <p className="text-xs text-slate-600">
+                        Page <strong className="text-navy-950">{currentPage}</strong> of{' '}
+                        <strong className="text-navy-950">{totalPages}</strong> &middot; Showing{' '}
+                        {startItem}&ndash;{endItem} of {filteredProducts.length} suits
+                      </p>
+
+                      <div className="flex flex-wrap items-center justify-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => goToPage(currentPage - 1)}
+                          disabled={currentPage <= 1}
+                          aria-label="Previous page"
+                          className={`inline-flex items-center gap-1 px-3 h-9 rounded-lg border text-xs font-bold transition-colors ${
+                            currentPage <= 1
+                              ? 'border-stone-border/60 text-slate-400 bg-slate-50 cursor-not-allowed'
+                              : 'border-stone-border bg-white text-navy-950 hover:border-gold-500 hover:text-gold-600 cursor-pointer'
+                          }`}
+                        >
+                          <ChevronLeft size={14} /> Prev
+                        </button>
+
+                        {pageNumbers.map((item) =>
+                          typeof item === 'string' ? (
+                            <span
+                              key={item}
+                              className="px-1.5 text-slate-400 font-bold text-xs"
+                              aria-hidden="true"
+                            >
+                              ...
+                            </span>
+                          ) : (
+                            <button
+                              key={item}
+                              type="button"
+                              onClick={() => goToPage(item)}
+                              aria-current={item === currentPage ? 'page' : undefined}
+                              className={`min-w-9 h-9 px-2.5 rounded-lg border text-xs font-bold transition-colors cursor-pointer ${
+                                item === currentPage
+                                  ? 'bg-navy-950 border-navy-950 text-gold-400'
+                                  : 'bg-white border-stone-border text-navy-950 hover:border-gold-500 hover:text-gold-600'
+                              }`}
+                            >
+                              {item}
+                            </button>
+                          )
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => goToPage(currentPage + 1)}
+                          disabled={currentPage >= totalPages}
+                          aria-label="Next page"
+                          className={`inline-flex items-center gap-1 px-3 h-9 rounded-lg border text-xs font-bold transition-colors ${
+                            currentPage >= totalPages
+                              ? 'border-stone-border/60 text-slate-400 bg-slate-50 cursor-not-allowed'
+                              : 'border-stone-border bg-white text-navy-950 hover:border-gold-500 hover:text-gold-600 cursor-pointer'
+                          }`}
+                        >
+                          Next <ChevronRight size={14} />
+                        </button>
+                      </div>
+                    </nav>
+                  )}
+                </>
               ) : (
                 <div className="py-16 text-center bg-white rounded-2xl border border-dashed border-stone-border">
                   <h3 className="font-display text-3xl font-bold text-navy-950 mb-2">

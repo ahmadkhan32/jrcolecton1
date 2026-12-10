@@ -44,7 +44,7 @@ export function HomePage() {
               subtitle="Explore heavyweight winter Dhanak, pure woven Khaddar, digital Linen, and Karandi ensembles."
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
               {categories.map((cat) => (
                 <CategoryCard key={cat.slug} category={cat} />
               ))}
@@ -61,7 +61,7 @@ export function HomePage() {
               subtitle="Exact catalog designs, generous fabric lengths, and authentic Pakistani craft."
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
               {featured.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}

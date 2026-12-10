@@ -17,6 +17,8 @@ $max_price    = isset( $_GET['max_price'] ) ? absint( $_GET['max_price'] ) : 100
 $sort_by      = isset( $_GET['orderby'] ) ? sanitize_key( wp_unslash( $_GET['orderby'] ) ) : 'featured';
 $pieces_flt   = isset( $_GET['pieces'] ) ? sanitize_text_field( wp_unslash( $_GET['pieces'] ) ) : '';
 $color_flt    = isset( $_GET['color'] ) ? sanitize_key( wp_unslash( $_GET['color'] ) ) : '';
+$paged_raw    = get_query_var( 'paged' ) ? get_query_var( 'paged' ) : ( isset( $_GET['paged'] ) ? wp_unslash( $_GET['paged'] ) : 1 );
+$paged        = max( 1, absint( $paged_raw ) );
 
 $categories = jt_get_primary_categories();
 $products   = jt_get_catalog_products(
@@ -53,6 +55,14 @@ if ( 'price' === $sort_by ) {
 } elseif ( 'price-desc' === $sort_by ) {
 	usort( $products, function ( $a, $b ) { return ( $b['price'] ?? 0 ) <=> ( $a['price'] ?? 0 ); } );
 }
+
+$total_items   = count( $products );
+$per_page      = function_exists( 'jt_get_archive_per_page' ) ? jt_get_archive_per_page() : 48;
+$total_pages   = max( 1, (int) ceil( $total_items / $per_page ) );
+$current_page  = min( $paged, $total_pages );
+$paged_items   = array_slice( $products, ( $current_page - 1 ) * $per_page, $per_page );
+$range_start   = $total_items > 0 ? ( ( $current_page - 1 ) * $per_page ) + 1 : 0;
+$range_end     = min( $total_items, $range_start + count( $paged_items ) - 1 );
 
 $page_media    = function_exists( 'jt_get_page_media_config' ) ? jt_get_page_media_config( 'shop' ) : array();
 $banner_style  = function_exists( 'jt_get_page_banner_style' ) ? jt_get_page_banner_style( $page_media ) : '';
@@ -162,13 +172,21 @@ $banner_desc   = ! empty( $page_media['description'] ) ? $page_media['descriptio
 		</aside>
 
 		<!-- Right Column Grid -->
-		<div>
+		<div id="jt-products-grid" data-jt-mobile-page-size="<?php echo esc_attr( $per_page ); ?>" data-jt-total-items="<?php echo esc_attr( $total_items ); ?>">
 			<div class="jt-shop-toolbar-card">
 				<div class="jt-shop-count">
-					Showing <strong><?php echo esc_html( count( $products ) ); ?></strong> unstitched suits
+					<?php if ( $total_pages > 1 && $total_items > 0 ) : ?>
+						Showing <strong><?php echo esc_html( $range_start . '–' . $range_end ); ?></strong> of <strong><?php echo esc_html( $total_items ); ?></strong> unstitched suits
+					<?php else : ?>
+						Showing <strong><?php echo esc_html( $total_items ); ?></strong> unstitched suits
+					<?php endif; ?>
 				</div>
 
 				<form method="get" action="<?php echo esc_url( home_url( '/shop/' ) ); ?>" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+					<?php if ( $active_cat ) : ?><input type="hidden" name="category" value="<?php echo esc_attr( $active_cat ); ?>" /><?php endif; ?>
+					<?php if ( $pieces_flt ) : ?><input type="hidden" name="pieces" value="<?php echo esc_attr( $pieces_flt ); ?>" /><?php endif; ?>
+					<?php if ( $color_flt ) : ?><input type="hidden" name="color" value="<?php echo esc_attr( $color_flt ); ?>" /><?php endif; ?>
+					<?php if ( $max_price && 10000 !== $max_price ) : ?><input type="hidden" name="max_price" value="<?php echo esc_attr( $max_price ); ?>" /><?php endif; ?>
 					<input type="search" name="s" value="<?php echo esc_attr( $search_query ); ?>" placeholder="Search code or color..." class="jt-toolbar-input" />
 					<select name="orderby" onchange="this.form.submit()" class="jt-toolbar-select">
 						<option value="featured" <?php selected( $sort_by, 'featured' ); ?>>Default sorting</option>
@@ -178,14 +196,32 @@ $banner_desc   = ! empty( $page_media['description'] ) ? $page_media['descriptio
 				</form>
 			</div>
 
-			<?php if ( ! empty( $products ) ) : ?>
+			<?php if ( ! empty( $paged_items ) ) : ?>
 				<div class="jt-grid-3">
 					<?php
-					foreach ( $products as $item ) {
+					foreach ( $paged_items as $item ) {
 						get_template_part( 'template-parts/product-card', null, array( 'product' => $item ) );
 					}
 					?>
 				</div>
+				<?php
+				if ( function_exists( 'jt_render_product_pagination' ) ) {
+					jt_render_product_pagination(
+						$total_items,
+						$per_page,
+						$current_page,
+						home_url( '/shop/' ),
+						array(
+							'category'  => $active_cat,
+							's'         => $search_query,
+							'max_price' => 10000 !== $max_price ? $max_price : '',
+							'pieces'    => $pieces_flt,
+							'color'     => $color_flt,
+							'orderby'   => 'featured' !== $sort_by ? $sort_by : '',
+						)
+					);
+				}
+				?>
 			<?php else : ?>
 				<div class="jt-empty-state">
 					<h3>No matching suits found</h3>

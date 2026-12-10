@@ -1283,4 +1283,37 @@
 		showSlide(0);
 		startAutoSlide();
 	}
+
+	// =========================================================================
+	// Responsive Viewport Sync Cookie for Server-Side 6/Page Mobile Pagination
+	// =========================================================================
+	function syncMobileViewportPaginationCookie() {
+		const isMob = window.innerWidth <= 767;
+		const nextVal = isMob ? '1' : '0';
+		document.cookie = 'jt_is_mobile=' + nextVal + '; path=/; max-age=86400; SameSite=Lax';
+
+		const gridRoot = document.getElementById('jt-products-grid');
+		if (!gridRoot) return;
+		const pageSize = parseInt(gridRoot.getAttribute('data-jt-mobile-page-size') || '0', 10);
+		const totalItems = parseInt(gridRoot.getAttribute('data-jt-total-items') || '0', 10);
+		const mismatch = (isMob && pageSize > 6 && totalItems > 6) || (!isMob && pageSize === 6 && totalItems > 6);
+		if (mismatch) {
+			try {
+				const key = 'jt_vp_synced_' + nextVal;
+				if (!sessionStorage.getItem(key)) {
+					sessionStorage.setItem(key, '1');
+					window.location.reload();
+				}
+			} catch {
+				// Ignore storage quota / privacy mode restrictions.
+			}
+		}
+	}
+
+	syncMobileViewportPaginationCookie();
+	let vpResizeTimer = null;
+	window.addEventListener('resize', () => {
+		if (vpResizeTimer) clearTimeout(vpResizeTimer);
+		vpResizeTimer = setTimeout(syncMobileViewportPaginationCookie, 260);
+	});
 })();

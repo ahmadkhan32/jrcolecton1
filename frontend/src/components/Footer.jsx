@@ -25,20 +25,13 @@ export function Footer() {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pb-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
         {/* Column 1: Brand Identity + Contact */}
         <div className="lg:col-span-4">
-          <Link to="/" className="inline-flex items-center gap-3 mb-3">
+          <Link to="/" className="inline-flex items-center mb-4">
             <img
               src="/logo.png"
-              alt="JT Collections"
-              className="h-12 w-auto bg-white rounded-lg p-1 shadow-xs"
+              alt="JT Collections — Your Identity, Our Design"
+              className="h-14 w-auto max-w-[240px] object-contain bg-white rounded-xl px-3.5 py-2 shadow-sm"
             />
-            <div>
-              <span className="font-display text-2xl font-bold text-white block leading-none">
-                JT Collections
-              </span>
-              <span className="font-display italic text-xs text-gold-400">
-                Your Identity, Our Design
-              </span>
-            </div>
+            <span className="sr-only">JT Collections — Your Identity, Our Design</span>
           </Link>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4 max-w-sm">
             Premium Pakistani unstitched women&apos;s clothing in Dhanak, Khaddar, Linen, and Digital

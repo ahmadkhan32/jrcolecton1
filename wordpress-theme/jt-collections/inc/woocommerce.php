@@ -486,17 +486,144 @@ function jt_enforce_theme_woocommerce_templates( $template ) {
 add_filter( 'template_include', 'jt_enforce_theme_woocommerce_templates', 999 );
 
 /**
- * Show all 34 unstitched products cleanly on Shop and Category pages without pagination cutoff.
+ * Detect mobile viewport for 6-per-page mobile archive pagination.
+ * Respects synced client viewport cookie (`jt_is_mobile`) with wp_is_mobile() fallback.
+ */
+function jt_is_mobile_pagination() {
+	if ( isset( $_GET['mobile'] ) ) {
+		return '1' === sanitize_text_field( wp_unslash( $_GET['mobile'] ) );
+	}
+	if ( isset( $_COOKIE['jt_is_mobile'] ) ) {
+		return '1' === sanitize_text_field( wp_unslash( $_COOKIE['jt_is_mobile'] ) );
+	}
+	return function_exists( 'wp_is_mobile' ) ? wp_is_mobile() : false;
+}
+
+/**
+ * Products per page: strictly 6 on mobile (3 rows x 2 cards), full catalog (48) on desktop.
+ */
+function jt_get_archive_per_page() {
+	return jt_is_mobile_pagination() ? 6 : 48;
+}
+
+/**
+ * Align native WooCommerce loop page size with mobile (6) vs desktop (48) pagination.
+ */
+function jt_wc_loop_shop_per_page( $cols ) {
+	return jt_get_archive_per_page();
+}
+add_filter( 'loop_shop_per_page', 'jt_wc_loop_shop_per_page', 30 );
+
+/**
+ * Set server-side WooCommerce main archive / taxonomy / search queries to mobile (6) or desktop (48).
  */
 function jt_wc_show_all_products_on_archive( $query ) {
 	if ( is_admin() || ! $query->is_main_query() ) {
 		return;
 	}
-	if ( ( function_exists( 'is_shop' ) && is_shop() ) || ( function_exists( 'is_product_taxonomy' ) && is_product_taxonomy() ) ) {
-		$query->set( 'posts_per_page', 50 );
+	$is_wc_archive = ( function_exists( 'is_shop' ) && is_shop() )
+		|| ( function_exists( 'is_product_taxonomy' ) && is_product_taxonomy() )
+		|| ( $query->is_search() && 'product' === $query->get( 'post_type' ) );
+	if ( $is_wc_archive ) {
+		$query->set( 'posts_per_page', jt_get_archive_per_page() );
 	}
 }
 add_action( 'pre_get_posts', 'jt_wc_show_all_products_on_archive' );
+
+/**
+ * Preserve accurate SEO canonical URLs on paginated Shop and Category pages.
+ */
+function jt_pagination_canonical_url( $canonical_url, $post ) {
+	$paged = max( 1, absint( get_query_var( 'paged' ) ? get_query_var( 'paged' ) : ( isset( $_GET['paged'] ) ? wp_unslash( $_GET['paged'] ) : 1 ) ) );
+	if ( $paged > 1 && $canonical_url ) {
+		return add_query_arg( 'paged', $paged, strtok( $canonical_url, '?' ) );
+	}
+	return $canonical_url;
+}
+add_filter( 'get_canonical_url', 'jt_pagination_canonical_url', 20, 2 );
+
+/**
+ * Render clean numbered pagination preserving category, search, pieces, color, price & sort params.
+ */
+function jt_render_product_pagination( $total_items, $per_page, $current_page, $base_url, $query_args = array() ) {
+	$total_items  = max( 0, (int) $total_items );
+	$per_page     = max( 1, (int) $per_page );
+	$total_pages  = (int) ceil( $total_items / $per_page );
+	$current_page = max( 1, min( $total_pages > 0 ? $total_pages : 1, (int) $current_page ) );
+
+	if ( $total_pages <= 1 ) {
+		return;
+	}
+
+	$clean_args = array();
+	foreach ( (array) $query_args as $k => $v ) {
+		if ( '' !== $v && null !== $v && 0 !== $v && '0' !== $v ) {
+			$clean_args[ $k ] = $v;
+		}
+	}
+
+	$page_url = function ( $page_num ) use ( $base_url, $clean_args ) {
+		$args = $clean_args;
+		if ( $page_num > 1 ) {
+			$args['paged'] = $page_num;
+		}
+		$url = empty( $args ) ? $base_url : add_query_arg( $args, $base_url );
+		return $url . '#jt-products-grid';
+	};
+
+	$start_item = ( $current_page - 1 ) * $per_page + 1;
+	$end_item   = min( $total_items, $start_item + $per_page - 1 );
+
+	$pages = array();
+	if ( $total_pages <= 5 ) {
+		$pages = range( 1, $total_pages );
+	} else {
+		$pages[] = 1;
+		$start   = max( 2, $current_page - 1 );
+		$end     = min( $total_pages - 1, $current_page + 1 );
+		if ( $start > 2 ) {
+			$pages[] = '...';
+		}
+		for ( $i = $start; $i <= $end; $i++ ) {
+			$pages[] = $i;
+		}
+		if ( $end < $total_pages - 1 ) {
+			$pages[] = '...';
+		}
+		$pages[] = $total_pages;
+	}
+	?>
+	<div class="jt-pagination-wrap">
+		<p class="jt-pagination-summary">
+			Page <strong><?php echo esc_html( $current_page ); ?></strong> of <strong><?php echo esc_html( $total_pages ); ?></strong>
+			&middot; Showing <?php echo esc_html( $start_item ); ?>&ndash;<?php echo esc_html( $end_item ); ?> of <?php echo esc_html( $total_items ); ?> suits
+		</p>
+		<nav class="jt-pagination-nav" aria-label="<?php esc_attr_e( 'Product Pagination', 'jt-collections' ); ?>">
+			<?php if ( $current_page > 1 ) : ?>
+				<a class="jt-page-btn" href="<?php echo esc_url( $page_url( $current_page - 1 ) ); ?>" aria-label="<?php esc_attr_e( 'Previous page', 'jt-collections' ); ?>">&larr; Prev</a>
+			<?php else : ?>
+				<span class="jt-page-btn is-disabled" aria-disabled="true">&larr; Prev</span>
+			<?php endif; ?>
+
+			<?php foreach ( $pages as $p ) : ?>
+				<?php if ( '...' === $p ) : ?>
+					<span class="jt-page-ellipsis" aria-hidden="true">&hellip;</span>
+				<?php elseif ( (int) $p === $current_page ) : ?>
+					<span class="jt-page-btn is-active" aria-current="page"><?php echo esc_html( $p ); ?></span>
+				<?php else : ?>
+					<a class="jt-page-btn" href="<?php echo esc_url( $page_url( (int) $p ) ); ?>"><?php echo esc_html( $p ); ?></a>
+				<?php endif; ?>
+			<?php endforeach; ?>
+
+			<?php if ( $current_page < $total_pages ) : ?>
+				<a class="jt-page-btn" href="<?php echo esc_url( $page_url( $current_page + 1 ) ); ?>" aria-label="<?php esc_attr_e( 'Next page', 'jt-collections' ); ?>">Next &rarr;</a>
+			<?php else : ?>
+				<span class="jt-page-btn is-disabled" aria-disabled="true">Next &rarr;</span>
+			<?php endif; ?>
+		</nav>
+	</div>
+	<?php
+}
 
 /**
  * Complete Pakistan States / Provinces and City lists for Quick Buy & WooCommerce Checkout.
