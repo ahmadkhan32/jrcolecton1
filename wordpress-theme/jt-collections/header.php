@@ -1,10 +1,9 @@
 <?php
 /**
- * Theme Header
+ * Theme Header — Navy #071F35, Ivory #F8F3EA, Gold #C99A45, White #FFFFFF Redesign
  *
- * Renders announcement bar, centered proportional JT Collections logo header,
- * dedicated WordPress Appearance -> Menus navigation bar directly under the logo row,
- * utilities (Search / Contact / Cart), and responsive expandable mobile drawer.
+ * Renders top announcement bar, brand logo + centered Search + Account/Wishlist/Cart icons,
+ * full-width Navy Navigation Bar + Track Order link, and expandable mobile drawer.
  *
  * @package JT_Collections
  */
@@ -15,13 +14,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $announcement = get_theme_mod(
 	'jt_announcement_text',
-	'JT Collections · Unstitched Winter & Luxury Fabrics · Nationwide Cash on Delivery'
+	'Free Delivery All Over Pakistan (Orders Rs. 5,000+)  |  14-Day Unstitched Fabric Exchange'
 );
 $phone        = get_theme_mod( 'jt_contact_phone', '+92 334 8829157' );
 $wa_digits    = preg_replace( '/\D+/', '', $phone );
 $email        = get_theme_mod( 'jt_contact_email', 'tayyabjavaid71@gmail.com' );
 $cart_url     = function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' );
-$account_url  = home_url( '/contact/' );
+$account_url  = function_exists( 'wc_get_page_permalink' ) && wc_get_page_id( 'myaccount' ) > 0
+	? wc_get_page_permalink( 'myaccount' )
+	: home_url( '/my-account/' );
+$wishlist_url = home_url( '/wishlist/' );
+$track_url    = home_url( '/track-order/' );
 $cart_count   = ( function_exists( 'WC' ) && WC() && WC()->cart ) ? WC()->cart->get_cart_contents_count() : 0;
 ?>
 <!doctype html>
@@ -30,21 +33,17 @@ $cart_count   = ( function_exists( 'WC' ) && WC() && WC()->cart ) ? WC()->cart->
 	<meta charset="<?php bloginfo( 'charset' ); ?>" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 	<?php wp_head(); ?>
-	<?php /* Emergency inline logo-size cap — overrides Customizer & WP core */ ?>
 	<style id="jt-logo-inline-override">
-		/* Catch every selector WordPress or Customizer might inject */
 		img.custom-logo,
 		.custom-logo-link img,
 		.jt-custom-logo img,
-		.jt-custom-logo .custom-logo,
 		.jt-site-header img.custom-logo,
 		.jt-site-header .custom-logo-link img,
-		header .custom-logo-link img,
-		.site-branding img.custom-logo {
-			height: 72px !important;
-			max-height: 72px !important;
+		header .custom-logo-link img {
+			height: 48px !important;
+			max-height: 48px !important;
 			width: auto !important;
-			max-width: 220px !important;
+			max-width: 170px !important;
 			object-fit: contain !important;
 			display: block !important;
 			flex-shrink: 0 !important;
@@ -54,29 +53,8 @@ $cart_count   = ( function_exists( 'WC' ) && WC() && WC()->cart ) ? WC()->cart->
 		header .custom-logo-link {
 			display: inline-flex !important;
 			align-items: center !important;
-			justify-content: center !important;
-			max-height: 72px !important;
+			max-height: 48px !important;
 			overflow: hidden !important;
-		}
-		@media (max-width: 1024px) {
-			img.custom-logo,
-			.custom-logo-link img,
-			.jt-custom-logo img,
-			header .custom-logo-link img {
-				height: 60px !important;
-				max-height: 60px !important;
-				max-width: 190px !important;
-			}
-		}
-		@media (max-width: 640px) {
-			img.custom-logo,
-			.custom-logo-link img,
-			.jt-custom-logo img,
-			header .custom-logo-link img {
-				height: 50px !important;
-				max-height: 50px !important;
-				max-width: 160px !important;
-			}
 		}
 	</style>
 </head>
@@ -85,57 +63,75 @@ $cart_count   = ( function_exists( 'WC' ) && WC() && WC()->cart ) ? WC()->cart->
 
 <a class="skip-link screen-reader-text" href="#jt-main"><?php esc_html_e( 'Skip to content', 'jt-collections' ); ?></a>
 
+<!-- Top Navy Utility Bar -->
 <div class="jt-announcement-bar">
-	<div class="jt-container">
+	<div class="jt-container jt-announcement-inner">
 		<span><?php echo esc_html( $announcement ); ?></span>
+		<span class="jt-announcement-contact">
+			<a href="<?php echo esc_url( 'https://wa.me/' . ( $wa_digits ? $wa_digits : '923348829157' ) ); ?>" target="_blank" rel="noreferrer">
+				WhatsApp: <?php echo esc_html( $phone ); ?>
+			</a>
+			&middot;
+			<a href="<?php echo esc_url( 'mailto:' . $email ); ?>"><?php echo esc_html( $email ); ?></a>
+		</span>
 	</div>
 </div>
 
 <header class="jt-site-header" id="jt-site-header">
-	<!-- Top Brand Header Band: Left Utility / Mobile Toggle | Centered Logo | Right Actions -->
-	<div class="jt-container jt-header-inner jt-header-top-grid">
+	<!-- Main White Header Row: Brand Left | Centered Search | Account + Wishlist + Cart Right -->
+	<div class="jt-container jt-header-inner jt-header-main-flex">
 		<div class="jt-header-left">
 			<button type="button" class="jt-mobile-toggle" id="jt-mobile-menu-toggle" aria-label="<?php esc_attr_e( 'Open Menu', 'jt-collections' ); ?>" aria-expanded="false" aria-controls="jt-mobile-drawer">
 				<span></span><span></span><span></span>
 			</button>
-			<a href="<?php echo esc_url( 'https://wa.me/' . ( $wa_digits ? $wa_digits : '923348829157' ) ); ?>" target="_blank" rel="noreferrer" class="jt-header-helpline">
-				Pakistan COD &middot; <?php echo esc_html( $phone ); ?>
+
+			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="jt-brand-lockup" rel="home" aria-label="<?php bloginfo( 'name' ); ?>">
+				<?php if ( has_custom_logo() ) : ?>
+					<span class="jt-custom-logo"><?php the_custom_logo(); ?></span>
+				<?php else : ?>
+					<img src="<?php echo esc_url( JT_THEME_URI . '/assets/images/logo.png' ); ?>" alt="JT Collections" class="jt-brand-logo-sm" />
+				<?php endif; ?>
+				<span class="jt-brand-text-wrap">
+					<strong class="jt-brand-name">JT Collections</strong>
+					<em class="jt-brand-sub">Your Identity, Our Design</em>
+				</span>
 			</a>
 		</div>
 
-		<!-- Centered JT Collections Brand Logo -->
-		<div class="jt-brand jt-brand-centered">
-			<?php if ( has_custom_logo() ) : ?>
-				<div class="jt-custom-logo"><?php the_custom_logo(); ?></div>
-			<?php else : ?>
-				<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="jt-brand-link" rel="home" aria-label="<?php bloginfo( 'name' ); ?>">
-					<img src="<?php echo esc_url( JT_THEME_URI . '/assets/images/logo.png' ); ?>" alt="JT Collections — Your Identity, Our Design" class="jt-brand-logo" />
-				</a>
+		<!-- Centered Search Form -->
+		<form role="search" method="get" action="<?php echo esc_url( home_url( '/shop/' ) ); ?>" class="jt-header-search">
+			<input type="search" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="Search suits (AP-1512, D-6717, Dhanak, Khaddar)..." aria-label="Search unstitched catalog" />
+			<?php if ( class_exists( 'WooCommerce' ) ) : ?>
+				<input type="hidden" name="post_type" value="product" />
 			<?php endif; ?>
-		</div>
-
-		<!-- Right Header Utilities -->
-		<div class="jt-header-actions">
-			<button type="button" class="jt-icon-btn" id="jt-search-toggle" aria-label="<?php esc_attr_e( 'Search products', 'jt-collections' ); ?>" aria-expanded="false">
-				<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+			<button type="submit" class="jt-header-search-btn" aria-label="Search">
+				<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
 			</button>
+		</form>
 
-			<a href="<?php echo esc_url( $account_url ); ?>" class="jt-icon-btn jt-hide-xs" aria-label="<?php esc_attr_e( 'Contact', 'jt-collections' ); ?>">
-				<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+		<!-- Right Action Icons -->
+		<div class="jt-header-actions">
+			<a href="<?php echo esc_url( $account_url ); ?>" class="jt-icon-btn" aria-label="<?php esc_attr_e( 'My Account', 'jt-collections' ); ?>" title="My Account">
+				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+			</a>
+
+			<a href="<?php echo esc_url( $wishlist_url ); ?>" class="jt-icon-btn jt-wishlist-header-btn" aria-label="<?php esc_attr_e( 'Wishlist', 'jt-collections' ); ?>" title="My Wishlist">
+				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+				<span class="jt-wish-badge" id="jt-header-wishlist-count" hidden>0</span>
 			</a>
 
 			<a href="<?php echo esc_url( $cart_url ); ?>" class="jt-cart-pill" id="jt-cart-link" aria-label="<?php esc_attr_e( 'Shopping Cart', 'jt-collections' ); ?>">
-				<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
 				<span class="jt-cart-label">Cart</span>
 				<span class="jt-cart-count" id="jt-header-cart-count"><?php echo esc_html( $cart_count ); ?></span>
 			</a>
 		</div>
 	</div>
 
-	<!-- Primary Navigation Menu Bar directly under Logo Header Band -->
+	<!-- Dark Navy Navigation Menu Bar -->
 	<div class="jt-menubar-wrap">
-		<div class="jt-container">
-			<nav class="jt-desktop-nav jt-desktop-nav-centered" aria-label="<?php esc_attr_e( 'Primary Menu', 'jt-collections' ); ?>">
+		<div class="jt-container jt-menubar-flex">
+			<nav class="jt-desktop-nav" aria-label="<?php esc_attr_e( 'Primary Menu', 'jt-collections' ); ?>">
 				<?php
 				if ( has_nav_menu( 'primary' ) ) {
 					wp_nav_menu(
@@ -152,34 +148,35 @@ $cart_count   = ( function_exists( 'WC' ) && WC() && WC()->cart ) ? WC()->cart->
 				}
 				?>
 			</nav>
+
+			<a href="<?php echo esc_url( $track_url ); ?>" class="jt-track-nav-pill">
+				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+				Track Order
+			</a>
 		</div>
 	</div>
 
-	<!-- Expandable Search Bar -->
-	<div class="jt-search-bar" id="jt-search-bar" hidden>
+	<!-- Mobile Search Strip -->
+	<div class="jt-mobile-search-bar">
 		<div class="jt-container">
-			<form role="search" method="get" action="<?php echo esc_url( home_url( '/shop/' ) ); ?>" class="jt-search-form">
-				<input type="search" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="Search by code (AP-1512, D-6739), Dhanak, Khaddar, Linen..." aria-label="Search unstitched catalog" />
+			<form role="search" method="get" action="<?php echo esc_url( home_url( '/shop/' ) ); ?>" class="jt-header-search jt-header-search-mobile">
+				<input type="search" name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="Search suit code or fabric..." />
 				<?php if ( class_exists( 'WooCommerce' ) ) : ?>
 					<input type="hidden" name="post_type" value="product" />
 				<?php endif; ?>
-				<button type="submit" class="jt-btn jt-btn-primary jt-btn-sm">Search</button>
+				<button type="submit" class="jt-header-search-btn" aria-label="Search">
+					<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+				</button>
 			</form>
 		</div>
 	</div>
 </header>
 
-<!-- Mobile Drawer Navigation (supports expandable dropdowns) -->
+<!-- Mobile Drawer Navigation -->
 <div class="jt-mobile-overlay" id="jt-mobile-overlay" hidden></div>
 <aside class="jt-mobile-drawer" id="jt-mobile-drawer" aria-label="<?php esc_attr_e( 'Mobile Navigation', 'jt-collections' ); ?>" hidden>
 	<div class="jt-mobile-drawer-head">
-		<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="jt-mobile-logo-link">
-			<?php if ( has_custom_logo() ) : ?>
-				<span class="jt-custom-logo"><?php the_custom_logo(); ?></span>
-			<?php else : ?>
-				<img src="<?php echo esc_url( JT_THEME_URI . '/assets/images/logo.png' ); ?>" alt="JT Collections" class="jt-mobile-logo" />
-			<?php endif; ?>
-		</a>
+		<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="jt-mobile-brand">JT Collections</a>
 		<button type="button" class="jt-mobile-close" id="jt-mobile-menu-close" aria-label="<?php esc_attr_e( 'Close Menu', 'jt-collections' ); ?>">&times;</button>
 	</div>
 	<nav class="jt-mobile-nav">
@@ -199,10 +196,15 @@ $cart_count   = ( function_exists( 'WC' ) && WC() && WC()->cart ) ? WC()->cart->
 			jt_mobile_menu_fallback();
 		}
 		?>
+		<ul class="jt-mobile-menu" style="margin-top:8px;border-top:1px solid var(--jt-border);padding-top:8px;">
+			<li class="jt-mobile-item"><a href="<?php echo esc_url( $track_url ); ?>" class="jt-mobile-link">Track Order</a></li>
+			<li class="jt-mobile-item"><a href="<?php echo esc_url( $wishlist_url ); ?>" class="jt-mobile-link">My Wishlist</a></li>
+			<li class="jt-mobile-item"><a href="<?php echo esc_url( $account_url ); ?>" class="jt-mobile-link">My Account</a></li>
+		</ul>
 	</nav>
 	<div class="jt-mobile-drawer-foot">
 		<a href="<?php echo esc_url( $cart_url ); ?>" class="jt-btn jt-btn-primary jt-btn-block">View Cart</a>
-		<a href="<?php echo esc_url( 'https://wa.me/' . ( $wa_digits ? $wa_digits : '923348829157' ) ); ?>" target="_blank" rel="noreferrer" class="jt-btn jt-btn-outline jt-btn-block">WhatsApp <?php echo esc_html( $phone ); ?></a>
+		<a href="<?php echo esc_url( 'https://wa.me/' . ( $wa_digits ? $wa_digits : '923348829157' ) ); ?>" target="_blank" rel="noreferrer" class="jt-btn jt-btn-gold jt-btn-block">WhatsApp <?php echo esc_html( $phone ); ?></a>
 		<a href="<?php echo esc_url( 'mailto:' . $email ); ?>" style="text-align:center;font-size:12px;font-weight:600;color:var(--jt-primary);"><?php echo esc_html( $email ); ?></a>
 	</div>
 </aside>

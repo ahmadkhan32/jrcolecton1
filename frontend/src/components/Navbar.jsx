@@ -1,14 +1,23 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronDown, Menu, Phone, Search, ShoppingBag, X } from 'lucide-react';
+import {
+  ChevronDown,
+  Heart,
+  Menu,
+  Search,
+  ShoppingBag,
+  Truck,
+  User,
+  X,
+} from 'lucide-react';
 import { useStore } from '../hooks/useStore';
+import { STORE_CONTACT } from '../data/editorial';
 
 export function Navbar() {
-  const { navMenu, cartCount, setIsCartOpen } = useStore();
+  const { navMenu, cartCount, wishlistCount, setIsCartOpen, accountState } = useStore();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
   const [mobileExpanded, setMobileExpanded] = useState({});
-  const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const location = useLocation();
   const navigate = useNavigate();
@@ -16,73 +25,130 @@ export function Navbar() {
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     const trimmed = searchQuery.trim();
-    setSearchOpen(false);
+    setMobileOpen(false);
     navigate(trimmed ? `/shop/?q=${encodeURIComponent(trimmed)}` : '/shop/');
   };
 
   return (
     <>
-      <div className="bg-plum-950 text-purple-100 py-2 px-3 sm:px-4 text-center text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.12em] leading-snug">
-        JT Collections &middot; Unstitched Winter Fabrics &middot; Nationwide Cash on Delivery
+      {/* Top Navy Announcement Strip matching redesign screenshots */}
+      <div className="bg-navy-950 text-slate-100 py-2 px-3 sm:px-6 text-[11px] font-medium border-b border-white/10">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-center">
+          <span className="inline-flex items-center gap-1.5 mx-auto sm:mx-0">
+            <Truck size={13} className="text-gold-400" />
+            Free Delivery All Over Pakistan (Orders Rs. 5,000+)
+          </span>
+          <span className="hidden md:inline text-gold-300">
+            14-Day Unstitched Fabric Exchange
+          </span>
+          <div className="flex items-center gap-4 mx-auto sm:mx-0">
+            <a
+              href={STORE_CONTACT.whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-gold-400 transition-colors"
+            >
+              WhatsApp: {STORE_CONTACT.phone}
+            </a>
+            <a
+              href={`mailto:${STORE_CONTACT.email}`}
+              className="hidden lg:inline hover:text-gold-400 transition-colors"
+            >
+              {STORE_CONTACT.email}
+            </a>
+          </div>
+        </div>
       </div>
 
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md [-webkit-backdrop-filter:blur(12px)] border-b border-stone-border shadow-xs">
-        {/* Top Row: Left Utility / Mobile Toggle | Center JT Logo | Right Search & Cart */}
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 grid grid-cols-3 items-center gap-2">
-          {/* Left slot */}
-          <div className="flex items-center gap-2">
+      {/* Main White Brand + Centered Search + Right Utility Icons + Navy Menu Bar */}
+      <header className="sticky top-0 z-40 bg-white shadow-xs border-b border-stone-border">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3 md:gap-6">
+          {/* Left: Mobile Menu Toggle + Brand Wordmark & Logo */}
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
-              className="lg:hidden w-10 h-10 rounded-xl border border-stone-border flex items-center justify-center text-slate-800 hover:border-plum-600 cursor-pointer"
+              className="lg:hidden w-10 h-10 rounded-xl border border-stone-border flex items-center justify-center text-navy-950 hover:border-gold-500 cursor-pointer"
             >
               <Menu size={20} />
             </button>
-            <a
-              href="https://wa.me/923348829157"
-              target="_blank"
-              rel="noreferrer"
-              className="hidden lg:inline-flex items-center gap-2 text-xs font-semibold text-slate-600 hover:text-plum-700 transition-colors"
-            >
-              <Phone size={14} className="text-gold-600" />
-              <span>Pakistan COD &middot; +92 334 8829157</span>
-            </a>
-          </div>
 
-          {/* Center Slot: Proper Proportional JT Collections Logo */}
-          <div className="flex justify-center">
             <Link
               to="/"
-              className="inline-flex items-center justify-center py-0.5 rounded-xl focus:outline-none"
+              className="flex items-center gap-2.5 group focus:outline-none"
               aria-label="JT Collections Home"
             >
               <img
                 src="/logo.png"
-                alt="JT Collections — Your Identity, Our Design"
-                className="h-14 sm:h-16 md:h-[80px] w-auto max-w-[230px] object-contain transition-transform duration-200 hover:scale-[1.02]"
+                alt="JT Collections"
+                className="h-11 sm:h-12 w-auto object-contain shrink-0"
               />
+              <div className="hidden sm:block leading-tight">
+                <span className="font-display text-xl md:text-2xl font-bold text-navy-950 tracking-tight block">
+                  JT Collections
+                </span>
+                <span className="font-display italic text-[11.5px] text-gold-600 block">
+                  Your Identity, Our Design
+                </span>
+              </div>
             </Link>
           </div>
 
-          {/* Right Slot: Search & Cart */}
-          <div className="flex items-center justify-end gap-2">
+          {/* Center: Prominent Search Input + Gold Search Button */}
+          <form
+            onSubmit={handleSearchSubmit}
+            className="hidden md:flex flex-1 max-w-lg items-center border border-stone-border rounded-lg overflow-hidden bg-ivory-soft focus-within:border-gold-500 transition-colors"
+          >
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search for suits (AP-1512, D-6717, Dhanak, Khaddar)..."
+              aria-label="Search products"
+              className="flex-1 bg-transparent px-4 py-2 text-sm text-navy-950 placeholder:text-slate-400 focus:outline-none"
+            />
             <button
-              type="button"
-              onClick={() => setSearchOpen((v) => !v)}
-              aria-label="Search unstitched suits"
-              className="w-10 h-10 rounded-full border border-stone-border flex items-center justify-center text-slate-700 hover:border-plum-600 hover:text-plum-700 cursor-pointer"
+              type="submit"
+              aria-label="Submit search"
+              className="bg-gold-500 hover:bg-gold-600 text-white px-4 py-2.5 flex items-center justify-center transition-colors cursor-pointer"
             >
               <Search size={17} />
             </button>
+          </form>
+
+          {/* Right: Account, Wishlist, and Bag Drawer Trigger */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <Link
+              to="/my-account/"
+              aria-label={accountState.isSignedIn ? 'My Account' : 'Account'}
+              className="w-10 h-10 rounded-full border border-stone-border hover:border-gold-500 flex items-center justify-center text-navy-950 hover:text-gold-600 transition-colors"
+              title={accountState.isSignedIn ? accountState.user.name : 'My Account'}
+            >
+              <User size={18} />
+            </Link>
+
+            <Link
+              to="/wishlist/"
+              aria-label="Wishlist"
+              className="relative w-10 h-10 rounded-full border border-stone-border hover:border-gold-500 flex items-center justify-center text-navy-950 hover:text-gold-600 transition-colors"
+              title="My Wishlist"
+            >
+              <Heart size={18} />
+              {wishlistCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-navy-950 text-white min-w-[18px] h-[18px] px-1 rounded-full inline-flex items-center justify-center text-[10px] font-bold">
+                  {wishlistCount}
+                </span>
+              )}
+            </Link>
 
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
               aria-label="Open shopping cart"
-              className="inline-flex items-center gap-2 bg-plum-950 hover:bg-plum-700 text-white px-3.5 sm:px-4 py-2.5 rounded-full text-xs font-bold tracking-wide transition-colors cursor-pointer"
+              className="relative inline-flex items-center gap-2 bg-navy-950 hover:bg-navy-800 text-white px-3.5 py-2.5 rounded-full text-xs font-bold tracking-wide transition-colors cursor-pointer"
             >
-              <ShoppingBag size={15} />
+              <ShoppingBag size={16} />
               <span className="hidden sm:inline">Cart</span>
               <span className="bg-gold-500 text-white min-w-5 h-5 px-1.5 rounded-full inline-flex items-center justify-center text-[11px] font-extrabold">
                 {cartCount}
@@ -91,102 +157,116 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Dedicated Full-Width Navigation Menu Bar cleanly under Logo Header */}
-        <nav
-          className="hidden lg:block border-t border-stone-border/80 bg-ivory/75"
-          aria-label="Main navigation"
-        >
-          <div className="max-w-7xl mx-auto px-6 flex items-center justify-center gap-1 xl:gap-2">
-            {navMenu.map((item) => {
-              const hasChildren = Boolean(item.children && item.children.length > 0);
-              const normPath = location.pathname.replace(/\/+$/, '') || '/';
-              const normItem = item.url.replace(/\/+$/, '') || '/';
-              const isActive =
-                item.url === '/'
-                  ? location.pathname === '/'
-                  : normPath === normItem ||
-                    (item.url === '/shop/' &&
-                      (normPath === '/shop' || normPath.startsWith('/product-category')));
+        {/* Dedicated Dark Navy Navigation Menu Bar */}
+        <nav className="hidden lg:block bg-navy-950 text-white" aria-label="Main navigation">
+          <div className="max-w-7xl mx-auto px-6 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-1">
+              {navMenu.map((item) => {
+                const hasChildren = Boolean(item.children && item.children.length > 0);
+                const normPath = location.pathname.replace(/\/+$/, '') || '/';
+                const normItem = item.url.replace(/\/+$/, '') || '/';
+                const isActive =
+                  item.url === '/'
+                    ? location.pathname === '/'
+                    : normPath === normItem ||
+                      (item.url === '/shop/' &&
+                        (normPath === '/shop' || normPath.startsWith('/product-category')));
 
-              return (
-                <div
-                  key={item.label}
-                  className="relative"
-                  onMouseEnter={() => hasChildren && setOpenDropdown(item.label)}
-                  onMouseLeave={() => hasChildren && setOpenDropdown(null)}
-                >
-                  <Link
-                    to={item.url}
-                    className={`inline-flex items-center gap-1 px-3.5 xl:px-4 py-3 text-[13px] font-bold uppercase tracking-[0.06em] border-b-2 transition-colors whitespace-nowrap ${
-                      isActive
-                        ? 'text-plum-800 border-gold-500'
-                        : 'text-slate-700 border-transparent hover:text-plum-700 hover:border-plum-300'
-                    }`}
+                return (
+                  <div
+                    key={item.label}
+                    className="relative"
+                    onMouseEnter={() => hasChildren && setOpenDropdown(item.label)}
+                    onMouseLeave={() => hasChildren && setOpenDropdown(null)}
                   >
-                    {item.label}
-                    {hasChildren && <ChevronDown size={13} className="opacity-70" />}
-                  </Link>
+                    <Link
+                      to={item.url}
+                      className={`inline-flex items-center gap-1 px-3.5 py-3 text-[13px] font-semibold tracking-wide whitespace-nowrap transition-colors ${
+                        isActive
+                          ? 'bg-gold-500 text-navy-950 font-bold'
+                          : 'text-slate-100 hover:text-gold-400'
+                      }`}
+                    >
+                      {item.label}
+                      {hasChildren && <ChevronDown size={13} className="opacity-80" />}
+                    </Link>
 
-                  {hasChildren && openDropdown === item.label && (
-                    <div className="absolute left-0 top-full pt-0.5 z-50">
-                      <div className="w-56 bg-white border border-stone-border rounded-2xl shadow-xl p-2">
-                        {item.children.map((child) => (
-                          <Link
-                            key={child.label}
-                            to={child.url}
-                            onClick={() => setOpenDropdown(null)}
-                            className="block px-3.5 py-2.5 rounded-xl text-[13.5px] font-medium text-slate-700 hover:bg-plum-50 hover:text-plum-700 transition-colors"
-                          >
-                            {child.label}
-                          </Link>
-                        ))}
+                    {hasChildren && openDropdown === item.label && (
+                      <div className="absolute left-0 top-full pt-0.5 z-50">
+                        <div className="w-56 bg-white border border-stone-border rounded-xl shadow-xl p-2">
+                          {item.children.map((child) => (
+                            <Link
+                              key={child.label}
+                              to={child.url}
+                              onClick={() => setOpenDropdown(null)}
+                              className="block px-3.5 py-2.5 rounded-lg text-[13.5px] font-medium text-navy-950 hover:bg-ivory hover:text-gold-700 transition-colors"
+                            >
+                              {child.label}
+                            </Link>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <Link
+              to="/track-order/"
+              className={`inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide px-3 py-1.5 rounded-md border transition-colors ${
+                location.pathname.startsWith('/track-order')
+                  ? 'border-gold-500 text-gold-400 bg-white/10'
+                  : 'border-white/20 text-gold-300 hover:border-gold-400 hover:text-white'
+              }`}
+            >
+              <Truck size={14} />
+              Track Order
+            </Link>
           </div>
         </nav>
 
-        {searchOpen && (
-          <div className="border-t border-stone-border bg-ivory py-3.5 px-4">
-            <form onSubmit={handleSearchSubmit} className="max-w-2xl mx-auto flex gap-2.5">
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by code (e.g. AP-1512, D-6739), Dhanak, Khaddar, Linen..."
-                autoFocus
-                className="flex-1 bg-white border border-stone-border rounded-full px-5 py-2.5 text-sm focus:outline-none focus:border-plum-600"
-              />
-              <button
-                type="submit"
-                className="bg-plum-950 hover:bg-plum-700 text-white px-6 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider cursor-pointer"
-              >
-                Search
-              </button>
-            </form>
-          </div>
-        )}
+        {/* Mobile Search Bar */}
+        <div className="md:hidden border-t border-stone-border/70 bg-ivory-soft px-3 py-2">
+          <form
+            onSubmit={handleSearchSubmit}
+            className="flex items-center border border-stone-border rounded-lg overflow-hidden bg-white"
+          >
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search suit code or fabric..."
+              className="flex-1 px-3 py-1.5 text-xs focus:outline-none"
+            />
+            <button
+              type="submit"
+              aria-label="Search"
+              className="bg-gold-500 text-white px-3 py-2 cursor-pointer"
+            >
+              <Search size={15} />
+            </button>
+          </form>
+        </div>
       </header>
 
+      {/* Mobile Navigation Drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div
-            className="absolute inset-0 bg-slate-950/55 backdrop-blur-xs"
+            className="absolute inset-0 bg-navy-950/60 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
           />
           <aside className="absolute right-0 top-0 bottom-0 w-80 max-w-[88vw] bg-white shadow-2xl flex flex-col">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-stone-border">
-              <Link to="/" onClick={() => setMobileOpen(false)} className="inline-flex items-center">
-                <img src="/logo.png" alt="JT Collections" className="h-12 w-auto object-contain" />
+            <div className="flex items-center justify-between px-5 py-3.5 bg-navy-950 text-white">
+              <Link to="/" onClick={() => setMobileOpen(false)} className="inline-flex items-center gap-2">
+                <span className="font-display text-lg font-bold">JT Collections</span>
               </Link>
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close mobile menu"
-                className="p-2 rounded-lg hover:bg-ivory cursor-pointer"
+                className="p-2 rounded-lg hover:bg-white/10 cursor-pointer"
               >
                 <X size={20} />
               </button>
@@ -203,7 +283,7 @@ export function Navbar() {
                       <Link
                         to={item.url}
                         onClick={() => setMobileOpen(false)}
-                        className="flex-1 py-2.5 px-2 font-semibold text-[15px] text-slate-800"
+                        className="flex-1 py-2.5 px-2 font-semibold text-[15px] text-navy-950"
                       >
                         {item.label}
                       </Link>
@@ -228,13 +308,13 @@ export function Navbar() {
                     </div>
 
                     {hasChildren && isExpanded && (
-                      <div className="pl-4 pb-2 space-y-1 border-l-2 border-plum-100 ml-2">
+                      <div className="pl-4 pb-2 space-y-1 border-l-2 border-gold-400 ml-2">
                         {item.children.map((child) => (
                           <Link
                             key={child.label}
                             to={child.url}
                             onClick={() => setMobileOpen(false)}
-                            className="block py-1.5 px-2 text-sm text-slate-600 hover:text-plum-700"
+                            className="block py-1.5 px-2 text-sm text-slate-600 hover:text-navy-950"
                           >
                             {child.label}
                           </Link>
@@ -244,23 +324,48 @@ export function Navbar() {
                   </div>
                 );
               })}
+
+              <div className="pt-2 space-y-1">
+                <Link
+                  to="/track-order/"
+                  onClick={() => setMobileOpen(false)}
+                  className="block py-2 px-2 text-sm font-semibold text-navy-950"
+                >
+                  Track Your Order
+                </Link>
+                <Link
+                  to="/wishlist/"
+                  onClick={() => setMobileOpen(false)}
+                  className="block py-2 px-2 text-sm font-semibold text-navy-950"
+                >
+                  My Wishlist ({wishlistCount})
+                </Link>
+                <Link
+                  to="/my-account/"
+                  onClick={() => setMobileOpen(false)}
+                  className="block py-2 px-2 text-sm font-semibold text-navy-950"
+                >
+                  My Account
+                </Link>
+              </div>
             </nav>
 
-            <div className="p-4 border-t border-stone-border grid gap-2.5">
+            <div className="p-4 border-t border-stone-border bg-ivory grid gap-2.5">
               <Link
                 to="/cart/"
                 onClick={() => setMobileOpen(false)}
-                className="w-full py-3 rounded-full bg-plum-950 text-white text-center text-sm font-bold"
+                className="w-full py-2.5 rounded-full bg-navy-950 text-white text-center text-sm font-bold"
               >
                 View Cart ({cartCount})
               </Link>
-              <Link
-                to="/contact/"
-                onClick={() => setMobileOpen(false)}
-                className="w-full py-3 rounded-full border border-stone-border text-slate-800 text-center text-sm font-bold"
+              <a
+                href={STORE_CONTACT.whatsappUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="w-full py-2.5 rounded-full bg-gold-500 text-white text-center text-sm font-bold"
               >
-                Contact / WhatsApp
-              </Link>
+                WhatsApp {STORE_CONTACT.phone}
+              </a>
             </div>
           </aside>
         </div>

@@ -51,21 +51,24 @@ if ( ! $active_cat ) {
 
 $products = jt_get_catalog_products( array( 'category' => $active_cat['slug'], 'limit' => 100 ) );
 ?>
-<section class="jt-cat-hero">
-	<div class="jt-container jt-cat-hero-grid">
+<section class="jt-navy-banner jt-has-corners">
+	<?php echo jt_botanical_corner_svg( 'top-left', true ); ?>
+	<?php echo jt_botanical_corner_svg( 'top-right', true ); ?>
+	<div class="jt-container jt-rel-z jt-cat-hero-grid">
 		<div class="jt-cat-hero-copy">
-			<nav class="jt-breadcrumb" aria-label="Breadcrumb">
+			<nav class="jt-breadcrumb" style="color:rgba(255,255,255,0.72);" aria-label="Breadcrumb">
 				<a href="<?php echo esc_url( home_url( '/' ) ); ?>">Home</a>
 				<span>/</span>
 				<a href="<?php echo esc_url( home_url( '/shop/' ) ); ?>">Shop</a>
 				<span>/</span>
-				<span><?php echo esc_html( $active_cat['name'] ); ?></span>
+				<span style="color:var(--jt-gold);font-weight:700;"><?php echo esc_html( $active_cat['name'] ); ?></span>
 			</nav>
-			<span class="jt-section-kicker"><?php echo esc_html( $active_cat['fabric'] ?? $active_cat['name'] ); ?></span>
-			<h1 class="jt-page-title"><?php echo esc_html( $active_cat['name'] ); ?> Collection</h1>
-			<p class="jt-page-subtitle"><?php echo esc_html( $active_cat['description'] ); ?></p>
+			<span class="jt-section-kicker jt-kicker-gold"><?php echo esc_html( $active_cat['fabric'] ?? $active_cat['name'] ); ?></span>
+			<h1 class="jt-page-title" style="color:#fff;"><?php echo esc_html( $active_cat['name'] ); ?> Collection</h1>
+			<p class="jt-page-subtitle" style="color:rgba(255,255,255,0.82);"><?php echo esc_html( $active_cat['description'] ); ?></p>
 
 			<div class="jt-filter-pills" style="margin-top:20px;">
+				<a href="<?php echo esc_url( home_url( '/shop/' ) ); ?>" class="jt-pill">All Suits</a>
 				<?php foreach ( $all_cats as $c ) : ?>
 					<a href="<?php echo esc_url( $c['url'] ); ?>" class="jt-pill <?php echo $c['slug'] === $active_cat['slug'] ? 'is-active' : ''; ?>">
 						<?php echo esc_html( $c['name'] ); ?> (<?php echo esc_html( $c['count'] ); ?>)
@@ -73,16 +76,16 @@ $products = jt_get_catalog_products( array( 'category' => $active_cat['slug'], '
 				<?php endforeach; ?>
 			</div>
 		</div>
-		<div class="jt-cat-hero-media jt-portrait-contain" style="max-height:360px;">
+		<div class="jt-cat-hero-media jt-portrait-contain" style="max-height:320px;border-radius:16px;overflow:hidden;border:2px solid rgba(201,154,69,0.5);">
 			<img src="<?php echo esc_url( $active_cat['image_url'] ); ?>" alt="<?php echo esc_attr( $active_cat['name'] ); ?>" />
 		</div>
 	</div>
 </section>
 
-<section class="jt-section">
+<section class="jt-section" style="background:var(--jt-ivory-soft);padding:46px 0;">
 	<div class="jt-container">
-		<div class="jt-shop-toolbar">
-			<h2 class="jt-section-title" style="font-size:1.5rem;">
+		<div class="jt-shop-toolbar-card">
+			<h2 class="jt-section-title" style="font-size:1.5rem;margin:0;">
 				Unstitched <?php echo esc_html( $active_cat['name'] ); ?> Suits
 			</h2>
 			<span class="jt-shop-count"><strong><?php echo esc_html( count( $products ) ); ?></strong> items</span>

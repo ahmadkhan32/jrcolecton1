@@ -5,6 +5,7 @@ import {
   DEFAULT_PRODUCT_REVIEWS,
   PRIMARY_CATEGORIES,
 } from '../data/catalog';
+import { STORE_CONTACT } from '../data/editorial';
 import {
   fetchStorefrontData,
   submitOrderToWordPress,
@@ -16,6 +17,16 @@ export const StoreContext = createContext(undefined);
 const CART_STORAGE_KEY = 'jt_collections_unstitched_cart_v2';
 const ORDERS_STORAGE_KEY = 'jt_collections_unstitched_orders_v2';
 const REVIEWS_STORAGE_KEY = 'jt_collections_unstitched_reviews_v1';
+const WISHLIST_STORAGE_KEY = 'jt_collections_wishlist_v1';
+const ACCOUNT_STORAGE_KEY = 'jt_collections_account_v1';
+
+const DEFAULT_ADDRESS = {
+  fullName: 'Ayesha Khan',
+  phone: STORE_CONTACT.phone,
+  state: 'Punjab',
+  city: 'Lahore',
+  address: 'House 123, Model Town, Lahore',
+};
 
 export function StoreProvider({ children }) {
   const [categories, setCategories] = useState(PRIMARY_CATEGORIES);
@@ -38,6 +49,42 @@ export function StoreProvider({ children }) {
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
+    }
+  });
+
+  const [wishlist, setWishlist] = useState(() => {
+    try {
+      const saved = localStorage.getItem(WISHLIST_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : ['ap-1512-ivory-slate-dhanak-3pc', 'd-6717-sage-coral-khaddar-3pc'];
+    } catch {
+      return ['ap-1512-ivory-slate-dhanak-3pc', 'd-6717-sage-coral-khaddar-3pc'];
+    }
+  });
+
+  const [accountState, setAccountState] = useState(() => {
+    try {
+      const saved = localStorage.getItem(ACCOUNT_STORAGE_KEY);
+      return saved
+        ? JSON.parse(saved)
+        : {
+            isSignedIn: false,
+            user: {
+              name: 'Guest Shopper',
+              email: STORE_CONTACT.email,
+              phone: STORE_CONTACT.phone,
+            },
+            shippingAddress: DEFAULT_ADDRESS,
+          };
+    } catch {
+      return {
+        isSignedIn: false,
+        user: {
+          name: 'Guest Shopper',
+          email: STORE_CONTACT.email,
+          phone: STORE_CONTACT.phone,
+        },
+        shippingAddress: DEFAULT_ADDRESS,
+      };
     }
   });
 
@@ -83,6 +130,22 @@ export function StoreProvider({ children }) {
       // Ignore storage quota issues.
     }
   }, [orders]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlist));
+    } catch {
+      // Ignore storage quota issues.
+    }
+  }, [wishlist]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(ACCOUNT_STORAGE_KEY, JSON.stringify(accountState));
+    } catch {
+      // Ignore storage quota issues.
+    }
+  }, [accountState]);
 
   useEffect(() => {
     try {
@@ -165,6 +228,23 @@ export function StoreProvider({ children }) {
 
   const clearCart = () => setCart([]);
 
+  const toggleWishlist = (product) => {
+    if (!product || !product.slug) return;
+    setWishlist((prev) => {
+      const exists = prev.includes(product.slug);
+      const next = exists ? prev.filter((s) => s !== product.slug) : [product.slug, ...prev];
+      showToast(exists ? `${product.code} removed from wishlist` : `${product.code} saved to wishlist`);
+      return next;
+    });
+  };
+
+  const isInWishlist = (slug) => wishlist.includes(slug);
+
+  const wishlistProducts = useMemo(
+    () => products.filter((p) => wishlist.includes(p.slug)),
+    [products, wishlist]
+  );
+
   const openQuickBuy = (product, options = {}) => {
     if (!product || !product.in_stock || product.price === null) return;
     setIsCartOpen(false);
@@ -188,7 +268,8 @@ export function StoreProvider({ children }) {
       wcOrderId: remoteRes?.order_id || null,
       wcOrderNumber: remoteRes?.order_number || null,
       createdAt: new Date().toISOString(),
-      status: remoteRes?.status || 'Confirmed',
+      status: remoteRes?.status || 'Order Placed',
+      stageIndex: 0,
     };
     setOrders((prev) => [newOrder, ...prev]);
     if (orderInput.clearExistingCart !== false) {
@@ -256,6 +337,59 @@ export function StoreProvider({ children }) {
     showToast('Review deleted');
   };
 
+  const loginUser = ({ email, name }) => {
+    setAccountState((prev) => ({
+      ...prev,
+      isSignedIn: true,
+      user: {
+        ...prev.user,
+        name: name?.trim() || email.split('@')[0] || 'JT Customer',
+        email: email.trim(),
+      },
+    }));
+    showToast('Signed in to JT Collections account');
+  };
+
+  const registerUser = ({ name, email, phone }) => {
+    setAccountState((prev) => ({
+      ...prev,
+      isSignedIn: true,
+      user: {
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone?.trim() || prev.user.phone,
+      },
+    }));
+    showToast('Account created & signed in');
+  };
+
+  const logoutUser = () => {
+    setAccountState((prev) => ({ ...prev, isSignedIn: false }));
+    showToast('Signed out');
+  };
+
+  const updateAccountDetails = (patch) => {
+    setAccountState((prev) => ({
+      ...prev,
+      user: {
+        ...prev.user,
+        ...patch,
+      },
+    }));
+    showToast('Account details updated');
+  };
+
+  const updateShippingAddress = (addrPatch) => {
+    setAccountState((prev) => ({
+      ...prev,
+      shippingAddress: {
+        ...prev.shippingAddress,
+        ...addrPatch,
+      },
+    }));
+    showToast('Delivery address saved');
+  };
+
   const cartCount = useMemo(() => cart.reduce((sum, item) => sum + item.quantity, 0), [cart]);
   const cartSubtotal = useMemo(
     () => cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
@@ -281,6 +415,17 @@ export function StoreProvider({ children }) {
         updateQuantity,
         removeFromCart,
         clearCart,
+        wishlist,
+        wishlistCount: wishlistProducts.length,
+        wishlistProducts,
+        toggleWishlist,
+        isInWishlist,
+        accountState,
+        loginUser,
+        registerUser,
+        logoutUser,
+        updateAccountDetails,
+        updateShippingAddress,
         orders,
         placeOrder,
         getProductReviews,

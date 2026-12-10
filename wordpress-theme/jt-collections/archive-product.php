@@ -1,6 +1,6 @@
 <?php
 /**
- * Shop Archive Template (/shop/) — All Unstitched Clothing Products
+ * Shop Archive Template (/shop/) — Navy Banner + Left Sidebar Filters + Product Grid
  *
  * @package JT_Collections
  */
@@ -13,6 +13,10 @@ get_header();
 
 $active_cat   = isset( $_GET['category'] ) ? sanitize_title( wp_unslash( $_GET['category'] ) ) : '';
 $search_query = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : get_search_query();
+$max_price    = isset( $_GET['max_price'] ) ? absint( $_GET['max_price'] ) : 10000;
+$sort_by      = isset( $_GET['orderby'] ) ? sanitize_key( wp_unslash( $_GET['orderby'] ) ) : 'featured';
+$pieces_flt   = isset( $_GET['pieces'] ) ? sanitize_text_field( wp_unslash( $_GET['pieces'] ) ) : '';
+$color_flt    = isset( $_GET['color'] ) ? sanitize_key( wp_unslash( $_GET['color'] ) ) : '';
 
 $categories = jt_get_primary_categories();
 $products   = jt_get_catalog_products(
@@ -22,50 +26,169 @@ $products   = jt_get_catalog_products(
 		'limit'    => 100,
 	)
 );
+
+$products = array_values(
+	array_filter(
+		$products,
+		function ( $p ) use ( $max_price, $pieces_flt, $color_flt ) {
+			if ( null !== $p['price'] && $p['price'] > $max_price ) {
+				return false;
+			}
+			if ( $pieces_flt && false === strpos( strtolower( (string) $p['pieces'] ), strtolower( $pieces_flt ) ) ) {
+				return false;
+			}
+			if ( $color_flt ) {
+				$hay = strtolower( implode( ' ', (array) $p['colors'] ) . ' ' . $p['name'] );
+				if ( false === strpos( $hay, $color_flt ) ) {
+					return false;
+				}
+			}
+			return true;
+		}
+	)
+);
+
+if ( 'price' === $sort_by ) {
+	usort( $products, function ( $a, $b ) { return ( $a['price'] ?? 999999 ) <=> ( $b['price'] ?? 999999 ); } );
+} elseif ( 'price-desc' === $sort_by ) {
+	usort( $products, function ( $a, $b ) { return ( $b['price'] ?? 0 ) <=> ( $a['price'] ?? 0 ); } );
+}
 ?>
-<section class="jt-page-hero">
-	<div class="jt-container">
-		<nav class="jt-breadcrumb" aria-label="Breadcrumb">
+<section class="jt-navy-banner jt-has-corners">
+	<?php echo jt_botanical_corner_svg( 'top-left', true ); ?>
+	<?php echo jt_botanical_corner_svg( 'top-right', true ); ?>
+	<div class="jt-container jt-rel-z" style="text-align:center;">
+		<nav class="jt-breadcrumb" style="justify-content:center;color:rgba(255,255,255,0.75);" aria-label="Breadcrumb">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>">Home</a>
 			<span>/</span>
-			<span>Shop Unstitched</span>
+			<span style="color:var(--jt-gold);font-weight:700;">Shop</span>
 		</nav>
-		<h1 class="jt-page-title">All Unstitched Collections</h1>
-		<p class="jt-page-subtitle">Explore all 2-piece &amp; 3-piece unstitched Dhanak, Khaddar, Linen, and Karandi suits.</p>
+		<h1 class="jt-page-title" style="color:#fff;">Our Collections</h1>
+		<p class="jt-page-subtitle" style="color:rgba(255,255,255,0.8);margin:0 auto;">
+			Discover all <?php echo esc_html( count( $products ) ); ?> unstitched Dhanak, Khaddar, Linen &amp; Karandi styles.
+		</p>
 	</div>
 </section>
 
-<section class="jt-section">
-	<div class="jt-container">
-		<div class="jt-shop-toolbar">
-			<div class="jt-filter-pills">
-				<a href="<?php echo esc_url( home_url( '/shop/' ) ); ?>" class="jt-pill <?php echo '' === $active_cat ? 'is-active' : ''; ?>">All Suits</a>
-				<?php foreach ( $categories as $cat ) : ?>
-					<a href="<?php echo esc_url( $cat['url'] ); ?>" class="jt-pill <?php echo $cat['slug'] === $active_cat ? 'is-active' : ''; ?>">
-						<?php echo esc_html( $cat['name'] ); ?> (<?php echo esc_html( $cat['count'] ); ?>)
-					</a>
-				<?php endforeach; ?>
+<section class="jt-section" style="background:var(--jt-ivory-soft);padding:42px 0;">
+	<div class="jt-container jt-shop-layout">
+		<!-- Left Sidebar Filters matching Screenshot #2 -->
+		<aside class="jt-shop-sidebar">
+			<div class="jt-sidebar-head">
+				<h3>Filters</h3>
+				<a href="<?php echo esc_url( home_url( '/shop/' ) ); ?>" class="jt-reset-link">Reset</a>
 			</div>
-			<div class="jt-shop-count">
-				Showing <strong><?php echo esc_html( count( $products ) ); ?></strong> unstitched suits
-			</div>
-		</div>
 
-		<?php if ( ! empty( $products ) ) : ?>
-			<div class="jt-grid-4">
-				<?php
-				foreach ( $products as $item ) {
-					get_template_part( 'template-parts/product-card', null, array( 'product' => $item ) );
-				}
-				?>
+			<div class="jt-sidebar-block">
+				<h4>Categories</h4>
+				<ul class="jt-cat-filter-list">
+					<li>
+						<a href="<?php echo esc_url( home_url( '/shop/' ) ); ?>" class="<?php echo '' === $active_cat ? 'is-active' : ''; ?>">
+							<span>All Unstitched</span><span>(34)</span>
+						</a>
+					</li>
+					<?php foreach ( $categories as $cat ) : ?>
+						<li>
+							<a href="<?php echo esc_url( $cat['url'] ); ?>" class="<?php echo $cat['slug'] === $active_cat ? 'is-active' : ''; ?>">
+								<span><?php echo esc_html( $cat['name'] ); ?></span>
+								<span>(<?php echo esc_html( $cat['count'] ); ?>)</span>
+							</a>
+						</li>
+					<?php endforeach; ?>
+				</ul>
 			</div>
-		<?php else : ?>
-			<div class="jt-empty-state">
-				<h3>No matching suits found</h3>
-				<p>Reset your filters to view all unstitched collections.</p>
-				<a href="<?php echo esc_url( home_url( '/shop/' ) ); ?>" class="jt-btn jt-btn-primary">View All Suits</a>
+
+			<form method="get" action="<?php echo esc_url( home_url( '/shop/' ) ); ?>" class="jt-sidebar-form">
+				<?php if ( $active_cat ) : ?>
+					<input type="hidden" name="category" value="<?php echo esc_attr( $active_cat ); ?>" />
+				<?php endif; ?>
+				<?php if ( $search_query ) : ?>
+					<input type="hidden" name="s" value="<?php echo esc_attr( $search_query ); ?>" />
+				<?php endif; ?>
+
+				<div class="jt-sidebar-block">
+					<h4>Suit Cut</h4>
+					<div class="jt-cut-pills">
+						<?php foreach ( array( '' => 'All Cuts', '3-piece' => '3-Piece', '2-piece' => '2-Piece' ) as $k => $lbl ) : ?>
+							<label class="jt-cut-pill <?php echo $pieces_flt === $k ? 'is-active' : ''; ?>">
+								<input type="radio" name="pieces" value="<?php echo esc_attr( $k ); ?>" <?php checked( $pieces_flt, $k ); ?> onchange="this.form.submit()" />
+								<span><?php echo esc_html( $lbl ); ?></span>
+							</label>
+						<?php endforeach; ?>
+					</div>
+				</div>
+
+				<div class="jt-sidebar-block">
+					<div style="display:flex;justify-content:space-between;align-items:center;">
+						<h4>Filter by Price</h4>
+						<span style="font-size:11px;font-weight:700;color:var(--jt-gold-hover);">Max Rs. <?php echo esc_html( number_format( $max_price ) ); ?></span>
+					</div>
+					<input type="range" name="max_price" min="3000" max="10000" step="500" value="<?php echo esc_attr( $max_price ); ?>" style="width:100%;accent-color:#C99A45;" />
+					<button type="submit" class="jt-btn jt-btn-primary jt-btn-sm jt-btn-block" style="margin-top:8px;">Apply Filter</button>
+				</div>
+
+				<div class="jt-sidebar-block">
+					<h4>Color</h4>
+					<div class="jt-color-dots">
+						<?php
+						foreach ( array(
+							'black'   => '#111827',
+							'ivory'   => '#F3EAD8',
+							'maroon'  => '#7F1D1D',
+							'navy'    => '#0F2942',
+							'emerald' => '#065F46',
+							'peach'   => '#E89575',
+							'olive'   => '#556B2F',
+							'plum'    => '#581C87',
+						) as $ckey => $chex ) :
+							$link_url = add_query_arg(
+								array(
+									'color'     => $color_flt === $ckey ? false : $ckey,
+									'max_price' => $max_price,
+								),
+								home_url( '/shop/' )
+							);
+							?>
+							<a href="<?php echo esc_url( $link_url ); ?>" class="jt-color-dot <?php echo $color_flt === $ckey ? 'is-active' : ''; ?>" style="background:<?php echo esc_attr( $chex ); ?>;" title="<?php echo esc_attr( ucfirst( $ckey ) ); ?>"></a>
+						<?php endforeach; ?>
+					</div>
+				</div>
+			</form>
+		</aside>
+
+		<!-- Right Column Grid -->
+		<div>
+			<div class="jt-shop-toolbar-card">
+				<div class="jt-shop-count">
+					Showing <strong><?php echo esc_html( count( $products ) ); ?></strong> unstitched suits
+				</div>
+
+				<form method="get" action="<?php echo esc_url( home_url( '/shop/' ) ); ?>" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+					<input type="search" name="s" value="<?php echo esc_attr( $search_query ); ?>" placeholder="Search code or color..." class="jt-toolbar-input" />
+					<select name="orderby" onchange="this.form.submit()" class="jt-toolbar-select">
+						<option value="featured" <?php selected( $sort_by, 'featured' ); ?>>Default sorting</option>
+						<option value="price" <?php selected( $sort_by, 'price' ); ?>>Price: Low to High</option>
+						<option value="price-desc" <?php selected( $sort_by, 'price-desc' ); ?>>Price: High to Low</option>
+					</select>
+				</form>
 			</div>
-		<?php endif; ?>
+
+			<?php if ( ! empty( $products ) ) : ?>
+				<div class="jt-grid-3">
+					<?php
+					foreach ( $products as $item ) {
+						get_template_part( 'template-parts/product-card', null, array( 'product' => $item ) );
+					}
+					?>
+				</div>
+			<?php else : ?>
+				<div class="jt-empty-state">
+					<h3>No matching suits found</h3>
+					<p>Reset your filters to view all unstitched collections.</p>
+					<a href="<?php echo esc_url( home_url( '/shop/' ) ); ?>" class="jt-btn jt-btn-primary">Reset Filters</a>
+				</div>
+			<?php endif; ?>
+		</div>
 	</div>
 </section>
 <?php

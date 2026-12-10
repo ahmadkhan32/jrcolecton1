@@ -10,10 +10,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 function jt_collections_enqueue_assets() {
-	// Editorial luxury serif + clean UI sans-serif pairing.
+	// Editorial Playfair Display + Inter typography pairing matching React Vite storefront.
 	wp_enqueue_style(
 		'jt-google-fonts',
-		'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap',
+		'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&display=swap',
 		array(),
 		null
 	);
@@ -32,9 +32,9 @@ function jt_collections_enqueue_assets() {
 		JT_THEME_VERSION
 	);
 
-	// Dynamic Customizer colors.
-	$primary_color = get_theme_mod( 'jt_primary_color', '#5B21B6' );
-	$gold_color    = get_theme_mod( 'jt_gold_color', '#C59B27' );
+	// Dynamic Customizer colors (Navy #071F35 & Gold #C99A45).
+	$primary_color = get_theme_mod( 'jt_primary_color', '#071F35' );
+	$gold_color    = get_theme_mod( 'jt_gold_color', '#C99A45' );
 	$inline_css    = sprintf(
 		':root { --jt-primary: %s; --jt-gold: %s; }',
 		esc_attr( $primary_color ),
@@ -50,21 +50,44 @@ function jt_collections_enqueue_assets() {
 		true
 	);
 
+	$catalog_mini = array();
+	if ( function_exists( 'jt_get_catalog_products' ) ) {
+		foreach ( jt_get_catalog_products( array( 'limit' => 50 ) ) as $item ) {
+			$catalog_mini[ $item['slug'] ] = array(
+				'id'       => $item['id'],
+				'code'     => $item['code'],
+				'slug'     => $item['slug'],
+				'name'     => $item['name'],
+				'category' => $item['category'],
+				'pieces'   => $item['pieces'],
+				'price'    => $item['price'],
+				'regular'  => $item['regular_price'] ?? null,
+				'image'    => $item['image_urls'][0] ?? '',
+				'url'      => $item['product_url'],
+				'inStock'  => ! empty( $item['in_stock'] ),
+				'color'    => $item['colors'][0] ?? 'As Shown',
+			);
+		}
+	}
+
 	wp_localize_script(
 		'jt-collections-navigation',
 		'jtThemeData',
 		array(
-			'homeUrl'     => esc_url( home_url( '/' ) ),
-			'shopUrl'     => esc_url( home_url( '/shop/' ) ),
-			'cartUrl'     => esc_url( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' ) ),
-			'checkoutUrl' => esc_url( function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : home_url( '/checkout/' ) ),
-			'ajaxUrl'     => esc_url( admin_url( 'admin-ajax.php' ) ),
-			'restUrl'     => esc_url( rest_url( 'jt/v1/' ) ),
-			'nonce'       => wp_create_nonce( 'wp_rest' ),
-			'wcActive'    => class_exists( 'WooCommerce' ),
-			'initialCart' => function_exists( 'jt_wc_cart_payload' ) ? jt_wc_cart_payload() : array( 'items' => array(), 'count' => 0, 'subtotal' => 0 ),
-			'currency'    => 'PKR',
-			'pkStates'    => jt_get_pakistan_states_cities(),
+			'homeUrl'       => esc_url( home_url( '/' ) ),
+			'shopUrl'       => esc_url( home_url( '/shop/' ) ),
+			'cartUrl'       => esc_url( function_exists( 'wc_get_cart_url' ) ? wc_get_cart_url() : home_url( '/cart/' ) ),
+			'checkoutUrl'   => esc_url( function_exists( 'wc_get_checkout_url' ) ? wc_get_checkout_url() : home_url( '/checkout/' ) ),
+			'wishlistUrl'   => esc_url( home_url( '/wishlist/' ) ),
+			'trackOrderUrl' => esc_url( home_url( '/track-order/' ) ),
+			'ajaxUrl'       => esc_url( admin_url( 'admin-ajax.php' ) ),
+			'restUrl'       => esc_url( rest_url( 'jt/v1/' ) ),
+			'nonce'         => wp_create_nonce( 'wp_rest' ),
+			'wcActive'      => class_exists( 'WooCommerce' ),
+			'initialCart'   => function_exists( 'jt_wc_cart_payload' ) ? jt_wc_cart_payload() : array( 'items' => array(), 'count' => 0, 'subtotal' => 0 ),
+			'catalogMap'    => $catalog_mini,
+			'currency'      => 'PKR',
+			'pkStates'      => jt_get_pakistan_states_cities(),
 		)
 	);
 }

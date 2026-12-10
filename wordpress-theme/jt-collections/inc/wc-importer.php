@@ -141,7 +141,17 @@ function jt_render_product_specs_metabox( $post ) {
 		} else {
 			echo '<input type="' . esc_attr( $cfg['type'] ) . '" id="' . esc_attr( $key ) . '" name="' . esc_attr( $key ) . '" value="' . esc_attr( (string) $value ) . '" class="large-text" />';
 			if ( '_jt_video_url' === $key ) {
-				echo '<p style="margin-top:6px;"><button type="button" class="button" id="jt-single-pick-video">' . esc_html__( 'Select Video from Media Library', 'jt-collections' ) . '</button></p>';
+				$preview_vid = ! empty( $value ) ? $value : ( JT_THEME_URI . '/assets/videos/jt-fashion-showcase.mp4' );
+				echo '<div style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">';
+				echo '<input type="file" id="jt-single-video-file" accept="video/mp4,video/webm,video/quicktime" style="display:none;" />';
+				echo '<button type="button" class="button button-primary" id="jt-single-upload-video">' . esc_html__( 'Upload Video from Computer', 'jt-collections' ) . '</button>';
+				echo '<button type="button" class="button" id="jt-single-pick-video">' . esc_html__( 'Select Video from Media Library', 'jt-collections' ) . '</button>';
+				echo '<button type="button" class="button" id="jt-single-reset-video">' . esc_html__( 'Reset to Default', 'jt-collections' ) . '</button>';
+				echo '<span id="jt-single-video-status" style="font-weight:600;color:#071F35;"></span>';
+				echo '</div>';
+				echo '<div style="margin-top:8px;">';
+				echo '<video id="jt-single-video-preview" src="' . esc_url( $preview_vid ) . '" controls muted playsinline preload="metadata" style="max-width:300px;max-height:170px;border-radius:8px;background:#071F35;border:1px solid #d1d5db;display:block;"></video>';
+				echo '</div>';
 			}
 		}
 		if ( ! empty( $cfg['hint'] ) ) {
@@ -189,6 +199,63 @@ function jt_render_product_specs_metabox( $post ) {
 			});
 			f.open();
 		});
+		function syncSingleVideoPreview(url){
+			var u = url || <?php echo wp_json_encode( JT_THEME_URI . '/assets/videos/jt-fashion-showcase.mp4' ); ?>;
+			var $v = $('#jt-single-video-preview');
+			if ($v.length) {
+				$v.attr('src', u);
+				if ($v[0] && typeof $v[0].load === 'function') $v[0].load();
+			}
+		}
+		$('#_jt_video_url').on('input change', function(){
+			syncSingleVideoPreview($(this).val().trim());
+		});
+		$('#jt-single-upload-video').on('click', function(e){
+			e.preventDefault();
+			$('#jt-single-video-file').trigger('click');
+		});
+		$('#jt-single-video-file').on('change', function(){
+			var input = this;
+			if (!input.files || !input.files[0]) return;
+			var $btn = $('#jt-single-upload-video');
+			var $st = $('#jt-single-video-status');
+			var fd = new FormData();
+			fd.append('action', 'jt_upload_product_video');
+			fd.append('nonce', <?php echo wp_json_encode( wp_create_nonce( 'jt_catalog_manager_nonce' ) ); ?>);
+			fd.append('wc_id', <?php echo wp_json_encode( (int) $post->ID ); ?>);
+			fd.append('video_file', input.files[0]);
+
+			$btn.prop('disabled', true);
+			$st.css('color', '#071F35').text('Uploading video...');
+			$.ajax({
+				url: <?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>,
+				type: 'POST',
+				data: fd,
+				processData: false,
+				contentType: false
+			}).done(function(res){
+				$btn.prop('disabled', false);
+				if (res && res.success && res.data && res.data.url) {
+					$('#_jt_video_url').val(res.data.url);
+					syncSingleVideoPreview(res.data.url);
+					$st.css('color', '#047857').text('Uploaded! Click Update/Publish to save suit.');
+				} else {
+					var msg = (res && res.data && res.data.message) ? res.data.message : 'Upload failed';
+					$st.css('color', '#dc2626').text(msg);
+				}
+			}).fail(function(){
+				$btn.prop('disabled', false);
+				$st.css('color', '#dc2626').text('Upload error');
+			}).always(function(){
+				$(input).val('');
+			});
+		});
+		$('#jt-single-reset-video').on('click', function(e){
+			e.preventDefault();
+			var defUrl = <?php echo wp_json_encode( JT_THEME_URI . '/assets/videos/jt-fashion-showcase.mp4' ); ?>;
+			$('#_jt_video_url').val(defUrl);
+			syncSingleVideoPreview(defUrl);
+		});
 		$('#jt-single-pick-video').on('click', function(e){
 			e.preventDefault();
 			if (!wp || !wp.media) return;
@@ -196,6 +263,7 @@ function jt_render_product_specs_metabox( $post ) {
 			f.on('select', function(){
 				var a = f.state().get('selection').first().toJSON();
 				$('#_jt_video_url').val(a.url);
+				syncSingleVideoPreview(a.url);
 			});
 			f.open();
 		});

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Minus, Plus, ShieldCheck, Truck, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useStore } from '../hooks/useStore';
 import { formatPKR } from '../data/catalog';
+import { STORE_CONTACT } from '../data/editorial';
 import {
   PAKISTAN_STATES,
   getCitiesForState,
@@ -51,7 +53,7 @@ export function QuickBuyModal() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!isValidPakistaniPhone(phone)) {
-      setPhoneError('Enter a valid Pakistani mobile number (e.g. 0334-8829157 or +92 334 8829157).');
+      setPhoneError(`Enter a valid Pakistani mobile number (e.g. ${STORE_CONTACT.phone}).`);
       return;
     }
     setPhoneError('');
@@ -95,24 +97,22 @@ export function QuickBuyModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/65 backdrop-blur-xs overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-navy-950/65 backdrop-blur-xs overflow-y-auto"
       onClick={closeModal}
       role="dialog"
       aria-modal="true"
       aria-label="Quick Buy Now Order"
     >
       <div
-        className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-stone-border overflow-hidden my-auto max-h-[94vh] flex flex-col"
+        className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-stone-border overflow-hidden my-auto max-h-[94vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 sm:px-6 py-4 bg-plum-950 text-white shrink-0">
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 bg-navy-950 text-white shrink-0">
           <div>
             <span className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-gold-400 block">
               Express Cash on Delivery
             </span>
-            <h3 className="font-display text-2xl font-bold leading-tight">
-              Quick Buy Now
-            </h3>
+            <h3 className="font-display text-2xl font-bold leading-tight">Quick Buy Now</h3>
           </div>
           <button
             type="button"
@@ -129,10 +129,10 @@ export function QuickBuyModal() {
             <div className="text-center py-4 space-y-4">
               <CheckCircle2 size={52} className="mx-auto text-emerald-600" />
               <div>
-                <span className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-plum-700">
+                <span className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-gold-600">
                   Order Placed Successfully
                 </span>
-                <h4 className="font-display text-3xl font-bold text-slate-900 mt-1">
+                <h4 className="font-display text-3xl font-bold text-navy-950 mt-1">
                   Thank You, {confirmedOrder.customerName}
                 </h4>
               </div>
@@ -142,7 +142,7 @@ export function QuickBuyModal() {
                 <strong>{confirmedOrder.city}</strong>, <strong>{confirmedOrder.state}</strong>.
               </p>
 
-              <div className="bg-ivory border border-stone-border rounded-2xl p-4 text-left text-sm space-y-2">
+              <div className="bg-ivory border border-stone-border rounded-xl p-4 text-left text-sm space-y-2">
                 <div className="flex justify-between gap-2">
                   <span>
                     {product.code} ({selectedColor}) &times; {quantity}
@@ -153,45 +153,55 @@ export function QuickBuyModal() {
                   <span>Nationwide Delivery</span>
                   <strong>{shippingFee === 0 ? 'FREE' : formatPKR(shippingFee)}</strong>
                 </div>
-                <div className="flex justify-between gap-2 pt-2 border-t border-stone-border font-extrabold text-plum-950">
+                <div className="flex justify-between gap-2 pt-2 border-t border-stone-border font-extrabold text-navy-950">
                   <span>Payable on Delivery</span>
                   <span>{formatPKR(total)}</span>
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={closeModal}
-                className="w-full bg-plum-950 hover:bg-plum-700 text-white py-3.5 rounded-full text-xs font-bold uppercase tracking-wider cursor-pointer"
-              >
-                Continue Shopping
-              </button>
+              <div className="grid grid-cols-2 gap-3">
+                <Link
+                  to={`/track-order/?order=${encodeURIComponent(
+                    confirmedOrder.wcOrderNumber || confirmedOrder.id
+                  )}`}
+                  onClick={closeModal}
+                  className="py-3 rounded-lg border border-navy-950/25 text-navy-950 text-xs font-bold uppercase tracking-wider text-center"
+                >
+                  Track Order
+                </Link>
+                <button
+                  type="button"
+                  onClick={closeModal}
+                  className="bg-navy-950 hover:bg-navy-800 text-white py-3 rounded-lg text-xs font-bold uppercase tracking-wider cursor-pointer"
+                >
+                  Continue Shopping
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Product Mini Summary */}
-              <div className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-ivory border border-stone-border">
+              <div className="flex items-center gap-3.5 p-3.5 rounded-xl bg-ivory border border-stone-border">
                 <img
                   src={product.image_urls[0]}
                   alt={product.name}
-                  className="w-16 h-20 rounded-xl object-contain bg-white border border-stone-border shrink-0"
+                  className="w-16 h-20 rounded-lg object-contain bg-white border border-stone-border shrink-0"
                 />
                 <div className="flex-1 min-w-0">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-plum-700">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-gold-600">
                     {product.code} &middot; {product.pieces}
                   </p>
-                  <h4 className="font-bold text-sm text-slate-900 line-clamp-1">
+                  <h4 className="font-bold text-sm text-navy-950 line-clamp-1">
                     {product.name}
                   </h4>
                   <div className="flex flex-wrap items-center justify-between gap-2 mt-2">
-                    <span className="font-extrabold text-sm text-slate-900">
+                    <span className="font-extrabold text-sm text-navy-950">
                       {formatPKR(product.price)}
                     </span>
-                    <div className="inline-flex items-center border border-stone-border rounded-full bg-white px-1.5 py-0.5">
+                    <div className="inline-flex items-center border border-stone-border rounded-lg bg-white px-1.5 py-0.5">
                       <button
                         type="button"
                         onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                        className="p-1 text-slate-700 hover:text-plum-700 cursor-pointer"
+                        className="p-1 text-navy-950 cursor-pointer"
                         aria-label="Decrease quantity"
                       >
                         <Minus size={12} />
@@ -200,7 +210,7 @@ export function QuickBuyModal() {
                       <button
                         type="button"
                         onClick={() => setQuantity((q) => q + 1)}
-                        className="p-1 text-slate-700 hover:text-plum-700 cursor-pointer"
+                        className="p-1 text-navy-950 cursor-pointer"
                         aria-label="Increase quantity"
                       >
                         <Plus size={12} />
@@ -221,9 +231,9 @@ export function QuickBuyModal() {
                         key={clr}
                         type="button"
                         onClick={() => setSelectedColor(clr)}
-                        className={`px-3 py-1 rounded-full text-xs font-bold border cursor-pointer ${
+                        className={`px-3 py-1 rounded-lg text-xs font-bold border cursor-pointer ${
                           selectedColor === clr
-                            ? 'bg-plum-950 text-white border-plum-950'
+                            ? 'bg-navy-950 text-white border-navy-950'
                             : 'bg-white text-slate-700 border-stone-border'
                         }`}
                       >
@@ -234,7 +244,6 @@ export function QuickBuyModal() {
                 </div>
               )}
 
-              {/* Customer Name */}
               <div>
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block mb-1">
                   Full Name *
@@ -245,11 +254,10 @@ export function QuickBuyModal() {
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="e.g. Ayesha Khan"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-border bg-white text-sm focus:outline-none focus:border-plum-600"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-stone-border bg-white text-sm focus:outline-none focus:border-gold-500"
                 />
               </div>
 
-              {/* Pakistani Phone Number */}
               <div>
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block mb-1">
                   Pakistani Phone Number *
@@ -262,15 +270,14 @@ export function QuickBuyModal() {
                     setPhone(e.target.value);
                     if (phoneError) setPhoneError('');
                   }}
-                  placeholder="0334-8829157 or +92 334 8829157"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-border bg-white text-sm focus:outline-none focus:border-plum-600"
+                  placeholder={STORE_CONTACT.phone}
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-stone-border bg-white text-sm focus:outline-none focus:border-gold-500"
                 />
                 {phoneError && (
                   <p className="text-xs font-semibold text-red-600 mt-1">{phoneError}</p>
                 )}
               </div>
 
-              {/* State in Pakistan & City (after State) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block mb-1">
@@ -280,7 +287,7 @@ export function QuickBuyModal() {
                     required
                     value={stateName}
                     onChange={(e) => handleStateChange(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-border bg-white text-sm focus:outline-none focus:border-plum-600"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-stone-border bg-white text-sm focus:outline-none focus:border-gold-500"
                   >
                     {PAKISTAN_STATES.map((st) => (
                       <option key={st.code} value={st.name}>
@@ -298,7 +305,7 @@ export function QuickBuyModal() {
                     required
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-border bg-white text-sm focus:outline-none focus:border-plum-600"
+                    className="w-full px-3.5 py-2.5 rounded-lg border border-stone-border bg-white text-sm focus:outline-none focus:border-gold-500"
                   >
                     {availableCities.map((c) => (
                       <option key={c} value={c}>
@@ -309,7 +316,6 @@ export function QuickBuyModal() {
                 </div>
               </div>
 
-              {/* Delivery Address */}
               <div>
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-700 block mb-1">
                   Delivery Address *
@@ -320,21 +326,20 @@ export function QuickBuyModal() {
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
                   placeholder="House No, Street, Block / Sector, Landmark"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-border bg-white text-sm focus:outline-none focus:border-plum-600"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-stone-border bg-white text-sm focus:outline-none focus:border-gold-500"
                 />
               </div>
 
-              {/* Totals Bar */}
-              <div className="bg-ivory border border-stone-border rounded-2xl p-3.5 text-xs space-y-1.5">
+              <div className="bg-ivory border border-stone-border rounded-xl p-3.5 text-xs space-y-1.5">
                 <div className="flex justify-between text-slate-600">
                   <span className="inline-flex items-center gap-1.5">
-                    <Truck size={14} className="text-plum-700" /> Delivery Fee
+                    <Truck size={14} className="text-navy-950" /> Delivery Fee
                   </span>
-                  <strong className="text-slate-900">
+                  <strong className="text-navy-950">
                     {shippingFee === 0 ? 'FREE' : formatPKR(shippingFee)}
                   </strong>
                 </div>
-                <div className="flex justify-between text-sm font-extrabold text-plum-950 pt-1 border-t border-stone-border">
+                <div className="flex justify-between text-sm font-extrabold text-navy-950 pt-1 border-t border-stone-border">
                   <span>Total Payable (COD)</span>
                   <span>{formatPKR(total)}</span>
                 </div>
@@ -343,7 +348,7 @@ export function QuickBuyModal() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 bg-gold-500 hover:bg-gold-600 disabled:opacity-60 text-white py-3.5 px-6 rounded-full text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 bg-gold-500 hover:bg-gold-600 disabled:opacity-60 text-white py-3.5 px-6 rounded-lg text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer"
               >
                 <ShieldCheck size={16} />
                 {submitting ? 'Placing Order...' : `Confirm Order — ${formatPKR(total)}`}

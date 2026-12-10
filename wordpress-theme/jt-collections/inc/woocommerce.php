@@ -395,10 +395,18 @@ function jt_register_virtual_routes() {
 	add_rewrite_tag( '%jt_cat%', '([^&]+)' );
 	add_rewrite_tag( '%jt_product%', '([^&]+)' );
 
+	add_rewrite_rule( '^about-us/?$', 'index.php?jt_route=about', 'top' );
+	add_rewrite_rule( '^wishlist/?$', 'index.php?jt_route=wishlist', 'top' );
+	add_rewrite_rule( '^track-order/?$', 'index.php?jt_route=track-order', 'top' );
+	add_rewrite_rule( '^login/?$', 'index.php?jt_route=login', 'top' );
+	add_rewrite_rule( '^forgot-password/?$', 'index.php?jt_route=forgot-password', 'top' );
+
 	if ( ! class_exists( 'WooCommerce' ) ) {
 		add_rewrite_rule( '^shop/?$', 'index.php?jt_route=shop', 'top' );
 		add_rewrite_rule( '^product-category/([^/]+)/?$', 'index.php?jt_route=category&jt_cat=$matches[1]', 'top' );
 		add_rewrite_rule( '^product/([^/]+)/?$', 'index.php?jt_route=product&jt_product=$matches[1]', 'top' );
+		add_rewrite_rule( '^my-account/?$', 'index.php?jt_route=my-account', 'top' );
+		add_rewrite_rule( '^blog/?$', 'index.php?jt_route=blog', 'top' );
 	}
 }
 add_action( 'init', 'jt_register_virtual_routes' );
@@ -406,9 +414,21 @@ add_action( 'init', 'jt_register_virtual_routes' );
 function jt_virtual_template_include( $template ) {
 	$route = get_query_var( 'jt_route' );
 	if ( ! $route ) return $template;
-	if ( 'shop' === $route ) return locate_template( 'archive-product.php' ) ?: $template;
-	if ( 'category' === $route ) return locate_template( 'taxonomy-product_cat.php' ) ?: $template;
-	if ( 'product' === $route ) return locate_template( 'single-product.php' ) ?: $template;
+	$map = array(
+		'shop'            => 'archive-product.php',
+		'category'        => 'taxonomy-product_cat.php',
+		'product'         => 'single-product.php',
+		'about'           => 'page-templates/template-about.php',
+		'wishlist'        => 'page-templates/template-wishlist.php',
+		'track-order'     => 'page-templates/template-track-order.php',
+		'blog'            => 'page-templates/template-blog.php',
+		'my-account'      => 'page-templates/template-my-account.php',
+		'login'           => 'page-templates/template-login.php',
+		'forgot-password' => 'page-templates/template-forgot-password.php',
+	);
+	if ( isset( $map[ $route ] ) ) {
+		return locate_template( $map[ $route ] ) ?: $template;
+	}
 	return $template;
 }
 add_filter( 'template_include', 'jt_virtual_template_include', 99 );

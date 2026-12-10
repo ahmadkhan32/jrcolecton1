@@ -2,8 +2,8 @@
 /**
  * WordPress REST API Endpoints for Headless React.js Frontend Integration
  *
- * Exposes /wp-json/jt/v1/catalog, /categories, /products, /products/<slug>, and /menus
- * so the React.js storefront can sync live WordPress Appearance Menus & WooCommerce catalog.
+ * Exposes /wp-json/jt/v1/catalog, /categories, /products, /products/<slug>,
+ * /menus, /orders, /orders/track, and /contact.
  *
  * @package JT_Collections
  */
@@ -82,6 +82,26 @@ function jt_register_rest_routes() {
 			'permission_callback' => '__return_true',
 		)
 	);
+
+	register_rest_route(
+		'jt/v1',
+		'/orders/track',
+		array(
+			'methods'             => 'GET',
+			'callback'            => 'jt_rest_track_order',
+			'permission_callback' => '__return_true',
+		)
+	);
+
+	register_rest_route(
+		'jt/v1',
+		'/contact',
+		array(
+			'methods'             => 'POST',
+			'callback'            => 'jt_rest_submit_contact',
+			'permission_callback' => '__return_true',
+		)
+	);
 }
 add_action( 'rest_api_init', 'jt_register_rest_routes' );
 
@@ -113,7 +133,7 @@ function jt_rest_get_catalog() {
 	return rest_ensure_response(
 		array(
 			'brand'        => 'JT Collections',
-			'tagline'      => get_theme_mod( 'jt_hero_title', 'Your Identity, Our Design' ),
+			'tagline'      => get_theme_mod( 'jt_hero_title', 'Winter Elegance, Woven for You' ),
 			'currency'     => 'PKR',
 			'categories'   => jt_get_primary_categories(),
 			'products'     => jt_rest_strip_wc_obj( jt_get_catalog_products( array( 'limit' => 100 ) ) ),
@@ -217,7 +237,7 @@ function jt_rest_get_menus() {
 	$locations = get_nav_menu_locations();
 	$output    = array();
 
-	foreach ( array( 'primary', 'mobile', 'footer_categories', 'footer_company', 'footer_support' ) as $loc ) {
+	foreach ( array( 'primary', 'mobile', 'footer_categories', 'footer_company' ) as $loc ) {
 		if ( empty( $locations[ $loc ] ) ) {
 			continue;
 		}
@@ -265,13 +285,14 @@ function jt_rest_create_order( WP_REST_Request $request ) {
 	$state   = sanitize_text_field( (string) ( $params['state'] ?? 'Punjab' ) );
 	$city    = sanitize_text_field( (string) ( $params['city'] ?? 'Lahore' ) );
 	$address = sanitize_textarea_field( (string) ( $params['address'] ?? '' ) );
+	$email   = sanitize_email( (string) ( $params['email'] ?? 'tayyabjavaid71@gmail.com' ) );
 	$items   = is_array( $params['items'] ?? null ) ? $params['items'] : array();
 
 	$clean_phone = preg_replace( '/[^\d+]/', '', $phone );
 	if ( '' === trim( $name ) || '' === trim( $address ) || '' === trim( $city ) || ! preg_match( '/^(\+92|92|0)?3\d{9}$/', $clean_phone ) ) {
 		return new WP_Error(
 			'invalid_order',
-			'Please provide Full Name, valid Pakistani Phone Number (03XX-XXXXXXX), State, City, and Delivery Address.',
+			'Please provide Full Name, valid Pakistani Phone Number (+92 334 8829157), State, City, and Delivery Address.',
 			array( 'status' => 400 )
 		);
 	}
@@ -280,7 +301,6 @@ function jt_rest_create_order( WP_REST_Request $request ) {
 		return new WP_Error( 'empty_order', 'Order must contain at least one item.', array( 'status' => 400 ) );
 	}
 
-	// Map state label -> PK state code when applicable.
 	$state_code = $state;
 	foreach ( jt_get_pakistan_states_cities() as $code => $info ) {
 		if ( 0 === strcasecmp( $info['name'], $state ) || 0 === strcasecmp( $code, $state ) ) {
@@ -334,12 +354,11 @@ function jt_rest_create_order( WP_REST_Request $request ) {
 				}
 			}
 
-			$digits = preg_replace( '/\D+/', '', $clean_phone );
-			$addr   = array(
+			$addr = array(
 				'first_name' => $name,
 				'last_name'  => '',
 				'phone'      => $phone,
-				'email'      => 'tayyabjavaid71@gmail.com',
+				'email'      => $email ? $email : 'tayyabjavaid71@gmail.com',
 				'address_1'  => $address,
 				'city'       => $city,
 				'state'      => $state_code,
@@ -374,7 +393,6 @@ function jt_rest_create_order( WP_REST_Request $request ) {
 		}
 	}
 
-	// Fallback if WooCommerce plugin is not yet active on the host.
 	$fallback_num = 'JT-' . wp_rand( 100000, 999999 );
 	return rest_ensure_response(
 		array(
@@ -382,6 +400,64 @@ function jt_rest_create_order( WP_REST_Request $request ) {
 			'order_id'     => 0,
 			'order_number' => $fallback_num,
 			'status'       => 'confirmed',
+		)
+	);
+}
+
+function jt_rest_track_order( WP_REST_Request $request ) {
+	$raw_num = preg_replace( '/[^a-zA-Z0-9-]/', '', ltrim( (string) $request->get_param( 'order' ), '#' ) );
+	if ( '' === $raw_num ) {
+		return new WP_Error( 'invalid_order', 'Order number is required.', array( 'status' => 400 ) );
+	}
+
+	if ( class_exists( 'WooCommerce' ) && function_exists( 'wc_get_order' ) && is_numeric( $raw_num ) ) {
+		$order = wc_get_order( absint( $raw_num ) );
+		if ( $order instanceof WC_Order ) {
+			$status      = $order->get_status();
+			$stage_index = 0;
+			if ( in_array( $status, array( 'processing', 'on-hold' ), true ) ) {
+				$stage_index = 1;
+			} elseif ( 'completed' === $status ) {
+				$stage_index = 3;
+			}
+			return rest_ensure_response(
+				array(
+					'ok'           => true,
+					'id'           => $order->get_order_number(),
+					'customerName' => trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() ),
+					'city'         => $order->get_billing_city(),
+					'address'      => $order->get_billing_address_1(),
+					'total'        => (float) $order->get_total(),
+					'status'       => $status,
+					'stageIndex'   => $stage_index,
+				)
+			);
+		}
+	}
+
+	return new WP_Error( 'not_found', 'Order not found', array( 'status' => 404 ) );
+}
+
+function jt_rest_submit_contact( WP_REST_Request $request ) {
+	$params  = $request->get_json_params();
+	$name    = sanitize_text_field( (string) ( $params['name'] ?? '' ) );
+	$phone   = sanitize_text_field( (string) ( $params['phone'] ?? '' ) );
+	$email   = sanitize_email( (string) ( $params['email'] ?? '' ) );
+	$subject = sanitize_text_field( (string) ( $params['subject'] ?? 'JT Collections Inquiry' ) );
+	$message = sanitize_textarea_field( (string) ( $params['message'] ?? '' ) );
+
+	if ( '' === $name || '' === $message ) {
+		return new WP_Error( 'invalid_contact', 'Name and message are required.', array( 'status' => 400 ) );
+	}
+
+	$to   = get_theme_mod( 'jt_contact_email', 'tayyabjavaid71@gmail.com' );
+	$body = "Name: {$name}\nPhone / WhatsApp: {$phone}\nEmail: {$email}\nSubject: {$subject}\n\n{$message}";
+	@wp_mail( $to, '[JT Collections Inquiry] ' . $subject, $body );
+
+	return rest_ensure_response(
+		array(
+			'ok'      => true,
+			'message' => 'Your message has been received by JT Collections.',
 		)
 	);
 }

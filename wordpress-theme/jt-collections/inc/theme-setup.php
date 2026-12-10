@@ -1,6 +1,6 @@
 <?php
 /**
- * Theme Setup, Menu Registration, Customizer Settings, and Fallbacks
+ * Theme Setup, Menu Registration, Customizer Settings, Botanical Ornament Helpers & Fallbacks
  *
  * @package JT_Collections
  */
@@ -64,8 +64,8 @@ if ( ! function_exists( 'jt_collections_setup' ) ) {
 			array(
 				'primary'           => esc_html__( 'Primary Header Menu (Desktop & Dropdowns)', 'jt-collections' ),
 				'mobile'            => esc_html__( 'Mobile Navigation Menu', 'jt-collections' ),
-				'footer_categories' => esc_html__( 'Footer — Unstitched Collections Menu', 'jt-collections' ),
-				'footer_company'    => esc_html__( 'Footer — Store & Orders Menu', 'jt-collections' ),
+				'footer_categories' => esc_html__( 'Footer — Quick Links Menu', 'jt-collections' ),
+				'footer_company'    => esc_html__( 'Footer — Customer Care Menu', 'jt-collections' ),
 			)
 		);
 
@@ -74,6 +74,15 @@ if ( ! function_exists( 'jt_collections_setup' ) ) {
 	}
 }
 add_action( 'after_setup_theme', 'jt_collections_setup' );
+
+function jt_botanical_corner_svg( $position = 'top-left', $dark = false ) {
+	$stroke = $dark ? 'rgba(201,154,69,0.22)' : 'rgba(201,154,69,0.28)';
+	$fill   = $dark ? 'rgba(201,154,69,0.06)' : 'rgba(201,154,69,0.09)';
+	return '<svg aria-hidden="true" viewBox="0 0 180 140" class="jt-botanical-corner jt-corner-' . esc_attr( $position ) . '" fill="none">'
+		. '<path d="M8 8C42 18 68 42 82 78M14 4C54 10 92 26 122 52M4 34C32 48 52 72 64 108" stroke="' . esc_attr( $stroke ) . '" stroke-width="1.4" stroke-linecap="round"/>'
+		. '<path d="M44 26C56 18 68 20 72 28C60 34 50 32 44 26ZM76 46C88 38 100 40 104 48C92 54 82 52 76 46ZM24 58C36 52 46 56 48 66C36 70 28 66 24 58ZM56 76C66 72 74 78 74 88C64 90 56 84 56 76Z" stroke="' . esc_attr( $stroke ) . '" stroke-width="1.2" fill="' . esc_attr( $fill ) . '"/>'
+		. '</svg>';
+}
 
 function jt_collections_widgets_init() {
 	register_sidebar(
@@ -101,17 +110,17 @@ function jt_collections_customize_register( $wp_customize ) {
 
 	$settings = array(
 		'jt_announcement_text' => array(
-			'default' => 'JT Collections · Unstitched Winter & Luxury Fabrics · Nationwide Cash on Delivery',
+			'default' => 'Free Delivery All Over Pakistan (Orders Rs. 5,000+)  |  14-Day Unstitched Fabric Exchange',
 			'label'   => __( 'Top Announcement Bar Text', 'jt-collections' ),
 			'type'    => 'text',
 		),
 		'jt_hero_eyebrow'      => array(
-			'default' => 'JT Collections — Unstitched Winter 2026',
+			'default' => 'JT Collections — Your Identity, Our Design',
 			'label'   => __( 'Hero Eyebrow Badge', 'jt-collections' ),
 			'type'    => 'text',
 		),
 		'jt_hero_title'        => array(
-			'default' => 'Your Identity, Our Design',
+			'default' => 'Winter Elegance, Woven for You',
 			'label'   => __( 'Hero Headline', 'jt-collections' ),
 			'type'    => 'text',
 		),
@@ -128,6 +137,16 @@ function jt_collections_customize_register( $wp_customize ) {
 		'jt_contact_email'     => array(
 			'default' => 'tayyabjavaid71@gmail.com',
 			'label'   => __( 'Contact Email', 'jt-collections' ),
+			'type'    => 'text',
+		),
+		'jt_primary_color'     => array(
+			'default' => '#071F35',
+			'label'   => __( 'Primary Brand Color (Navy)', 'jt-collections' ),
+			'type'    => 'text',
+		),
+		'jt_gold_color'        => array(
+			'default' => '#C99A45',
+			'label'   => __( 'Accent Gold Color', 'jt-collections' ),
 			'type'    => 'text',
 		),
 	);
@@ -167,9 +186,9 @@ function jt_get_default_nav_structure() {
 			'url'      => $shop_url,
 			'children' => array(
 				array( 'label' => 'All Unstitched Suits', 'url' => $shop_url ),
-				array( 'label' => 'Dhanak', 'url' => home_url( '/product-category/dhanak/' ) ),
-				array( 'label' => 'Khaddar', 'url' => home_url( '/product-category/khaddar/' ) ),
-				array( 'label' => 'Linen', 'url' => home_url( '/product-category/linen/' ) ),
+				array( 'label' => 'Dhanak Collection', 'url' => home_url( '/product-category/dhanak/' ) ),
+				array( 'label' => 'Khaddar Collection', 'url' => home_url( '/product-category/khaddar/' ) ),
+				array( 'label' => 'Linen Collection', 'url' => home_url( '/product-category/linen/' ) ),
 				array( 'label' => 'Karandi & Winter', 'url' => home_url( '/product-category/karandi/' ) ),
 			),
 		),
@@ -188,6 +207,14 @@ function jt_get_default_nav_structure() {
 		array(
 			'label' => 'Karandi',
 			'url'   => home_url( '/product-category/karandi/' ),
+		),
+		array(
+			'label' => 'About Us',
+			'url'   => home_url( '/about-us/' ),
+		),
+		array(
+			'label' => 'Blog',
+			'url'   => home_url( '/blog/' ),
 		),
 		array(
 			'label' => 'Contact',

@@ -1,6 +1,6 @@
 <?php
 /**
- * Product Card Template Part — Unstitched Suits
+ * Product Card Template Part — Unstitched Suits + Wishlist Toggle
  *
  * @package JT_Collections
  * @var array $args { product: array }
@@ -40,6 +40,14 @@ $buy_now_url   = $wc_product_id
 				<span class="jt-badge jt-badge-photos"><?php echo esc_html( count( $product['image_urls'] ) ); ?> Photos</span>
 			<?php endif; ?>
 		</div>
+		<button
+			type="button"
+			class="jt-wishlist-btn jt-card-wish"
+			data-wishlist-slug="<?php echo esc_attr( $product['slug'] ); ?>"
+			aria-label="Save to wishlist"
+		>
+			<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+		</button>
 	</div>
 
 	<div class="jt-product-body">
@@ -69,7 +77,7 @@ $buy_now_url   = $wc_product_id
 			<?php if ( $in_stock && null !== $price ) : ?>
 				<a
 					href="<?php echo esc_url( $add_cart_url ); ?>"
-					class="jt-btn jt-btn-primary jt-btn-sm jt-add-cart-trigger"
+					class="jt-btn jt-btn-gold jt-btn-sm jt-add-cart-trigger"
 					data-product-id="<?php echo esc_attr( $product['id'] ); ?>"
 					data-product-code="<?php echo esc_attr( $product['code'] ?? '' ); ?>"
 					data-product-slug="<?php echo esc_attr( $product['slug'] ); ?>"

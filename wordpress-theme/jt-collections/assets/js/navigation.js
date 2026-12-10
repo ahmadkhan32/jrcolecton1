@@ -1,16 +1,12 @@
 /**
- * JT Collections WordPress Theme — Navigation, Gallery, Zoom, Slide-Over Cart Drawer CRUD & Quick Buy
+ * JT Collections Theme Interactions — Navy / Ivory / Gold Storefront
+ *
+ * Mobile Drawer, Desktop Dropdowns, Gallery Thumbnails, Video Switcher, Lightbox Zoom,
+ * Wishlist CRUD, Slide-Over Cart Drawer (+/-/Remove/View Cart/Checkout + WC AJAX Sync),
+ * Quick Buy Now COD Modal, Product Info Tabs, Review Form & Track Order.
  */
 (function () {
 	'use strict';
-
-	const mobileToggle = document.getElementById('jt-mobile-menu-toggle');
-	const mobileClose = document.getElementById('jt-mobile-menu-close');
-	const mobileDrawer = document.getElementById('jt-mobile-drawer');
-	const mobileOverlay = document.getElementById('jt-mobile-overlay');
-	const searchToggle = document.getElementById('jt-search-toggle');
-	const searchBar = document.getElementById('jt-search-bar');
-	const toastEl = document.getElementById('jt-toast');
 
 	function escapeHtml(str) {
 		return String(str || '')
@@ -21,18 +17,29 @@
 	}
 
 	function formatPKR(val) {
-		return 'Rs. ' + Number(val || 0).toLocaleString('en-PK') + '/-';
+		if (val === null || val === undefined || val === '') return 'Price on Inquiry';
+		return 'Rs. ' + Number(val).toLocaleString('en-PK') + '/-';
 	}
 
+	const toastEl = document.getElementById('jt-toast');
+	let toastTimer = null;
 	function showToast(msg) {
 		if (!toastEl) return;
 		toastEl.textContent = msg;
 		toastEl.hidden = false;
-		clearTimeout(window.__jtToastTimer);
-		window.__jtToastTimer = setTimeout(() => {
+		if (toastTimer) clearTimeout(toastTimer);
+		toastTimer = setTimeout(() => {
 			toastEl.hidden = true;
 		}, 3200);
 	}
+
+	// =========================================================================
+	// Mobile Drawer & Dropdown Submenus
+	// =========================================================================
+	const mobileToggle = document.getElementById('jt-mobile-menu-toggle');
+	const mobileClose = document.getElementById('jt-mobile-menu-close');
+	const mobileDrawer = document.getElementById('jt-mobile-drawer');
+	const mobileOverlay = document.getElementById('jt-mobile-overlay');
 
 	function setDrawerOpen(open) {
 		if (!mobileDrawer || !mobileOverlay || !mobileToggle) return;
@@ -46,11 +53,11 @@
 	if (mobileClose) mobileClose.addEventListener('click', () => setDrawerOpen(false));
 	if (mobileOverlay) mobileOverlay.addEventListener('click', () => setDrawerOpen(false));
 
-	// Expandable Mobile Dropdown Submenus
 	document.querySelectorAll('.jt-mobile-submenu-toggle').forEach((btn) => {
 		btn.addEventListener('click', function () {
-			const li = this.closest('.jt-mobile-item');
-			const submenu = li ? li.querySelector('.jt-mobile-submenu') : null;
+			const item = this.closest('.jt-mobile-item');
+			if (!item) return;
+			const submenu = item.querySelector(':scope > .jt-mobile-submenu');
 			if (!submenu) return;
 			const expanded = this.getAttribute('aria-expanded') === 'true';
 			this.setAttribute('aria-expanded', expanded ? 'false' : 'true');
@@ -58,41 +65,106 @@
 		});
 	});
 
-	// Keyboard Accessible Desktop Dropdowns
-	document.querySelectorAll('.jt-nav-item.has-dropdown > .jt-nav-link').forEach((link) => {
-		link.addEventListener('keydown', function (e) {
-			if (e.key === 'Enter' || e.key === ' ') {
-				const li = this.closest('.jt-nav-item');
-				if (li && !li.classList.contains('is-open')) {
-					e.preventDefault();
-					li.classList.add('is-open');
-					this.setAttribute('aria-expanded', 'true');
-				}
-			}
+	// =========================================================================
+	// Wishlist CRUD (LocalStorage + Live Header Badge + Dedicated /wishlist/ Page)
+	// =========================================================================
+	const WISHLIST_KEY = 'jt_wp_wishlist_v1';
+	function getWishlist() {
+		try {
+			const saved = JSON.parse(localStorage.getItem(WISHLIST_KEY) || 'null');
+			return Array.isArray(saved) ? saved : ['ap-1512-ivory-slate-dhanak-3pc', 'd-6717-sage-coral-khaddar-3pc'];
+		} catch {
+			return [];
+		}
+	}
+	function saveWishlist(list) {
+		try {
+			localStorage.setItem(WISHLIST_KEY, JSON.stringify(list));
+		} catch {
+			// Ignore storage errors.
+		}
+	}
+
+	let wishlistSlugs = getWishlist();
+
+	function refreshWishlistUI() {
+		const hdrBadge = document.getElementById('jt-header-wishlist-count');
+		if (hdrBadge) {
+			hdrBadge.textContent = String(wishlistSlugs.length);
+			hdrBadge.hidden = wishlistSlugs.length === 0;
+		}
+		const accCount = document.getElementById('jt-acc-wish-count');
+		if (accCount) {
+			accCount.textContent = wishlistSlugs.length + (wishlistSlugs.length === 1 ? ' Suit' : ' Suits');
+		}
+		document.querySelectorAll('.jt-wishlist-btn[data-wishlist-slug]').forEach((btn) => {
+			const sl = btn.getAttribute('data-wishlist-slug') || '';
+			btn.classList.toggle('is-active', wishlistSlugs.includes(sl));
 		});
+		renderWishlistPageGrid();
+	}
+
+	function toggleWishlistSlug(slug) {
+		if (!slug) return;
+		const exists = wishlistSlugs.includes(slug);
+		if (exists) {
+			wishlistSlugs = wishlistSlugs.filter((s) => s !== slug);
+			showToast('Removed from wishlist');
+		} else {
+			wishlistSlugs = [slug, ...wishlistSlugs];
+			showToast('Saved to wishlist');
+		}
+		saveWishlist(wishlistSlugs);
+		refreshWishlistUI();
+	}
+
+	document.addEventListener('click', function (e) {
+		const wishBtn = e.target.closest('.jt-wishlist-btn[data-wishlist-slug]');
+		if (!wishBtn) return;
+		e.preventDefault();
+		toggleWishlistSlug(wishBtn.getAttribute('data-wishlist-slug'));
 	});
 
-	document.addEventListener('click', (e) => {
-		document.querySelectorAll('.jt-nav-item.has-dropdown.is-open').forEach((item) => {
-			if (!item.contains(e.target)) {
-				item.classList.remove('is-open');
-				const a = item.querySelector('.jt-nav-link');
-				if (a) a.setAttribute('aria-expanded', 'false');
-			}
-		});
-	});
+	function renderWishlistPageGrid() {
+		const root = document.getElementById('jt-wishlist-grid-root');
+		if (!root) return;
+		const catalogMap = (window.jtThemeData && window.jtThemeData.catalogMap) || {};
+		const savedProducts = wishlistSlugs.map((sl) => catalogMap[sl]).filter(Boolean);
 
-	// Search toggle
-	if (searchToggle && searchBar) {
-		searchToggle.addEventListener('click', () => {
-			const next = !searchBar.hidden;
-			searchBar.hidden = next;
-			searchToggle.setAttribute('aria-expanded', next ? 'false' : 'true');
-			if (!next) {
-				const input = searchBar.querySelector('input');
-				if (input) input.focus();
-			}
-		});
+		if (savedProducts.length === 0) {
+			root.className = '';
+			root.innerHTML =
+				'<div class="jt-empty-state"><h3>Your Wishlist is Empty</h3><p>Tap the heart icon on any unstitched suit to save it here.</p><a href="' +
+				escapeHtml(window.jtThemeData?.shopUrl || '/shop/') +
+				'" class="jt-btn jt-btn-primary">Browse Collections</a></div>';
+			return;
+		}
+
+		root.className = 'jt-grid-4';
+		root.innerHTML = savedProducts
+			.map((p) => {
+				return (
+					'<article class="jt-product-card">' +
+					'<div class="jt-product-media jt-portrait-contain">' +
+					'<a href="' + escapeHtml(p.url) + '" class="jt-product-img-wrap">' +
+					'<img src="' + escapeHtml(p.image) + '" alt="' + escapeHtml(p.name) + '" loading="lazy" />' +
+					'</a>' +
+					'<button type="button" class="jt-wishlist-btn is-active jt-card-wish" data-wishlist-slug="' + escapeHtml(p.slug) + '" aria-label="Remove from wishlist">' +
+					'<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>' +
+					'</button>' +
+					'</div>' +
+					'<div class="jt-product-body">' +
+					'<div class="jt-product-meta-row"><span class="jt-product-cat">' + escapeHtml(p.category) + '</span><span class="jt-sku">' + escapeHtml(p.code) + '</span></div>' +
+					'<h3 class="jt-product-title"><a href="' + escapeHtml(p.url) + '">' + escapeHtml(p.name) + '</a></h3>' +
+					'<div class="jt-product-price-row"><span class="jt-price-current">' + escapeHtml(formatPKR(p.price)) + '</span></div>' +
+					'<div class="jt-product-actions">' +
+					'<button type="button" class="jt-btn jt-btn-gold jt-btn-sm jt-add-cart-trigger" style="grid-column:span 2;" data-product-id="' + escapeHtml(p.id) + '" data-product-code="' + escapeHtml(p.code) + '" data-product-slug="' + escapeHtml(p.slug) + '" data-product-name="' + escapeHtml(p.name) + '" data-product-pieces="' + escapeHtml(p.pieces) + '" data-product-price="' + escapeHtml(p.price) + '" data-product-image="' + escapeHtml(p.image) + '" data-product-color="' + escapeHtml(p.color) + '" data-product-url="' + escapeHtml(p.url) + '">Add to Cart</button>' +
+					'</div>' +
+					'</div>' +
+					'</article>'
+				);
+			})
+			.join('');
 	}
 
 	// =========================================================================
@@ -122,8 +194,7 @@
 	}
 
 	function setActiveThumbByIndex(idx) {
-		const thumbBtns = document.querySelectorAll('.jt-thumb-btn[data-index]');
-		thumbBtns.forEach((b) => {
+		document.querySelectorAll('.jt-thumb-btn[data-index]').forEach((b) => {
 			b.classList.toggle('is-active', Number(b.getAttribute('data-index')) === idx);
 		});
 		const videoThumb = document.querySelector('.jt-video-thumb-btn');
@@ -184,30 +255,23 @@
 	}
 
 	if (mainImg) {
-		mainImg.addEventListener('click', function () {
-			openZoom(activeGalleryIdx);
-		});
+		mainImg.addEventListener('click', () => openZoom(activeGalleryIdx));
 	}
 
 	document.querySelectorAll('.jt-media-tab').forEach((tab) => {
 		tab.addEventListener('click', function () {
-			const mode = this.getAttribute('data-media-mode') || 'image';
-			setProductMediaMode(mode);
+			setProductMediaMode(this.getAttribute('data-media-mode') || 'image');
 		});
 	});
 
 	document.querySelectorAll('.jt-thumb-btn').forEach((btn) => {
 		btn.addEventListener('click', function () {
-			document.querySelectorAll('.jt-thumb-btn').forEach((b) => b.classList.remove('is-active'));
-			this.classList.add('is-active');
 			const mode = this.getAttribute('data-media-mode');
 			if (mode === 'video') {
 				setProductMediaMode('video');
 				return;
 			}
-			const src = this.getAttribute('data-img');
-			const idx = Number(this.getAttribute('data-index') || 0);
-			setProductMediaMode('image', src, idx);
+			setProductMediaMode('image', this.getAttribute('data-img'), Number(this.getAttribute('data-index') || 0));
 		});
 	});
 
@@ -235,30 +299,54 @@
 	if (zoomBtn) zoomBtn.addEventListener('click', () => openZoom(activeGalleryIdx));
 	if (zoomClose) zoomClose.addEventListener('click', closeZoom);
 	if (zoomModal) {
-		zoomModal.addEventListener('click', function (e) {
+		zoomModal.addEventListener('click', (e) => {
 			if (e.target === zoomModal) closeZoom();
 		});
 	}
 	if (zoomPrev) {
-		zoomPrev.addEventListener('click', function (e) {
+		zoomPrev.addEventListener('click', (e) => {
 			e.stopPropagation();
 			if (!zoomGallery.length) return;
-			const nextIdx = (activeGalleryIdx - 1 + zoomGallery.length) % zoomGallery.length;
-			openZoom(nextIdx);
+			openZoom((activeGalleryIdx - 1 + zoomGallery.length) % zoomGallery.length);
 		});
 	}
 	if (zoomNext) {
-		zoomNext.addEventListener('click', function (e) {
+		zoomNext.addEventListener('click', (e) => {
 			e.stopPropagation();
 			if (!zoomGallery.length) return;
-			const nextIdx = (activeGalleryIdx + 1) % zoomGallery.length;
-			openZoom(nextIdx);
+			openZoom((activeGalleryIdx + 1) % zoomGallery.length);
 		});
 	}
 
 	// =========================================================================
-	// Single Product Quantity Stepper & Color Selection
+	// Single Product Info Tabs (Description | Reviews | Shipping) + Reviews Form
 	// =========================================================================
+	function activateProductTab(targetId) {
+		document.querySelectorAll('.jt-tab-btn').forEach((b) => {
+			const active = b.getAttribute('data-tab-target') === targetId;
+			b.classList.toggle('is-active', active);
+			b.setAttribute('aria-selected', active ? 'true' : 'false');
+		});
+		document.querySelectorAll('.jt-tab-panel').forEach((panel) => {
+			const active = panel.id === targetId;
+			panel.classList.toggle('is-active', active);
+			panel.hidden = !active;
+		});
+	}
+
+	document.querySelectorAll('.jt-tab-btn').forEach((btn) => {
+		btn.addEventListener('click', function () {
+			activateProductTab(this.getAttribute('data-tab-target'));
+		});
+	});
+
+	document.querySelectorAll('.jt-jump-reviews-btn').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			activateProductTab('jt-tab-reviews');
+			document.getElementById('jt-product-tabs')?.scrollIntoView({ behavior: 'smooth' });
+		});
+	});
+
 	let singleQty = 1;
 	const singleQtyMinus = document.getElementById('jt-single-qty-minus');
 	const singleQtyPlus = document.getElementById('jt-single-qty-plus');
@@ -275,13 +363,13 @@
 	}
 
 	if (singleQtyMinus) {
-		singleQtyMinus.addEventListener('click', function () {
+		singleQtyMinus.addEventListener('click', () => {
 			singleQty = Math.max(1, singleQty - 1);
 			refreshSingleQtyUI();
 		});
 	}
 	if (singleQtyPlus) {
-		singleQtyPlus.addEventListener('click', function () {
+		singleQtyPlus.addEventListener('click', () => {
 			singleQty += 1;
 			refreshSingleQtyUI();
 		});
@@ -293,19 +381,15 @@
 			btn.addEventListener('click', function () {
 				group.querySelectorAll('.jt-var-btn').forEach((b) => b.classList.remove('is-selected'));
 				this.classList.add('is-selected');
-				if (colorLabel) {
-					colorLabel.textContent = this.getAttribute('data-value') || this.textContent.trim();
-				}
+				if (colorLabel) colorLabel.textContent = this.getAttribute('data-value') || this.textContent.trim();
 			});
 		});
 	});
 
-	// =========================================================================
-	// Interactive Product Review Form (REST API + Instant DOM Append)
-	// =========================================================================
 	const reviewForm = document.getElementById('jt-product-review-form');
 	const reviewsList = document.getElementById('jt-reviews-list');
 	const reviewCountEl = document.getElementById('jt-review-count');
+	const reviewCountTabEl = document.getElementById('jt-review-count-tab');
 	if (reviewForm && reviewsList) {
 		reviewForm.addEventListener('submit', async function (e) {
 			e.preventDefault();
@@ -330,9 +414,8 @@
 			card.querySelector('p').textContent = payload.comment;
 			reviewsList.prepend(card);
 
-			if (reviewCountEl) {
-				reviewCountEl.textContent = String(Number(reviewCountEl.textContent || 0) + 1);
-			}
+			if (reviewCountEl) reviewCountEl.textContent = String(Number(reviewCountEl.textContent || 0) + 1);
+			if (reviewCountTabEl) reviewCountTabEl.textContent = String(Number(reviewCountTabEl.textContent || 0) + 1);
 			this.reset();
 			showToast('Thank you! Your review has been published.');
 
@@ -345,7 +428,7 @@
 						body: JSON.stringify(payload),
 					});
 				} catch {
-					// Keep optimistic UI review visible cleanly.
+					// Keep optimistic review visible.
 				}
 			}
 		});
@@ -427,9 +510,7 @@
 					'<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.6"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path></svg>' +
 					'<h4>Your shopping bag is empty</h4>' +
 					'<p>Explore unstitched Dhanak, Khaddar, Linen &amp; Karandi suits.</p>' +
-					'<a href="' +
-					escapeHtml(window.jtThemeData?.shopUrl || '/shop/') +
-					'" class="jt-btn jt-btn-primary jt-btn-sm">Explore Shop</a>' +
+					'<a href="' + escapeHtml(window.jtThemeData?.shopUrl || '/shop/') + '" class="jt-btn jt-btn-primary jt-btn-sm">Explore Shop</a>' +
 					'</div>';
 			} else {
 				drawerItemsEl.innerHTML = cartItems
@@ -437,51 +518,16 @@
 						const itemUrl = item.url || (window.jtThemeData?.homeUrl || '/') + 'product/' + encodeURIComponent(item.slug || '') + '/';
 						const lineTot = Number(item.price || 0) * Math.max(1, Number(item.qty || 1));
 						return (
-							'<div class="jt-drawer-item" data-index="' +
-							index +
-							'" data-cart-key="' +
-							escapeHtml(item.cartKey || '') +
-							'">' +
-							'<a href="' +
-							escapeHtml(itemUrl) +
-							'" style="flex-shrink:0;">' +
-							'<img class="jt-drawer-item-img" src="' +
-							escapeHtml(item.image) +
-							'" alt="' +
-							escapeHtml(item.name) +
-							'" />' +
-							'</a>' +
+							'<div class="jt-drawer-item" data-index="' + index + '" data-cart-key="' + escapeHtml(item.cartKey || '') + '">' +
+							'<a href="' + escapeHtml(itemUrl) + '" style="flex-shrink:0;"><img class="jt-drawer-item-img" src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.name) + '" /></a>' +
 							'<div class="jt-drawer-item-body">' +
-							'<a class="jt-drawer-item-title" href="' +
-							escapeHtml(itemUrl) +
-							'">' +
-							escapeHtml(item.name) +
-							'</a>' +
-							'<p class="jt-drawer-item-meta">' +
-							escapeHtml((item.code ? item.code + ' · ' : '') + (item.pieces || 'Unstitched') + ' · ' + (item.color || 'As Shown')) +
-							'</p>' +
-							'<div class="jt-drawer-item-prices">' +
-							'<span class="jt-drawer-unit">' +
-							escapeHtml(formatPKR(item.price)) +
-							' &times; ' +
-							escapeHtml(item.qty) +
-							'</span>' +
-							'<span class="jt-drawer-line-total">' +
-							escapeHtml(formatPKR(lineTot)) +
-							'</span>' +
-							'</div>' +
+							'<a class="jt-drawer-item-title" href="' + escapeHtml(itemUrl) + '">' + escapeHtml(item.name) + '</a>' +
+							'<p class="jt-drawer-item-meta">' + escapeHtml((item.code ? item.code + ' · ' : '') + (item.pieces || 'Unstitched') + ' · ' + (item.color || 'As Shown')) + '</p>' +
+							'<div class="jt-drawer-item-prices"><span class="jt-drawer-unit">' + escapeHtml(formatPKR(item.price)) + ' &times; ' + escapeHtml(item.qty) + '</span><span class="jt-drawer-line-total">' + escapeHtml(formatPKR(lineTot)) + '</span></div>' +
 							'<div class="jt-drawer-item-ctrl">' +
-							'<div class="jt-drawer-qty">' +
-							'<button type="button" data-drawer-op="dec" aria-label="Decrease quantity">&minus;</button>' +
-							'<span>' +
-							escapeHtml(item.qty) +
-							'</span>' +
-							'<button type="button" data-drawer-op="inc" aria-label="Increase quantity">+</button>' +
-							'</div>' +
+							'<div class="jt-drawer-qty"><button type="button" data-drawer-op="dec" aria-label="Decrease quantity">&minus;</button><span>' + escapeHtml(item.qty) + '</span><button type="button" data-drawer-op="inc" aria-label="Increase quantity">+</button></div>' +
 							'<button type="button" class="jt-drawer-remove-btn" data-drawer-op="remove" aria-label="Remove item">&times; Remove</button>' +
-							'</div>' +
-							'</div>' +
-							'</div>'
+							'</div></div></div>'
 						);
 					})
 					.join('');
@@ -542,16 +588,13 @@
 	}
 
 	async function addItemToCartDrawer(item) {
-		// Optimistic add for instant drawer slide-open without delay
 		const existingIdx = cartItems.findIndex((c) => c.slug === item.slug && (c.color || 'As Shown') === (item.color || 'As Shown'));
 		if (existingIdx >= 0) {
 			cartItems[existingIdx].qty = Number(cartItems[existingIdx].qty || 1) + Number(item.qty || 1);
 		} else {
 			cartItems.push({ ...item });
 		}
-		if (activeCartMode === 'local') {
-			saveLocalCart(cartItems);
-		}
+		if (activeCartMode === 'local') saveLocalCart(cartItems);
 		renderCartDrawerUI();
 		openCartDrawer();
 		showToast((item.code || item.name) + ' added to bag');
@@ -584,9 +627,7 @@
 			openCartDrawer();
 		});
 	}
-	document.querySelectorAll('.jt-open-drawer-btn').forEach((btn) => {
-		btn.addEventListener('click', openCartDrawer);
-	});
+	document.querySelectorAll('.jt-open-drawer-btn').forEach((btn) => btn.addEventListener('click', openCartDrawer));
 	if (drawerClose) drawerClose.addEventListener('click', closeCartDrawer);
 	if (drawerOverlay) drawerOverlay.addEventListener('click', closeCartDrawer);
 
@@ -625,19 +666,14 @@
 				item.qty = nextQty;
 			} else if (op === 'dec') {
 				nextQty -= 1;
-				if (nextQty <= 0) {
-					cartItems.splice(idx, 1);
-				} else {
-					item.qty = nextQty;
-				}
+				if (nextQty <= 0) cartItems.splice(idx, 1);
+				else item.qty = nextQty;
 			} else if (op === 'remove') {
 				nextQty = 0;
 				cartItems.splice(idx, 1);
 			}
 
-			if (activeCartMode === 'local') {
-				saveLocalCart(cartItems);
-			}
+			if (activeCartMode === 'local') saveLocalCart(cartItems);
 			renderCartDrawerUI();
 			renderLocalCartPage();
 
@@ -655,37 +691,34 @@
 		});
 	}
 
-	// Wire ALL "Add to Cart" triggers (both single-product & product-card across Shop/Home/Category)
-	document.querySelectorAll('.jt-add-cart-trigger').forEach((el) => {
-		el.addEventListener('click', function (e) {
-			e.preventDefault();
-			const isSingle = this.getAttribute('data-single-source') === '1';
-			const colorEl = document.querySelector('[data-var-group="color"] .jt-var-btn.is-selected');
-			const color = (isSingle && colorEl)
-				? (colorEl.getAttribute('data-value') || 'As Shown')
-				: (this.getAttribute('data-product-color') || 'As Shown');
-			const qty = isSingle ? Math.max(1, singleQty) : 1;
+	// Wire Add to Cart triggers dynamically using event delegation (supports Wishlist page rendered items too!)
+	document.addEventListener('click', function (e) {
+		const trigger = e.target.closest('.jt-add-cart-trigger');
+		if (!trigger) return;
+		e.preventDefault();
+		const isSingle = trigger.getAttribute('data-single-source') === '1';
+		const colorEl = document.querySelector('[data-var-group="color"] .jt-var-btn.is-selected');
+		const color = isSingle && colorEl ? (colorEl.getAttribute('data-value') || 'As Shown') : (trigger.getAttribute('data-product-color') || 'As Shown');
+		const qty = isSingle ? Math.max(1, singleQty) : 1;
 
-			addItemToCartDrawer({
-				wcId: Number(this.getAttribute('data-wc-id') || 0),
-				productId: Number(this.getAttribute('data-wc-id') || this.getAttribute('data-product-id') || 0),
-				code: this.getAttribute('data-product-code') || '',
-				slug: this.getAttribute('data-product-slug') || '',
-				name: this.getAttribute('data-product-name') || 'Unstitched Suit',
-				pieces: this.getAttribute('data-product-pieces') || '3-Piece Unstitched',
-				price: Number(this.getAttribute('data-product-price') || 0),
-				image: this.getAttribute('data-product-image') || '',
-				url: this.getAttribute('data-product-url') || '',
-				color,
-				qty,
-			});
+		addItemToCartDrawer({
+			wcId: Number(trigger.getAttribute('data-wc-id') || 0),
+			productId: Number(trigger.getAttribute('data-wc-id') || trigger.getAttribute('data-product-id') || 0),
+			code: trigger.getAttribute('data-product-code') || '',
+			slug: trigger.getAttribute('data-product-slug') || '',
+			name: trigger.getAttribute('data-product-name') || 'Unstitched Suit',
+			pieces: trigger.getAttribute('data-product-pieces') || '3-Piece Unstitched',
+			price: Number(trigger.getAttribute('data-product-price') || 0),
+			image: trigger.getAttribute('data-product-image') || '',
+			url: trigger.getAttribute('data-product-url') || '',
+			color,
+			qty,
 		});
 	});
 
-	// Render initial cart state on load (updates header bag count & single-product In-Bag banner)
 	renderCartDrawerUI();
+	refreshWishlistUI();
 
-	// Escape key closes drawer, zoom lightbox, or quick buy modal
 	document.addEventListener('keydown', function (e) {
 		if (e.key === 'Escape') {
 			closeZoom();
@@ -694,34 +727,13 @@
 	});
 
 	// =========================================================================
-	// Pakistan States & Cities + Quick Buy Now Modal + WooCommerce Checkout
+	// Pakistan States/Cities, Quick Buy Modal & Track Order
 	// =========================================================================
 	const PK_STATES = (window.jtThemeData && window.jtThemeData.pkStates) || {
-		PB: {
-			name: 'Punjab',
-			cities: ['Lahore', 'Rawalpindi', 'Faisalabad', 'Multan', 'Gujranwala', 'Sialkot', 'Bahawalpur', 'Sargodha', 'Sheikhupura', 'Gujrat', 'Jhang', 'Rahim Yar Khan', 'Sahiwal', 'Kasur', 'Okara', 'Jhelum', 'Wah Cantt', 'Dera Ghazi Khan', 'Chiniot', 'Hafizabad', 'Chakwal', 'Attock', 'Mianwali', 'Vehari', 'Khanewal', 'Muzaffargarh', 'Toba Tek Singh', 'Narowal', 'Kamoke', 'Bahawalnagar', 'Pakpattan', 'Layyah', 'Lodhran', 'Rajanpur', 'Bhakkar', 'Khushab', 'Mandi Bahauddin', 'Murree', 'Nankana Sahib', 'Taxila', 'Wazirabad'],
-		},
-		SD: {
-			name: 'Sindh',
-			cities: ['Karachi', 'Hyderabad', 'Sukkur', 'Larkana', 'Nawabshah (Shaheed Benazirabad)', 'Mirpur Khas', 'Jacobabad', 'Shikarpur', 'Khairpur', 'Dadu', 'Tando Allahyar', 'Tando Adam', 'Umerkot', 'Badin', 'Thatta', 'Ghotki', 'Sanghar', 'Kandhkot', 'Moro', 'Jamshoro', 'Matiari'],
-		},
-		KP: {
-			name: 'Khyber Pakhtunkhwa',
-			cities: ['Peshawar', 'Mardan', 'Mingora (Swat)', 'Abbottabad', 'Kohat', 'Nowshera', 'Charsadda', 'Swabi', 'Mansehra', 'Dera Ismail Khan', 'Bannu', 'Haripur', 'Timergara', 'Karak', 'Lakki Marwat', 'Tank', 'Chitral', 'Batkhela', 'Hangu'],
-		},
+		PB: { name: 'Punjab', cities: ['Lahore', 'Rawalpindi', 'Faisalabad', 'Multan', 'Gujranwala', 'Sialkot'] },
+		SD: { name: 'Sindh', cities: ['Karachi', 'Hyderabad', 'Sukkur'] },
+		KP: { name: 'Khyber Pakhtunkhwa', cities: ['Peshawar', 'Mardan', 'Abbottabad'] },
 		IS: { name: 'Islamabad Capital Territory (ICT)', cities: ['Islamabad'] },
-		BA: {
-			name: 'Balochistan',
-			cities: ['Quetta', 'Turbat', 'Khuzdar', 'Hub', 'Chaman', 'Gwadar', 'Sibi', 'Zhob', 'Dera Murad Jamali', 'Loralai', 'Pishin', 'Nasirabad'],
-		},
-		JK: {
-			name: 'Azad Jammu & Kashmir',
-			cities: ['Muzaffarabad', 'Mirpur', 'Rawalakot', 'Kotli', 'Bagh', 'Bhimber', 'Pallandri', 'Hattian Bala'],
-		},
-		GB: {
-			name: 'Gilgit-Baltistan',
-			cities: ['Gilgit', 'Skardu', 'Hunza', 'Ghizer', 'Chilas', 'Astore', 'Khaplu', 'Nagar'],
-		},
 	};
 
 	function isValidPakPhone(raw) {
@@ -737,9 +749,7 @@
 			opt.value = PK_STATES[code].name;
 			opt.setAttribute('data-code', code);
 			opt.textContent = PK_STATES[code].name;
-			if (preferredCode && (code === preferredCode || PK_STATES[code].name === preferredCode)) {
-				opt.selected = true;
-			}
+			if (preferredCode && (code === preferredCode || PK_STATES[code].name === preferredCode)) opt.selected = true;
 			selectEl.appendChild(opt);
 		});
 	}
@@ -831,7 +841,6 @@
 			populateCitySelect(qbCitySel, this.value);
 		});
 	}
-
 	if (qbClose) qbClose.addEventListener('click', closeQuickBuy);
 	if (qbDoneBtn) qbDoneBtn.addEventListener('click', closeQuickBuy);
 	if (qbModal) {
@@ -840,14 +849,14 @@
 		});
 	}
 	if (qbMinus) {
-		qbMinus.addEventListener('click', function () {
+		qbMinus.addEventListener('click', () => {
 			if (!activeQuickProduct) return;
 			activeQuickProduct.quantity = Math.max(1, activeQuickProduct.quantity - 1);
 			refreshQuickBuyTotals();
 		});
 	}
 	if (qbPlus) {
-		qbPlus.addEventListener('click', function () {
+		qbPlus.addEventListener('click', () => {
 			if (!activeQuickProduct) return;
 			activeQuickProduct.quantity += 1;
 			refreshQuickBuyTotals();
@@ -876,17 +885,15 @@
 				city: String(fd.get('city') || 'Lahore'),
 				address: String(fd.get('address') || '').trim(),
 				paymentMethod: 'Cash on Delivery',
-				items: [
-					{
-						productId: activeQuickProduct.productId,
-						code: activeQuickProduct.code,
-						slug: activeQuickProduct.slug,
-						name: activeQuickProduct.name,
-						color: activeQuickProduct.color,
-						quantity: activeQuickProduct.quantity,
-						price: activeQuickProduct.price,
-					},
-				],
+				items: [{
+					productId: activeQuickProduct.productId,
+					code: activeQuickProduct.code,
+					slug: activeQuickProduct.slug,
+					name: activeQuickProduct.name,
+					color: activeQuickProduct.color,
+					quantity: activeQuickProduct.quantity,
+					price: activeQuickProduct.price,
+				}],
 			};
 
 			if (qbSubmitBtn) {
@@ -904,12 +911,10 @@
 				});
 				if (res.ok) {
 					const json = await res.json();
-					if (json && json.order_number) {
-						orderNum = String(json.order_number);
-					}
+					if (json && json.order_number) orderNum = String(json.order_number);
 				}
 			} catch {
-				// Fallback order ref shown if offline.
+				// Ignore offline fallback.
 			}
 
 			if (qbSubmitBtn) qbSubmitBtn.disabled = false;
@@ -919,43 +924,80 @@
 			const descEl = document.getElementById('jt-qb-success-desc');
 			if (titleEl) titleEl.textContent = 'Thank You, ' + payload.customerName;
 			if (descEl) {
-				descEl.innerHTML =
-					'Order <strong>#' +
-					escapeHtml(orderNum) +
-					'</strong> (Cash on Delivery) recorded for <strong>' +
-					escapeHtml(payload.address) +
-					'</strong>, <strong>' +
-					escapeHtml(payload.city) +
-					'</strong>, <strong>' +
-					escapeHtml(payload.state) +
-					'</strong>.';
+				descEl.innerHTML = 'Order <strong>#' + escapeHtml(orderNum) + '</strong> recorded for <strong>' + escapeHtml(payload.city) + ', ' + escapeHtml(payload.state) + '</strong>.';
 			}
 			this.reset();
 			populateStateSelect(qbStateSel, 'PB');
 			populateCitySelect(qbCitySel, 'Punjab', 'Lahore');
-			showToast('Order #' + orderNum + ' placed successfully!');
+			showToast('Order #' + orderNum + ' placed cleanly!');
 		});
 	}
 
-	document.querySelectorAll('.jt-buy-now-trigger').forEach((el) => {
-		el.addEventListener('click', function (e) {
-			if (!qbModal) return;
-			e.preventDefault();
-			const colorEl = document.querySelector('[data-var-group="color"] .jt-var-btn.is-selected');
-			openQuickBuy({
-				productId: Number(this.getAttribute('data-product-id') || this.getAttribute('data-wc-id') || 0),
-				code: this.getAttribute('data-product-code') || '',
-				slug: this.getAttribute('data-product-slug') || '',
-				name: this.getAttribute('data-product-name') || 'Unstitched Suit',
-				price: Number(this.getAttribute('data-product-price') || 0),
-				image: this.getAttribute('data-product-image') || '',
-				color: colorEl ? colorEl.getAttribute('data-value') : (this.getAttribute('data-product-color') || 'As Shown'),
-				quantity: singleQtyVal ? Math.max(1, singleQty) : 1,
-			});
+	document.addEventListener('click', function (e) {
+		const trigger = e.target.closest('.jt-buy-now-trigger');
+		if (!trigger || !qbModal) return;
+		e.preventDefault();
+		const colorEl = document.querySelector('[data-var-group="color"] .jt-var-btn.is-selected');
+		openQuickBuy({
+			productId: Number(trigger.getAttribute('data-product-id') || trigger.getAttribute('data-wc-id') || 0),
+			code: trigger.getAttribute('data-product-code') || '',
+			slug: trigger.getAttribute('data-product-slug') || '',
+			name: trigger.getAttribute('data-product-name') || 'Unstitched Suit',
+			price: Number(trigger.getAttribute('data-product-price') || 0),
+			image: trigger.getAttribute('data-product-image') || '',
+			color: colorEl ? colorEl.getAttribute('data-value') : (trigger.getAttribute('data-product-color') || 'As Shown'),
+			quantity: singleQtyVal ? Math.max(1, singleQty) : 1,
 		});
 	});
 
-	// Cascading City selector on native WooCommerce Checkout (/checkout/)
+	// Track Order Form Handler
+	const trackForm = document.getElementById('jt-track-order-form');
+	if (trackForm) {
+		trackForm.addEventListener('submit', async function (e) {
+			e.preventDefault();
+			const input = document.getElementById('jt-track-order-input');
+			const ref = (input ? input.value : 'JT-10025').replace(/^#/, '').trim();
+			const refEl = document.getElementById('jt-track-ref');
+			const recEl = document.getElementById('jt-track-recipient');
+			const totEl = document.getElementById('jt-track-total');
+			const stepper = document.getElementById('jt-track-stepper');
+			const endpoint = trackForm.getAttribute('data-track-endpoint');
+
+			let stageIdx = 2;
+			if (endpoint) {
+				try {
+					const res = await fetch(endpoint + '?order=' + encodeURIComponent(ref));
+					if (res.ok) {
+						const d = await res.json();
+						if (d && d.ok) {
+							if (refEl) refEl.textContent = '#' + d.id;
+							if (recEl) recEl.textContent = (d.customerName || 'Customer') + ' · ' + (d.city || 'Pakistan');
+							if (totEl) totEl.textContent = formatPKR(d.total);
+							stageIdx = typeof d.stageIndex === 'number' ? d.stageIndex : 1;
+							if (stepper) {
+								Array.from(stepper.querySelectorAll('.jt-step')).forEach((el, idx) => {
+									el.classList.toggle('is-done', idx <= stageIdx);
+								});
+							}
+							showToast('Order #' + d.id + ' tracking loaded');
+							return;
+						}
+					}
+				} catch {
+					// Fallback sample below.
+				}
+			}
+			if (refEl) refEl.textContent = '#' + ref;
+			if (stepper) {
+				Array.from(stepper.querySelectorAll('.jt-step')).forEach((el, idx) => {
+					el.classList.toggle('is-done', idx <= stageIdx);
+				});
+			}
+			showToast('Tracking details updated for #' + ref);
+		});
+	}
+
+	// Cascading City selector on WooCommerce Checkout
 	function enhanceWooCommerceCheckoutCity() {
 		const stateField = document.getElementById('billing_state');
 		const cityInput = document.getElementById('billing_city');
@@ -971,10 +1013,7 @@
 			select.dataset.jtCityBound = '1';
 			cityInput.parentNode.replaceChild(select, cityInput);
 			populateCitySelect(select, stateField.value || 'PB', currentVal);
-
-			stateField.addEventListener('change', function () {
-				populateCitySelect(select, this.value);
-			});
+			stateField.addEventListener('change', () => populateCitySelect(select, stateField.value));
 		}
 	}
 	enhanceWooCommerceCheckoutCity();
@@ -988,20 +1027,39 @@
 		newsletterForm.addEventListener('submit', function (e) {
 			e.preventDefault();
 			const feedback = document.getElementById('jt-newsletter-feedback');
-			if (feedback) {
-				feedback.textContent = 'Welcome to JT Collections! Your seasonal preview invite is confirmed.';
-			}
+			if (feedback) feedback.textContent = 'Welcome to JT Collections! Your seasonal preview invite is confirmed.';
 			this.reset();
+			showToast('Subscribed to JT Collections!');
 		});
 	}
 
 	const contactForm = document.getElementById('jt-contact-form');
 	if (contactForm) {
-		contactForm.addEventListener('submit', function (e) {
+		contactForm.addEventListener('submit', async function (e) {
 			e.preventDefault();
+			const fd = new FormData(this);
+			const endpoint = contactForm.getAttribute('data-contact-endpoint');
+			if (endpoint) {
+				try {
+					await fetch(endpoint, {
+						method: 'POST',
+						headers: { 'Content-Type': 'application/json' },
+						body: JSON.stringify({
+							name: fd.get('name'),
+							phone: fd.get('phone'),
+							email: fd.get('email'),
+							subject: fd.get('subject'),
+							message: fd.get('message'),
+						}),
+					});
+				} catch {
+					// Ignore network error.
+				}
+			}
 			const status = document.getElementById('jt-contact-status');
 			if (status) status.hidden = false;
 			this.reset();
+			showToast('Message sent to JT Collections!');
 		});
 	}
 
@@ -1011,45 +1069,18 @@
 		if (!localCartRoot) return;
 		if (cartItems.length === 0) {
 			localCartRoot.innerHTML =
-				'<div class="jt-empty-state"><h3>Your Cart is Empty</h3><p>Add Dhanak, Khaddar, Linen, or Karandi unstitched suits from the shop.</p><a class="jt-btn jt-btn-primary" href="' +
-				escapeHtml(window.jtThemeData?.shopUrl || '/shop/') +
-				'">Browse Shop</a></div>';
+				'<div class="jt-empty-state"><h3>Your Cart is Empty</h3><p>Add Dhanak, Khaddar, Linen, or Karandi unstitched suits from the shop.</p><a class="jt-btn jt-btn-primary" href="' + escapeHtml(window.jtThemeData?.shopUrl || '/shop/') + '">Browse Shop</a></div>';
 			return;
 		}
 		const sum = computeCartSummary(cartItems);
 		localCartRoot.innerHTML =
-			'<h2>Your Shopping Bag (' +
-			sum.count +
-			')</h2><div style="display:grid;gap:12px;margin:20px 0;">' +
-			cartItems
-				.map(
-					(item, i) =>
-						'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px;border:1px solid #e7e2da;border-radius:14px;">' +
-						'<div style="display:flex;align-items:center;gap:12px;"><img src="' +
-						escapeHtml(item.image) +
-						'" style="width:56px;height:70px;object-fit:contain;border:1px solid #e7e2da;border-radius:8px;" /><div><strong>' +
-						escapeHtml(item.name) +
-						'</strong><div style="font-size:12px;color:#52525b;">' +
-						escapeHtml((item.code ? item.code + ' · ' : '') + (item.pieces || 'Unstitched') + ' · Color: ' + (item.color || 'As Shown')) +
-						'</div></div></div>' +
-						'<div style="display:flex;align-items:center;gap:16px;"><div class="jt-drawer-qty"><button type="button" data-local-op="dec" data-idx="' +
-						i +
-						'">&minus;</button><span>' +
-						escapeHtml(item.qty) +
-						'</span><button type="button" data-local-op="inc" data-idx="' +
-						i +
-						'">+</button></div><strong>' +
-						escapeHtml(formatPKR(item.price * item.qty)) +
-						'</strong><button type="button" class="jt-drawer-remove-btn" data-local-op="remove" data-idx="' +
-						i +
-						'">&times;</button></div></div>'
-				)
-				.join('') +
-			'</div><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;"><strong>Total: ' +
-			escapeHtml(formatPKR(sum.total)) +
-			'</strong><a href="' +
-			escapeHtml(window.jtThemeData?.checkoutUrl || '/checkout/') +
-			'" class="jt-btn jt-btn-gold">Proceed to Checkout &rarr;</a></div>';
+			'<h2 style="margin-bottom:16px;">Your Shopping Bag (' + sum.count + ')</h2><div style="display:grid;gap:12px;margin:16px 0;">' +
+			cartItems.map((item, i) =>
+				'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px;border:1px solid var(--jt-border);border-radius:12px;background:#fff;">' +
+				'<div style="display:flex;align-items:center;gap:12px;"><img src="' + escapeHtml(item.image) + '" style="width:56px;height:70px;object-fit:contain;border:1px solid var(--jt-border);border-radius:8px;" /><div><strong>' + escapeHtml(item.name) + '</strong><div style="font-size:12px;color:var(--jt-muted);">' + escapeHtml((item.code ? item.code + ' · ' : '') + (item.pieces || 'Unstitched') + ' · Color: ' + (item.color || 'As Shown')) + '</div></div></div>' +
+				'<div style="display:flex;align-items:center;gap:16px;"><div class="jt-drawer-qty"><button type="button" data-local-op="dec" data-idx="' + i + '">&minus;</button><span>' + escapeHtml(item.qty) + '</span><button type="button" data-local-op="inc" data-idx="' + i + '">+</button></div><strong>' + escapeHtml(formatPKR(item.price * item.qty)) + '</strong><button type="button" class="jt-drawer-remove-btn" data-local-op="remove" data-idx="' + i + '">&times;</button></div></div>'
+			).join('') +
+			'</div><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;"><strong>Estimated Total: ' + escapeHtml(formatPKR(sum.total)) + '</strong><a href="' + escapeHtml(window.jtThemeData?.checkoutUrl || '/checkout/') + '" class="jt-btn jt-btn-gold">Proceed to Checkout &rarr;</a></div>';
 	}
 
 	const localCartRoot = document.getElementById('jt-local-cart-root');
@@ -1076,33 +1107,21 @@
 	if (localCheckoutRoot) {
 		const sum = computeCartSummary(cartItems);
 		localCheckoutRoot.innerHTML =
-			'<h2>Express Checkout (Pakistan COD)</h2>' +
-			'<p>Items in bag: ' +
-			sum.count +
-			' &middot; Total: <strong>' +
-			formatPKR(sum.total) +
-			'</strong></p>' +
+			'<h2>Express Checkout (Pakistan COD)</h2><p>Items in bag: ' + sum.count + ' &middot; Total: <strong>' + formatPKR(sum.total) + '</strong></p>' +
 			'<form id="jt-local-co-form" class="jt-contact-form">' +
 			'<div class="jt-form-row"><label>Full Name *<input type="text" name="customerName" required placeholder="Ayesha Khan" /></label>' +
 			'<label>Pakistani Phone Number *<input type="tel" name="phone" required placeholder="0334-8829157" /></label></div>' +
-			'<div class="jt-form-row"><label>Select State / Province (Pakistan) *<select name="state" id="jt-local-state" required></select></label>' +
+			'<div class="jt-form-row"><label>Select State / Province *<select name="state" id="jt-local-state" required></select></label>' +
 			'<label>Select City *<select name="city" id="jt-local-city" required></select></label></div>' +
 			'<label>Complete Delivery Address *<textarea name="address" rows="2" required placeholder="House No, Street, Block / Sector"></textarea></label>' +
-			'<button type="submit" class="jt-btn jt-btn-gold">Confirm Order — ' +
-			formatPKR(sum.total) +
-			'</button>' +
-			'<p id="jt-local-co-done" hidden style="color:#065f46;font-weight:700;margin-top:8px;"></p>' +
-			'</form>';
+			'<button type="submit" class="jt-btn jt-btn-gold">Confirm Order — ' + formatPKR(sum.total) + '</button>' +
+			'<p id="jt-local-co-done" hidden style="color:#065f46;font-weight:700;margin-top:8px;"></p></form>';
 
 		const lState = document.getElementById('jt-local-state');
 		const lCity = document.getElementById('jt-local-city');
 		populateStateSelect(lState, 'PB');
 		populateCitySelect(lCity, 'Punjab', 'Lahore');
-		if (lState && lCity) {
-			lState.addEventListener('change', function () {
-				populateCitySelect(lCity, this.value);
-			});
-		}
+		if (lState && lCity) lState.addEventListener('change', () => populateCitySelect(lCity, lState.value));
 
 		const coForm = document.getElementById('jt-local-co-form');
 		if (coForm) {
@@ -1120,29 +1139,18 @@
 					state: String(fd.get('state') || 'Punjab'),
 					city: String(fd.get('city') || 'Lahore'),
 					address: String(fd.get('address') || '').trim(),
-					items: cartItems.map((c) => ({
-						code: c.code || '',
-						slug: c.slug,
-						name: c.name,
-						color: c.color,
-						quantity: c.qty,
-						price: c.price,
-					})),
+					items: cartItems.map((c) => ({ code: c.code || '', slug: c.slug, name: c.name, color: c.color, quantity: c.qty, price: c.price })),
 				};
 				let orderNum = 'JT-' + Math.floor(100000 + Math.random() * 900000);
 				try {
 					const endpoint = (window.jtThemeData?.restUrl || '/wp-json/jt/v1/') + 'orders';
-					const res = await fetch(endpoint, {
-						method: 'POST',
-						headers: { 'Content-Type': 'application/json' },
-						body: JSON.stringify(payload),
-					});
+					const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
 					if (res.ok) {
 						const json = await res.json();
 						if (json && json.order_number) orderNum = String(json.order_number);
 					}
 				} catch {
-					// Fallback ID already generated.
+					// Fallback ID already set.
 				}
 				cartItems = [];
 				saveLocalCart([]);

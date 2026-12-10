@@ -1,87 +1,151 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../hooks/useStore';
+import { STORE_CONTACT } from '../data/editorial';
+import { BotanicalCorner } from './BrandOrnament';
 
 export function Footer() {
-  const { dataSource } = useStore();
+  const { dataSource, showToast } = useStore();
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubscribe = (e) => {
+    e.preventDefault();
+    if (!newsletterEmail.trim()) return;
+    setSubscribed(true);
+    setNewsletterEmail('');
+    showToast('Welcome to JT Collections seasonal updates!');
+  };
 
   return (
-    <footer className="bg-[#140826] text-purple-100 pt-14 mt-auto">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-10 grid grid-cols-1 md:grid-cols-3 gap-10">
-        <div>
-          <Link to="/" className="inline-flex items-center gap-3 mb-4">
-            <img src="/logo.png" alt="JT Collections" className="h-14 w-auto bg-white rounded-xl p-1.5 shadow-sm" />
+    <footer className="relative overflow-hidden bg-navy-950 text-slate-200 pt-14 mt-auto">
+      <BotanicalCorner position="bottom-left" dark />
+      <BotanicalCorner position="bottom-right" dark />
+
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 pb-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
+        {/* Column 1: Brand Identity + Contact */}
+        <div className="lg:col-span-4">
+          <Link to="/" className="inline-flex items-center gap-3 mb-3">
+            <img
+              src="/logo.png"
+              alt="JT Collections"
+              className="h-12 w-auto bg-white rounded-lg p-1 shadow-xs"
+            />
+            <div>
+              <span className="font-display text-2xl font-bold text-white block leading-none">
+                JT Collections
+              </span>
+              <span className="font-display italic text-xs text-gold-400">
+                Your Identity, Our Design
+              </span>
+            </div>
           </Link>
-          <p className="text-sm text-purple-200/75 leading-relaxed mb-4 max-w-sm">
-            Your Identity, Our Design — Unstitched 2-piece &amp; 3-piece women&apos;s clothing in
-            Dhanak, Khaddar, Linen, and Karandi.
+          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4 max-w-sm">
+            Premium Pakistani unstitched women&apos;s clothing in Dhanak, Khaddar, Linen, and Digital
+            Karandi — woven for timeless elegance across every season.
           </p>
-          <div className="text-xs text-gold-400 space-y-1.5">
+          <div className="text-xs text-gold-300 space-y-1.5">
             <p>
               <a
-                href="https://wa.me/923348829157"
+                href={STORE_CONTACT.whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="hover:text-white transition-colors"
               >
-                WhatsApp: +92 334 8829157
+                WhatsApp: {STORE_CONTACT.phone}
               </a>
             </p>
             <p>
               <a
-                href="mailto:tayyabjavaid71@gmail.com"
+                href={`mailto:${STORE_CONTACT.email}`}
                 className="hover:text-white transition-colors"
               >
-                Email: tayyabjavaid71@gmail.com
+                Email: {STORE_CONTACT.email}
               </a>
             </p>
           </div>
         </div>
 
-        <div>
-          <h4 className="text-xs font-extrabold uppercase tracking-[0.16em] text-gold-400 mb-4">
-            Unstitched Collections
-          </h4>
-          <ul className="space-y-2.5 text-sm text-purple-200/80">
-            <li><Link to="/shop/" className="hover:text-white transition-colors">All Unstitched Suits</Link></li>
-            <li><Link to="/product-category/dhanak/" className="hover:text-white transition-colors">Dhanak Collection</Link></li>
-            <li><Link to="/product-category/khaddar/" className="hover:text-white transition-colors">Khaddar Collection</Link></li>
-            <li><Link to="/product-category/linen/" className="hover:text-white transition-colors">Linen Collection</Link></li>
-            <li><Link to="/product-category/karandi/" className="hover:text-white transition-colors">Karandi &amp; Winter</Link></li>
+        {/* Column 2: Quick Links */}
+        <div className="lg:col-span-2">
+          <h4 className="font-display text-base font-bold text-white mb-4">Quick Links</h4>
+          <ul className="space-y-2.5 text-sm text-slate-300">
+            <li><Link to="/" className="hover:text-gold-400 transition-colors">Home</Link></li>
+            <li><Link to="/shop/" className="hover:text-gold-400 transition-colors">Shop</Link></li>
+            <li><Link to="/about-us/" className="hover:text-gold-400 transition-colors">About Us</Link></li>
+            <li><Link to="/blog/" className="hover:text-gold-400 transition-colors">Blog &amp; Tips</Link></li>
+            <li><Link to="/contact/" className="hover:text-gold-400 transition-colors">Contact Us</Link></li>
           </ul>
         </div>
 
-        <div>
-          <h4 className="text-xs font-extrabold uppercase tracking-[0.16em] text-gold-400 mb-4">
-            Store &amp; Orders
-          </h4>
-          <ul className="space-y-2.5 text-sm text-purple-200/80">
-            <li><Link to="/" className="hover:text-white transition-colors">Home</Link></li>
-            <li><Link to="/shop/" className="hover:text-white transition-colors">Shop</Link></li>
-            <li><Link to="/cart/" className="hover:text-white transition-colors">Cart</Link></li>
-            <li><Link to="/checkout/" className="hover:text-white transition-colors">Checkout</Link></li>
-            <li><Link to="/contact/" className="hover:text-white transition-colors">Contact &amp; WhatsApp</Link></li>
+        {/* Column 3: Customer Care */}
+        <div className="lg:col-span-2">
+          <h4 className="font-display text-base font-bold text-white mb-4">Customer Care</h4>
+          <ul className="space-y-2.5 text-sm text-slate-300">
+            <li><Link to="/track-order/" className="hover:text-gold-400 transition-colors">Track Order</Link></li>
+            <li><Link to="/wishlist/" className="hover:text-gold-400 transition-colors">My Wishlist</Link></li>
+            <li><Link to="/my-account/" className="hover:text-gold-400 transition-colors">My Account</Link></li>
+            <li><Link to="/cart/" className="hover:text-gold-400 transition-colors">Shopping Cart</Link></li>
+            <li><Link to="/checkout/" className="hover:text-gold-400 transition-colors">Checkout</Link></li>
           </ul>
+        </div>
+
+        {/* Column 4: Newsletter */}
+        <div className="lg:col-span-4">
+          <h4 className="font-display text-base font-bold text-white mb-2">Newsletter</h4>
+          <p className="text-xs text-slate-300 mb-3 leading-relaxed">
+            Subscribe to get updates on new unstitched arrivals and exclusive seasonal offers.
+          </p>
+          <form onSubmit={handleSubscribe} className="flex gap-2">
+            <input
+              type="email"
+              required
+              value={newsletterEmail}
+              onChange={(e) => setNewsletterEmail(e.target.value)}
+              placeholder="Your Email Address"
+              aria-label="Email address for newsletter"
+              className="flex-1 min-w-0 bg-white text-navy-950 rounded-md px-3.5 py-2.5 text-xs focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="bg-gold-500 hover:bg-gold-600 text-white px-4 py-2.5 rounded-md text-xs font-bold shrink-0 cursor-pointer transition-colors"
+            >
+              Subscribe
+            </button>
+          </form>
+          {subscribed && (
+            <p className="text-xs text-gold-300 mt-2 font-medium">
+              Subscribed! Watch for new seasonal dispatches.
+            </p>
+          )}
         </div>
       </div>
 
-      <div className="border-t border-white/10 py-5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs text-purple-200/60">
-          <p>&copy; {new Date().getFullYear()} JT Collections — All Unstitched Clothing. All rights reserved.</p>
-          <span>
-            Catalog: {dataSource === 'wordpress' ? 'WordPress WooCommerce REST API' : 'JT Collections Boutique'}
-          </span>
+      {/* Bottom Legal & Payment Strip */}
+      <div className="relative border-t border-white/10 py-4 bg-black/20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+          <p>&copy; {new Date().getFullYear()} JT Collections. All Rights Reserved.</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link to="/about-us/" className="hover:text-gold-400">14-Day Exchange Policy</Link>
+            <span>&middot;</span>
+            <span>Nationwide Cash on Delivery</span>
+            <span>&middot;</span>
+            <span>{dataSource === 'wordpress' ? 'WooCommerce Sync Active' : 'JT Boutique'}</span>
+          </div>
         </div>
       </div>
 
       {/* Persistent WhatsApp Order & Support Button across all pages */}
       <a
-        href="https://wa.me/923348829157?text=Hello%20JT%20Collections%2C%20I%20would%20like%20help%20ordering%20an%20unstitched%20suit."
+        href={`${STORE_CONTACT.whatsappUrl}?text=${encodeURIComponent(
+          'Hello JT Collections, I would like help ordering an unstitched suit.'
+        )}`}
         target="_blank"
         rel="noreferrer"
-        aria-label="Chat on WhatsApp +92 334 8829157"
+        aria-label={`Chat on WhatsApp ${STORE_CONTACT.phone}`}
         className="fixed bottom-4 left-4 z-40 inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-full shadow-lg text-xs font-bold tracking-wide transition-transform hover:scale-105"
       >
-        <span>WhatsApp +92 334 8829157</span>
+        <span>WhatsApp {STORE_CONTACT.phone}</span>
       </a>
     </footer>
   );

@@ -1,19 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --color-plum-50: #F5F3FF;
-  --color-plum-100: #EDE9FE;
-  --color-plum-600: #5B21B6;
-  --color-plum-700: #4C1D95;
-  --color-plum-900: #3B0764;
-  --color-plum-950: #1D0736;
-  --color-gold-400: #F3D078;
-  --color-gold-500: #C59B27;
-  --color-gold-600: #A77F16;
-  --color-ivory: #FAF8F5;
-  --color-stone-border: #E7E2DA;
-  --font-serif: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --color-navy-50: #EEF2F6;
+  --color-navy-100: #D9E2EC;
+  --color-navy-700: #12385B;
+  --color-navy-800: #0C2A47;
+  --color-navy-900: #09233D;
+  --color-navy-950: #071F35;
+  --color-gold-300: #EBD29B;
+  --color-gold-400: #DFB86B;
+  --color-gold-500: #C99A45;
+  --color-gold-600: #B28331;
+  --color-gold-700: #936922;
+  --color-ivory: #F8F3EA;
+  --color-ivory-soft: #FBF8F3;
+  --color-stone-border: #E5DDD0;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 @layer base {
@@ -27,6 +30,8 @@
 
   body {
     overflow-x: clip;
+    color: #0f172a;
+    background-color: #ffffff;
     -webkit-tap-highlight-color: transparent;
   }
 

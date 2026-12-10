@@ -238,8 +238,10 @@ function jt_persist_suit_media_and_price( $data ) {
 			$product->set_gallery_image_ids( $gallery_ids );
 			$product->save();
 
-			if ( $video_url ) {
+			if ( '' !== $video_url ) {
 				update_post_meta( $wc_id, '_jt_video_url', $video_url );
+			} else {
+				delete_post_meta( $wc_id, '_jt_video_url' );
 			}
 			if ( function_exists( 'wc_delete_product_transients' ) ) {
 				wc_delete_product_transients( $wc_id );
@@ -293,54 +295,89 @@ function jt_ajax_save_catalog_row() {
 add_action( 'wp_ajax_jt_save_catalog_row', 'jt_ajax_save_catalog_row' );
 
 /**
- * Render the WP Admin page displaying all 34 separate suits with Price + Multi-Picture uploaders.
+ * AJAX Handler: Upload a showcase video directly from the admin's computer into WP Media Library.
+ */
+function jt_ajax_upload_product_video() {
+	check_ajax_referer( 'jt_catalog_manager_nonce', 'nonce' );
+	if ( ! current_user_can( 'manage_options' ) && ! current_user_can( 'edit_products' ) ) {
+		wp_send_json_error( array( 'message' => 'Permission denied' ), 403 );
+	}
+	if ( empty( $_FILES['video_file'] ) || ! empty( $_FILES['video_file']['error'] ) ) {
+		wp_send_json_error( array( 'message' => 'Please choose a valid MP4/WebM video file.' ), 400 );
+	}
+
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	require_once ABSPATH . 'wp-admin/includes/media.php';
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+
+	$post_id       = absint( $_POST['wc_id'] ?? 0 );
+	$attachment_id = media_handle_upload( 'video_file', $post_id );
+	if ( is_wp_error( $attachment_id ) ) {
+		wp_send_json_error( array( 'message' => $attachment_id->get_error_message() ), 400 );
+	}
+
+	$url = wp_get_attachment_url( $attachment_id );
+	wp_send_json_success(
+		array(
+			'id'  => (int) $attachment_id,
+			'url' => (string) $url,
+		)
+	);
+}
+add_action( 'wp_ajax_jt_upload_product_video', 'jt_ajax_upload_product_video' );
+
+/**
+ * Render the WP Admin page displaying all 34 separate suits with Price + Multi-Picture + Video CRUD.
  */
 function jt_render_catalog_manager_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
 
-	$products = jt_get_catalog_products( array( 'limit' => 80 ) );
-	$nonce    = wp_create_nonce( 'jt_catalog_manager_nonce' );
+	$products      = jt_get_catalog_products( array( 'limit' => 80 ) );
+	$overrides     = jt_get_all_product_db_overrides();
+	$default_video = JT_THEME_URI . '/assets/videos/jt-fashion-showcase.mp4';
+	$nonce         = wp_create_nonce( 'jt_catalog_manager_nonce' );
 	?>
 	<div class="wrap">
-		<h1>JT Collections &mdash; Individual Suit Price &amp; Multiple Pictures Manager</h1>
-		<p>Change price, sale price, main photo, showcase video, or add <strong>multiple gallery photos</strong> for each of your suits separately. Changes save straight into the WooCommerce database and appear on the website immediately.</p>
+		<h1>JT Collections &mdash; Individual Suit Price, Multiple Pictures &amp; Video Manager</h1>
+		<p>Change price, sale price, main photo, upload a <strong>showcase video from your computer</strong>, or add <strong>multiple gallery photos</strong> for each of your suits separately. Changes save straight into the WooCommerce database and appear on the website immediately.</p>
 
 		<div style="margin:14px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
 			<input type="search" id="jt-mgr-search" placeholder="Filter by code, name or category..." style="min-width:280px;padding:6px 12px;" />
-			<span id="jt-mgr-count" style="font-weight:600;color:#4c1d95;">Showing <?php echo esc_html( count( $products ) ); ?> Separate Suits</span>
+			<span id="jt-mgr-count" style="font-weight:600;color:#071F35;">Showing <?php echo esc_html( count( $products ) ); ?> Separate Suits</span>
 		</div>
 
 		<table class="widefat fixed striped" id="jt-catalog-manager-table">
 			<thead>
 				<tr>
-					<th style="width:18%;">Suit &amp; Code</th>
-					<th style="width:16%;">Main Picture</th>
-					<th style="width:26%;">Multiple Gallery Pictures</th>
-					<th style="width:20%;">Price (PKR) &amp; Stock</th>
-					<th style="width:20%;">Video URL &amp; Action</th>
+					<th style="width:17%;">Suit &amp; Code</th>
+					<th style="width:15%;">Main Picture</th>
+					<th style="width:24%;">Multiple Gallery Pictures</th>
+					<th style="width:19%;">Price (PKR) &amp; Stock</th>
+					<th style="width:25%;">Video Upload &amp; Action</th>
 				</tr>
 			</thead>
 			<tbody>
 				<?php
 				foreach ( $products as $p ) :
-					$raw_wc        = $p['wc_product'] ?? null;
-					$wc_obj        = ( class_exists( 'WC_Product' ) && $raw_wc instanceof WC_Product ) ? $raw_wc : null;
-					$wc_id         = $wc_obj ? $wc_obj->get_id() : 0;
-					$main_img_id   = $wc_obj ? $wc_obj->get_image_id() : 0;
-					$gallery_ids   = $wc_obj ? (array) $wc_obj->get_gallery_image_ids() : array();
-					$reg_price     = $wc_obj ? $wc_obj->get_regular_price() : ( $p['regular_price'] ? $p['regular_price'] : $p['price'] );
-					$sale_price    = $wc_obj ? $wc_obj->get_sale_price() : ( ( $p['regular_price'] && $p['price'] ) ? $p['price'] : '' );
-					$stock_val     = $wc_obj ? ( '' === $wc_obj->get_price() ? 'inquiry' : $wc_obj->get_stock_status() ) : ( $p['in_stock'] ? 'instock' : ( null === $p['price'] ? 'inquiry' : 'outofstock' ) );
-					$video_val     = ! empty( $p['video_url'] ) ? $p['video_url'] : ( JT_THEME_URI . '/assets/videos/jt-fashion-showcase.mp4' );
-					$search_hay    = strtolower( ( $p['code'] ?? '' ) . ' ' . ( $p['name'] ?? '' ) . ' ' . ( $p['category'] ?? '' ) );
+					$ov          = $overrides[ $p['slug'] ] ?? array();
+					$raw_wc      = $p['wc_product'] ?? null;
+					$wc_obj      = ( class_exists( 'WC_Product' ) && $raw_wc instanceof WC_Product ) ? $raw_wc : null;
+					$wc_id       = $wc_obj ? $wc_obj->get_id() : absint( $ov['wc_product_id'] ?? 0 );
+					$main_img_id = $wc_obj ? $wc_obj->get_image_id() : absint( $ov['main_image_id'] ?? 0 );
+					$gallery_ids = $wc_obj ? (array) $wc_obj->get_gallery_image_ids() : array_values( array_filter( array_map( 'absint', explode( ',', (string) ( $ov['gallery_image_ids'] ?? '' ) ) ) ) );
+					$reg_price   = $wc_obj ? $wc_obj->get_regular_price() : ( $p['regular_price'] ? $p['regular_price'] : $p['price'] );
+					$sale_price  = $wc_obj ? $wc_obj->get_sale_price() : ( ( $p['regular_price'] && $p['price'] ) ? $p['price'] : '' );
+					$stock_val   = $wc_obj ? ( '' === $wc_obj->get_price() ? 'inquiry' : $wc_obj->get_stock_status() ) : ( $p['in_stock'] ? 'instock' : ( null === $p['price'] ? 'inquiry' : 'outofstock' ) );
+					$video_val   = ! empty( $p['video_url'] ) ? $p['video_url'] : $default_video;
+					$search_hay  = strtolower( ( $p['code'] ?? '' ) . ' ' . ( $p['name'] ?? '' ) . ' ' . ( $p['category'] ?? '' ) );
 					?>
 					<tr class="jt-mgr-row" data-search="<?php echo esc_attr( $search_hay ); ?>" data-slug="<?php echo esc_attr( $p['slug'] ); ?>" data-wc-id="<?php echo esc_attr( $wc_id ); ?>">
 						<td>
 							<strong><?php echo esc_html( $p['code'] ); ?></strong><br />
 							<span><?php echo esc_html( $p['name'] ); ?></span><br />
-							<small style="color:#6d28d9;"><?php echo esc_html( $p['category'] ); ?></small>
+							<small style="color:#071F35;font-weight:600;"><?php echo esc_html( $p['category'] ); ?></small>
 							<?php if ( $wc_id ) : ?>
 								&middot; <a href="<?php echo esc_url( get_edit_post_link( $wc_id ) ); ?>" target="_blank">Edit Full</a>
 							<?php endif; ?>
@@ -387,9 +424,13 @@ function jt_render_catalog_manager_page() {
 							</select>
 						</td>
 						<td>
+							<video class="jt-mgr-video-preview" src="<?php echo esc_url( $video_val ); ?>" controls muted playsinline preload="metadata" style="width:100%;max-height:86px;border-radius:6px;background:#071F35;margin-bottom:6px;object-fit:cover;"></video>
 							<input type="url" class="jt-mgr-video regular-text" style="width:100%;margin-bottom:6px;" value="<?php echo esc_attr( $video_val ); ?>" placeholder="MP4 Video URL" />
+							<input type="file" class="jt-mgr-video-file" accept="video/mp4,video/webm,video/quicktime" style="display:none;" />
 							<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-								<button type="button" class="button button-small jt-pick-video-btn">Video</button>
+								<button type="button" class="button button-small jt-upload-video-btn">Upload Video</button>
+								<button type="button" class="button button-small jt-pick-video-btn">Media Library</button>
+								<button type="button" class="button button-small jt-reset-video-btn" title="Reset to default theme showcase video">Reset</button>
 								<button type="button" class="button button-primary jt-mgr-save-btn">Save Suit</button>
 								<span class="jt-mgr-status" style="font-size:12px;font-weight:600;"></span>
 							</div>
@@ -404,6 +445,7 @@ function jt_render_catalog_manager_page() {
 	(function($){
 		var nonce = <?php echo wp_json_encode( $nonce ); ?>;
 		var ajaxUrl = <?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>;
+		var defaultVideo = <?php echo wp_json_encode( $default_video ); ?>;
 
 		$('#jt-mgr-search').on('input', function(){
 			var q = $(this).val().trim().toLowerCase();
@@ -467,6 +509,72 @@ function jt_render_catalog_manager_page() {
 			frame.open();
 		});
 
+		function updateVideoPreview($row, url) {
+			var clean = url || defaultVideo;
+			var $vid = $row.find('.jt-mgr-video-preview');
+			if ($vid.length) {
+				$vid.attr('src', clean);
+				if ($vid[0] && typeof $vid[0].load === 'function') {
+					$vid[0].load();
+				}
+			}
+		}
+
+		$(document).on('input change', '.jt-mgr-video', function(){
+			updateVideoPreview($(this).closest('.jt-mgr-row'), $(this).val().trim());
+		});
+
+		$(document).on('click', '.jt-upload-video-btn', function(e){
+			e.preventDefault();
+			$(this).closest('.jt-mgr-row').find('.jt-mgr-video-file').trigger('click');
+		});
+
+		$(document).on('change', '.jt-mgr-video-file', function(){
+			var input = this;
+			if (!input.files || !input.files[0]) return;
+			var $row = $(this).closest('.jt-mgr-row');
+			var $status = $row.find('.jt-mgr-status');
+			var $btn = $row.find('.jt-upload-video-btn');
+			var fd = new FormData();
+			fd.append('action', 'jt_upload_product_video');
+			fd.append('nonce', nonce);
+			fd.append('wc_id', $row.attr('data-wc-id') || '0');
+			fd.append('video_file', input.files[0]);
+
+			$btn.prop('disabled', true);
+			$status.css('color', '#071F35').text('Uploading video...');
+
+			$.ajax({
+				url: ajaxUrl,
+				type: 'POST',
+				data: fd,
+				processData: false,
+				contentType: false
+			}).done(function(res){
+				$btn.prop('disabled', false);
+				if (res && res.success && res.data && res.data.url) {
+					$row.find('.jt-mgr-video').val(res.data.url);
+					updateVideoPreview($row, res.data.url);
+					$row.find('.jt-mgr-save-btn').trigger('click');
+				} else {
+					var msg = (res && res.data && res.data.message) ? res.data.message : 'Upload failed';
+					$status.css('color', '#dc2626').text(msg);
+				}
+			}).fail(function(){
+				$btn.prop('disabled', false);
+				$status.css('color', '#dc2626').text('Upload error');
+			}).always(function(){
+				$(input).val('');
+			});
+		});
+
+		$(document).on('click', '.jt-reset-video-btn', function(e){
+			e.preventDefault();
+			var $row = $(this).closest('.jt-mgr-row');
+			$row.find('.jt-mgr-video').val(defaultVideo);
+			updateVideoPreview($row, defaultVideo);
+		});
+
 		$(document).on('click', '.jt-pick-video-btn', function(e){
 			e.preventDefault();
 			var $row = $(this).closest('.jt-mgr-row');
@@ -474,6 +582,7 @@ function jt_render_catalog_manager_page() {
 			frame.on('select', function(){
 				var att = frame.state().get('selection').first().toJSON();
 				$row.find('.jt-mgr-video').val(att.url);
+				updateVideoPreview($row, att.url);
 			});
 			frame.open();
 		});
@@ -483,7 +592,7 @@ function jt_render_catalog_manager_page() {
 			var $row = $btn.closest('.jt-mgr-row');
 			var $status = $row.find('.jt-mgr-status');
 			$btn.prop('disabled', true);
-			$status.css('color', '#6d28d9').text('Saving...');
+			$status.css('color', '#071F35').text('Saving...');
 
 			$.post(ajaxUrl, {
 				action: 'jt_save_catalog_row',

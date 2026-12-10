@@ -1,6 +1,6 @@
 <?php
 /**
- * Theme Footer
+ * Theme Footer — Dark Navy #071F35 Botanical 4-Column Footer + Cart Drawer + Modals
  *
  * @package JT_Collections
  */
@@ -17,13 +17,20 @@ $email     = get_theme_mod( 'jt_contact_email', 'tayyabjavaid71@gmail.com' );
 </main>
 
 <footer class="jt-site-footer">
-	<div class="jt-container jt-footer-grid jt-footer-grid-3">
+	<?php echo jt_botanical_corner_svg( 'bottom-left', true ); ?>
+	<?php echo jt_botanical_corner_svg( 'bottom-right', true ); ?>
+
+	<div class="jt-container jt-footer-grid">
 		<div class="jt-footer-brand-col">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="jt-footer-logo-wrap">
 				<img src="<?php echo esc_url( JT_THEME_URI . '/assets/images/logo.png' ); ?>" alt="JT Collections" class="jt-footer-logo" />
+				<span>
+					<strong>JT Collections</strong>
+					<em>Your Identity, Our Design</em>
+				</span>
 			</a>
 			<p class="jt-footer-tagline">
-				Your Identity, Our Design — Unstitched 2-piece &amp; 3-piece women's clothing in Dhanak, Khaddar, Linen, and Karandi.
+				Premium Pakistani unstitched women's clothing in Dhanak, Khaddar, Linen, and Digital Karandi — woven for timeless elegance across every season.
 			</p>
 			<div class="jt-footer-contact">
 				<a href="<?php echo esc_url( $wa_href ); ?>" target="_blank" rel="noreferrer">WhatsApp: <?php echo esc_html( $phone ); ?></a>
@@ -32,7 +39,7 @@ $email     = get_theme_mod( 'jt_contact_email', 'tayyabjavaid71@gmail.com' );
 		</div>
 
 		<div>
-			<h4 class="jt-footer-heading">Unstitched Collections</h4>
+			<h4 class="jt-footer-heading">Quick Links</h4>
 			<?php
 			if ( has_nav_menu( 'footer_categories' ) ) {
 				wp_nav_menu(
@@ -46,11 +53,11 @@ $email     = get_theme_mod( 'jt_contact_email', 'tayyabjavaid71@gmail.com' );
 			} else {
 				?>
 				<ul class="jt-footer-menu">
-					<li><a href="<?php echo esc_url( home_url( '/shop/' ) ); ?>">All Unstitched Suits</a></li>
-					<li><a href="<?php echo esc_url( home_url( '/product-category/dhanak/' ) ); ?>">Dhanak Collection</a></li>
-					<li><a href="<?php echo esc_url( home_url( '/product-category/khaddar/' ) ); ?>">Khaddar Collection</a></li>
-					<li><a href="<?php echo esc_url( home_url( '/product-category/linen/' ) ); ?>">Linen Collection</a></li>
-					<li><a href="<?php echo esc_url( home_url( '/product-category/karandi/' ) ); ?>">Karandi &amp; Winter</a></li>
+					<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Home</a></li>
+					<li><a href="<?php echo esc_url( home_url( '/shop/' ) ); ?>">Shop</a></li>
+					<li><a href="<?php echo esc_url( home_url( '/about-us/' ) ); ?>">About Us</a></li>
+					<li><a href="<?php echo esc_url( home_url( '/blog/' ) ); ?>">Blog &amp; Tips</a></li>
+					<li><a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">Contact Us</a></li>
 				</ul>
 				<?php
 			}
@@ -58,7 +65,7 @@ $email     = get_theme_mod( 'jt_contact_email', 'tayyabjavaid71@gmail.com' );
 		</div>
 
 		<div>
-			<h4 class="jt-footer-heading">Store &amp; Orders</h4>
+			<h4 class="jt-footer-heading">Customer Care</h4>
 			<?php
 			if ( has_nav_menu( 'footer_company' ) ) {
 				wp_nav_menu(
@@ -72,21 +79,31 @@ $email     = get_theme_mod( 'jt_contact_email', 'tayyabjavaid71@gmail.com' );
 			} else {
 				?>
 				<ul class="jt-footer-menu">
-					<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Home</a></li>
-					<li><a href="<?php echo esc_url( home_url( '/shop/' ) ); ?>">Shop</a></li>
-					<li><a href="<?php echo esc_url( home_url( '/cart/' ) ); ?>">Cart</a></li>
+					<li><a href="<?php echo esc_url( home_url( '/track-order/' ) ); ?>">Track Order</a></li>
+					<li><a href="<?php echo esc_url( home_url( '/wishlist/' ) ); ?>">My Wishlist</a></li>
+					<li><a href="<?php echo esc_url( home_url( '/my-account/' ) ); ?>">My Account</a></li>
+					<li><a href="<?php echo esc_url( home_url( '/cart/' ) ); ?>">Shopping Cart</a></li>
 					<li><a href="<?php echo esc_url( home_url( '/checkout/' ) ); ?>">Checkout</a></li>
-					<li><a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">Contact &amp; WhatsApp</a></li>
 				</ul>
 				<?php
 			}
 			?>
 		</div>
+
+		<div>
+			<h4 class="jt-footer-heading">Newsletter</h4>
+			<p class="jt-footer-news-desc">Subscribe to get updates on new arrivals and exclusive offers.</p>
+			<form id="jt-newsletter-form" class="jt-footer-news-form">
+				<input type="email" required placeholder="Your Email Address" aria-label="Newsletter Email" />
+				<button type="submit" class="jt-btn jt-btn-gold jt-btn-sm">Subscribe</button>
+			</form>
+			<p id="jt-newsletter-feedback" class="jt-newsletter-feedback"></p>
+		</div>
 	</div>
 
 	<div class="jt-footer-bottom">
 		<div class="jt-container jt-footer-bottom-inner">
-			<p>&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> JT Collections — All Unstitched Clothing. All rights reserved.</p>
+			<p>&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> JT Collections. All Rights Reserved.</p>
 			<div class="jt-footer-payments">
 				<span>Cash on Delivery</span>
 				<span>PKR Pricing</span>
@@ -98,7 +115,7 @@ $email     = get_theme_mod( 'jt_contact_email', 'tayyabjavaid71@gmail.com' );
 
 <div class="jt-toast" id="jt-toast" role="status" aria-live="polite" hidden></div>
 
-<!-- Slide-Over Cart Drawer (Matches React Storefront CartDrawer + Real WooCommerce Sync) -->
+<!-- Slide-Over Cart Drawer (Immediate Add to Cart + Live Qty +/- CRUD + WooCommerce Sync) -->
 <div class="jt-drawer-overlay" id="jt-cart-overlay" hidden></div>
 <aside class="jt-cart-drawer" id="jt-cart-drawer" hidden role="dialog" aria-modal="true" aria-label="Shopping Bag Drawer">
 	<div class="jt-drawer-head">
@@ -219,7 +236,7 @@ $email     = get_theme_mod( 'jt_contact_email', 'tayyabjavaid71@gmail.com' );
 			<div id="jt-qb-success-view" hidden style="text-align:center;padding:12px 0;">
 				<div style="font-size:44px;color:#059669;line-height:1;">&#10004;</div>
 				<span class="jt-section-kicker" style="margin-top:8px;">Order Placed Successfully</span>
-				<h4 id="jt-qb-success-title" style="font-family:'Cormorant Garamond',serif;font-size:1.9rem;margin:4px 0 8px;">Thank You!</h4>
+				<h4 id="jt-qb-success-title" style="font-family:'Playfair Display',serif;font-size:1.9rem;margin:4px 0 8px;">Thank You!</h4>
 				<p id="jt-qb-success-desc" style="font-size:14px;color:#52525b;margin:0 0 18px;"></p>
 				<button type="button" id="jt-qb-done-btn" class="jt-btn jt-btn-primary jt-btn-block">Continue Shopping</button>
 			</div>

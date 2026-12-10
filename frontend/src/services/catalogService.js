@@ -304,3 +304,41 @@ export async function submitOrderToWordPress(orderInput) {
     return null;
   }
 }
+
+export async function trackOrderInWordPress(orderNumber) {
+  if (!WP_BASE_URL || !orderNumber) {
+    return null;
+  }
+  try {
+    const res = await fetchWithTimeout(
+      `${WP_BASE_URL}/wp-json/jt/v1/orders/track?order=${encodeURIComponent(orderNumber.trim())}`,
+      {},
+      5000
+    );
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
+
+export async function submitContactInquiry(payload) {
+  if (!WP_BASE_URL) {
+    return null;
+  }
+  try {
+    const res = await fetchWithTimeout(
+      `${WP_BASE_URL}/wp-json/jt/v1/contact`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      },
+      5000
+    );
+    if (!res.ok) return null;
+    return await res.json();
+  } catch {
+    return null;
+  }
+}

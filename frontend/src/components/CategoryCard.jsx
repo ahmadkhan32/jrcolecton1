@@ -1,33 +1,32 @@
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 
 export function CategoryCard({ category }) {
   return (
-    <article className="group bg-white border border-stone-border rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
-      <Link to={category.category_url} className="block">
-        <div className="relative aspect-[3/4] overflow-hidden bg-white p-1.5 border-b border-stone-border/60">
+    <article className="group bg-white border border-stone-border rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-gold-400">
+      <Link to={category.category_url} className="block relative">
+        <div className="relative aspect-[3/4] overflow-hidden bg-ivory-soft">
           <img
             src={category.image_url}
             alt={`${category.name} Unstitched Collection`}
-            className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+            className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
             loading="lazy"
           />
-          <span className="absolute top-3 right-3 bg-slate-900/85 text-white text-[11px] font-bold px-3 py-1 rounded-full">
+          <span className="absolute top-3 right-3 bg-navy-950/90 text-gold-300 text-[11px] font-bold px-3 py-1 rounded-full border border-gold-500/40">
             {category.product_count} Suits
           </span>
-        </div>
-        <div className="p-5">
-          <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-gold-600">
-            {category.fabric}
-          </span>
-          <h3 className="font-display text-2xl font-bold text-slate-900 mt-1 mb-1.5">
-            {category.name}
-          </h3>
-          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3 line-clamp-2">
-            {category.description}
-          </p>
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold text-plum-700 group-hover:gap-2.5 transition-all">
-            View {category.name} &rarr;
-          </span>
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-navy-950 via-navy-950/80 to-transparent p-4 pt-10 text-white">
+            <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-gold-400 block mb-0.5">
+              {category.fabric}
+            </span>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="font-display text-2xl font-bold text-white">{category.name}</h3>
+              <ArrowRight
+                size={18}
+                className="text-gold-400 transition-transform group-hover:translate-x-1"
+              />
+            </div>
+          </div>
         </div>
       </Link>
     </article>

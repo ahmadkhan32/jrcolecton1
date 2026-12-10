@@ -2,8 +2,8 @@
 /**
  * Automatic Theme Activation Bootstrapper & Appearance -> JT Theme Setup Panel
  *
- * Provisions lightweight pages, WordPress Appearance -> Menus, and
- * Dhanak / Khaddar / Linen / Karandi WooCommerce categories.
+ * Provisions pages across all 15 storefront screens, WordPress Appearance -> Menus,
+ * and Dhanak / Khaddar / Linen / Karandi WooCommerce categories.
  *
  * @package JT_Collections
  */
@@ -14,11 +14,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 function jt_provision_theme_defaults( $force = false ) {
 	$pages = array(
-		'home'     => array( 'title' => 'Home', 'content' => '' ),
-		'shop'     => array( 'title' => 'Shop', 'content' => '' ),
-		'cart'     => array( 'title' => 'Cart', 'content' => '[woocommerce_cart]' ),
-		'checkout' => array( 'title' => 'Checkout', 'content' => '[woocommerce_checkout]' ),
-		'contact'  => array( 'title' => 'Contact', 'content' => 'Order unstitched Dhanak, Khaddar, Linen & Karandi suits via WhatsApp +92 334 8829157 or email tayyabjavaid71@gmail.com.' ),
+		'home'            => array( 'title' => 'Home', 'content' => '', 'template' => '' ),
+		'shop'            => array( 'title' => 'Shop', 'content' => '', 'template' => '' ),
+		'cart'            => array( 'title' => 'Cart', 'content' => '[woocommerce_cart]', 'template' => '' ),
+		'checkout'        => array( 'title' => 'Checkout', 'content' => '[woocommerce_checkout]', 'template' => '' ),
+		'about-us'        => array( 'title' => 'About Us', 'content' => 'JT Collections — Unstitched luxury fabrics across Dhanak, Khaddar, Linen & Karandi.', 'template' => 'page-templates/template-about.php' ),
+		'wishlist'        => array( 'title' => 'Wishlist', 'content' => '', 'template' => 'page-templates/template-wishlist.php' ),
+		'track-order'     => array( 'title' => 'Track Order', 'content' => '', 'template' => 'page-templates/template-track-order.php' ),
+		'blog'            => array( 'title' => 'Blog', 'content' => '', 'template' => 'page-templates/template-blog.php' ),
+		'contact'         => array( 'title' => 'Contact', 'content' => 'Order unstitched Dhanak, Khaddar, Linen & Karandi suits via WhatsApp +92 334 8829157 or email tayyabjavaid71@gmail.com.', 'template' => 'page-templates/template-contact.php' ),
+		'my-account'      => array( 'title' => 'My Account', 'content' => '[woocommerce_my_account]', 'template' => 'page-templates/template-my-account.php' ),
+		'login'           => array( 'title' => 'Login', 'content' => '', 'template' => 'page-templates/template-login.php' ),
+		'forgot-password' => array( 'title' => 'Forgot Password', 'content' => '', 'template' => 'page-templates/template-forgot-password.php' ),
 	);
 
 	$page_ids = array();
@@ -26,6 +33,9 @@ function jt_provision_theme_defaults( $force = false ) {
 		$existing = get_page_by_path( $slug );
 		if ( $existing ) {
 			$page_ids[ $slug ] = $existing->ID;
+			if ( ! empty( $data['template'] ) && '' === get_post_meta( $existing->ID, '_wp_page_template', true ) ) {
+				update_post_meta( $existing->ID, '_wp_page_template', $data['template'] );
+			}
 		} else {
 			$new_id = wp_insert_post(
 				array(
@@ -38,6 +48,9 @@ function jt_provision_theme_defaults( $force = false ) {
 			);
 			if ( $new_id && ! is_wp_error( $new_id ) ) {
 				$page_ids[ $slug ] = $new_id;
+				if ( ! empty( $data['template'] ) ) {
+					update_post_meta( $new_id, '_wp_page_template', $data['template'] );
+				}
 			}
 		}
 	}
@@ -92,9 +105,9 @@ function jt_provision_theme_defaults( $force = false ) {
 				) );
 				foreach ( array(
 					'All Unstitched Suits' => $shop_url,
-					'Dhanak'               => home_url( '/product-category/dhanak/' ),
-					'Khaddar'              => home_url( '/product-category/khaddar/' ),
-					'Linen'                => home_url( '/product-category/linen/' ),
+					'Dhanak Collection'    => home_url( '/product-category/dhanak/' ),
+					'Khaddar Collection'   => home_url( '/product-category/khaddar/' ),
+					'Linen Collection'     => home_url( '/product-category/linen/' ),
 					'Karandi & Winter'     => home_url( '/product-category/karandi/' ),
 				) as $label => $url ) {
 					wp_update_nav_menu_item( $menu_id, 0, array(
@@ -106,11 +119,13 @@ function jt_provision_theme_defaults( $force = false ) {
 				}
 
 				foreach ( array(
-					'Dhanak'  => home_url( '/product-category/dhanak/' ),
-					'Khaddar' => home_url( '/product-category/khaddar/' ),
-					'Linen'   => home_url( '/product-category/linen/' ),
-					'Karandi' => home_url( '/product-category/karandi/' ),
-					'Contact' => home_url( '/contact/' ),
+					'Dhanak'   => home_url( '/product-category/dhanak/' ),
+					'Khaddar'  => home_url( '/product-category/khaddar/' ),
+					'Linen'    => home_url( '/product-category/linen/' ),
+					'Karandi'  => home_url( '/product-category/karandi/' ),
+					'About Us' => home_url( '/about-us/' ),
+					'Blog'     => home_url( '/blog/' ),
+					'Contact'  => home_url( '/contact/' ),
 				) as $label => $url ) {
 					wp_update_nav_menu_item( $menu_id, 0, array(
 						'menu-item-title'  => $label,
@@ -129,23 +144,23 @@ function jt_provision_theme_defaults( $force = false ) {
 
 	$footer_defs = array(
 		'footer_categories' => array(
-			'name'  => 'JT Footer Collections',
-			'items' => array(
-				'All Unstitched Suits' => home_url( '/shop/' ),
-				'Dhanak'               => home_url( '/product-category/dhanak/' ),
-				'Khaddar'              => home_url( '/product-category/khaddar/' ),
-				'Linen'                => home_url( '/product-category/linen/' ),
-				'Karandi & Winter'     => home_url( '/product-category/karandi/' ),
-			),
-		),
-		'footer_company'    => array(
-			'name'  => 'JT Footer Store',
+			'name'  => 'JT Quick Links',
 			'items' => array(
 				'Home'     => home_url( '/' ),
 				'Shop'     => home_url( '/shop/' ),
-				'Cart'     => home_url( '/cart/' ),
-				'Checkout' => home_url( '/checkout/' ),
+				'About Us' => home_url( '/about-us/' ),
+				'Blog'     => home_url( '/blog/' ),
 				'Contact'  => home_url( '/contact/' ),
+			),
+		),
+		'footer_company'    => array(
+			'name'  => 'JT Customer Care',
+			'items' => array(
+				'Track Order' => home_url( '/track-order/' ),
+				'My Wishlist' => home_url( '/wishlist/' ),
+				'My Account'  => home_url( '/my-account/' ),
+				'Cart'        => home_url( '/cart/' ),
+				'Checkout'    => home_url( '/checkout/' ),
 			),
 		),
 	);
@@ -177,8 +192,6 @@ function jt_provision_theme_defaults( $force = false ) {
 	if ( function_exists( 'jt_ensure_overrides_table' ) ) {
 		jt_ensure_overrides_table();
 	}
-	// Do NOT run synchronous 34-image resizing inside theme switch (causes shared hosting timeouts).
-	// Admins run fast 5-by-5 AJAX batch sync & duplicate cleanup right on Appearance -> JT Theme Setup.
 	flush_rewrite_rules();
 }
 
@@ -189,8 +202,6 @@ add_action( 'after_switch_theme', 'jt_on_theme_switch' );
 
 /**
  * Automatic lightweight post-upload upgrade sync (runs once per theme version).
- * Refreshes changed product attachments (e.g. fixed D-6717/D-6848) & deduplicates identical copies
- * while preserving any custom products created manually in WooCommerce Admin.
  */
 function jt_maybe_auto_upgrade_theme() {
 	if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
@@ -203,13 +214,22 @@ function jt_maybe_auto_upgrade_theme() {
 
 	update_option( 'jt_synced_theme_version', JT_THEME_VERSION );
 
-	// Upgrade contact details cleanly if older sample defaults were previously saved in Customizer or Contact page.
+	// Upgrade Customizer palette from legacy plum -> Navy #071F35 & Gold #C99A45.
+	$cur_primary = strtoupper( (string) get_theme_mod( 'jt_primary_color', '' ) );
+	if ( empty( $cur_primary ) || '#5B21B6' === $cur_primary ) {
+		set_theme_mod( 'jt_primary_color', '#071F35' );
+	}
+	$cur_gold = strtoupper( (string) get_theme_mod( 'jt_gold_color', '' ) );
+	if ( empty( $cur_gold ) || '#C59B27' === $cur_gold ) {
+		set_theme_mod( 'jt_gold_color', '#C99A45' );
+	}
+
 	$cur_phone = get_theme_mod( 'jt_contact_phone', '' );
 	if ( empty( $cur_phone ) || '+92 300 1234567' === $cur_phone ) {
 		set_theme_mod( 'jt_contact_phone', '+92 334 8829157' );
 	}
 	$cur_email = get_theme_mod( 'jt_contact_email', '' );
-	if ( empty( $cur_email ) || 'concierge@jtcolections.com' === $cur_email ) {
+	if ( empty( $cur_email ) || 'concierge@jtcolections.com' === $cur_email || 'info@jtcollections.com' === $cur_email ) {
 		set_theme_mod( 'jt_contact_email', 'tayyabjavaid71@gmail.com' );
 	}
 	$contact_page = get_page_by_path( 'contact' );
@@ -269,7 +289,7 @@ add_action( 'admin_menu', 'jt_add_theme_setup_page' );
 function jt_render_theme_setup_page() {
 	if ( isset( $_POST['jt_resync_defaults'] ) && check_admin_referer( 'jt_resync_action', 'jt_resync_nonce' ) ) {
 		jt_provision_theme_defaults( true );
-		echo '<div class="notice notice-success is-dismissible"><p><strong>JT Collections:</strong> Pages, Appearance Menus, and Unstitched Categories synced cleanly!</p></div>';
+		echo '<div class="notice notice-success is-dismissible"><p><strong>JT Collections:</strong> All 15 Storefront Pages, Appearance Menus, and Unstitched Categories synced cleanly!</p></div>';
 	}
 	$locations   = get_nav_menu_locations();
 	$wc_active   = class_exists( 'WooCommerce' );
@@ -278,7 +298,7 @@ function jt_render_theme_setup_page() {
 	$batch_nonce = wp_create_nonce( 'jt_setup_batch_nonce' );
 	?>
 	<div class="wrap">
-		<h1>JT Collections — Unstitched Store WordPress &amp; WooCommerce Setup</h1>
+		<h1>JT Collections — WordPress &amp; WooCommerce Complete Store Setup</h1>
 		<div style="background:#fff;border:1px solid #ddd;border-radius:8px;padding:20px;max-width:860px;margin-top:16px;">
 			<table class="widefat striped" style="margin-bottom:20px;">
 				<tbody>
@@ -292,19 +312,19 @@ function jt_render_theme_setup_page() {
 				</tbody>
 			</table>
 
-			<div style="padding:14px;background:#faf8f5;border:1px solid #e7e2da;border-radius:8px;margin-bottom:18px;">
+			<div style="padding:14px;background:#F8F3EA;border:1px solid #E5DDD0;border-radius:8px;margin-bottom:18px;">
 				<h3 style="margin-top:0;">One-Click Timeout-Safe Catalog Tools</h3>
 				<div style="display:flex;flex-wrap:wrap;gap:10px;">
 					<button type="button" id="jt-batch-import-btn" class="button button-primary button-hero">Import / Update All 34 Unstitched Suits (Batch AJAX)</button>
 					<button type="button" id="jt-dedup-clean-btn" class="button button-secondary button-hero">Remove Duplicates &rarr; Keep Exact 34 Suits Only</button>
 				</div>
-				<div id="jt-batch-progress" style="margin-top:12px;font-weight:600;color:#4c1d95;"></div>
+				<div id="jt-batch-progress" style="margin-top:12px;font-weight:600;color:#071F35;"></div>
 			</div>
 
 			<form method="post" style="display:flex;flex-wrap:wrap;gap:10px;">
 				<?php wp_nonce_field( 'jt_resync_action', 'jt_resync_nonce' ); ?>
-				<button type="submit" name="jt_resync_defaults" value="1" class="button button-secondary button-hero">Sync Header Menus, Pages &amp; Categories</button>
-				<a href="<?php echo esc_url( admin_url( 'themes.php?page=jt-catalog-manager' ) ); ?>" class="button button-secondary button-hero">Manage Suit Prices &amp; Multiple Pictures</a>
+				<button type="submit" name="jt_resync_defaults" value="1" class="button button-secondary button-hero">Sync All Pages, Menus &amp; Categories</button>
+				<a href="<?php echo esc_url( admin_url( 'themes.php?page=jt-catalog-manager' ) ); ?>" class="button button-secondary button-hero">Manage Suit Prices, Images &amp; Videos</a>
 				<a href="<?php echo esc_url( admin_url( 'nav-menus.php' ) ); ?>" class="button button-secondary button-hero">Open Appearance &rarr; Menus</a>
 			</form>
 		</div>
@@ -329,7 +349,7 @@ function jt_render_theme_setup_page() {
 					return;
 				}
 				var d = res.data;
-				$prog.css('color', '#4c1d95').text('Synced ' + d.nextOffset + ' of ' + d.total + ' unstitched suits...');
+				$prog.css('color', '#071F35').text('Synced ' + d.nextOffset + ' of ' + d.total + ' unstitched suits...');
 				if (!d.done) {
 					runBatch(d.nextOffset);
 				} else {
@@ -360,13 +380,13 @@ function jt_render_theme_setup_page() {
 
 		$('#jt-batch-import-btn').on('click', function(){
 			$(this).prop('disabled', true);
-			$prog.css('color', '#4c1d95').text('Starting batch import (5 suits at a time)...');
+			$prog.css('color', '#071F35').text('Starting batch import (5 suits at a time)...');
 			runBatch(0);
 		});
 
 		$('#jt-dedup-clean-btn').on('click', function(){
 			$(this).prop('disabled', true);
-			$prog.css('color', '#4c1d95').text('Removing duplicate and extra non-catalog items...');
+			$prog.css('color', '#071F35').text('Removing duplicate and extra non-catalog items...');
 			runDedup();
 		});
 	})(jQuery);

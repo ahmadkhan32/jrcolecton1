@@ -2,64 +2,63 @@
    JT Collections — Responsive & Cross-Browser Stylesheet
    ========================================================================== */
 
-@media (max-width: 1240px) {
+@media (max-width: 1200px) {
 	.jt-nav-link {
-		padding: 11px 11px;
-		font-size: 12px;
+		padding: 11px 10px;
+		font-size: 12.5px;
 	}
-}
-
-@media (max-width: 1080px) {
-	.jt-grid-4 {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+	.jt-shop-layout {
+		grid-template-columns: 235px 1fr;
+		gap: 20px;
 	}
 }
 
 @media (max-width: 1024px) {
 	.jt-menubar-wrap,
-	.jt-desktop-nav,
-	.jt-header-helpline {
+	.jt-header-search:not(.jt-header-search-mobile),
+	.jt-announcement-contact {
 		display: none;
 	}
-	.jt-mobile-toggle {
-		display: inline-flex;
+	.jt-mobile-toggle,
+	.jt-mobile-search-bar {
+		display: flex;
 	}
-	.jt-header-inner.jt-header-top-grid {
-		min-height: 76px;
+	.jt-mobile-search-bar {
+		display: block;
 	}
-	.jt-brand-logo,
-	.jt-custom-logo img,
-	.jt-custom-logo .custom-logo,
-	.jt-site-header img.custom-logo,
-	.jt-site-header .custom-logo-link img,
-	img.custom-logo,
-	.custom-logo-link img {
-		height: 60px !important;
-		max-height: 60px !important;
-		max-width: 190px !important;
-		width: auto !important;
+	.jt-grid-4 {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	.jt-shop-layout {
+		grid-template-columns: 1fr;
+	}
+	.jt-shop-sidebar {
+		position: static;
 	}
 }
 
 @media (max-width: 900px) {
-	.jt-grid-4 {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
+	.jt-grid-4,
 	.jt-grid-3,
 	.jt-hero-split-grid,
-	.jt-about-grid,
 	.jt-cat-hero-grid,
 	.jt-single-grid,
 	.jt-reviews-grid,
+	.jt-contact-layout,
+	.jt-about-story-box,
+	.jt-account-grid,
+	.jt-auth-card,
 	.jt-footer-grid,
-	.jt-footer-grid-3 {
+	.jt-shipping-info-grid {
 		grid-template-columns: 1fr;
 	}
-	.jt-about-pillars {
-		grid-template-columns: 1fr;
+	.jt-single-gallery-layout {
+		flex-direction: column-reverse;
 	}
-	.jt-prose-card {
-		padding: 24px 18px;
+	.jt-gallery-thumbs-col {
+		width: 100%;
+		flex-direction: row;
+		flex-wrap: wrap;
 	}
 }
 
@@ -67,85 +66,41 @@
 	.jt-container {
 		padding: 0 14px;
 	}
-	.jt-header-inner.jt-header-top-grid {
-		min-height: 68px;
-		gap: 6px;
+	.jt-grid-4,
+	.jt-grid-3 {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 12px;
 	}
-	.jt-brand-logo,
-	.jt-custom-logo img,
-	.jt-custom-logo .custom-logo,
-	.jt-site-header img.custom-logo,
-	.jt-site-header .custom-logo-link img,
-	img.custom-logo,
-	.custom-logo-link img {
-		height: 50px !important;
-		max-height: 50px !important;
-		max-width: 160px !important;
-		width: auto !important;
-	}
-	.jt-mobile-drawer-head .jt-custom-logo img,
-	.jt-mobile-logo {
-		height: 48px !important;
-		max-height: 50px !important;
-		max-width: 150px !important;
+	.jt-brand-text-wrap,
+	.jt-cart-label {
+		display: none;
 	}
 	.jt-product-hover-img {
 		display: none;
 	}
-	.jt-hide-xs,
-	.jt-cart-label {
-		display: none;
-	}
 	.jt-section {
-		padding: 46px 0;
+		padding: 44px 0;
 	}
-	.jt-section-head {
-		flex-direction: column;
-		align-items: flex-start;
-	}
-	.jt-hero {
-		min-height: 460px;
-	}
-	.jt-hero-scrim {
-		background: linear-gradient(180deg, rgba(24, 6, 46, 0.45) 0%, rgba(24, 6, 46, 0.92) 70%);
-	}
-	.jt-newsletter-box {
-		padding: 28px 18px;
-	}
-	.jt-newsletter-form,
 	.jt-form-row,
-	.jt-single-cta-row,
-	.jt-specs-dl > div {
+	.jt-specs-dl > div,
+	.jt-about-checks,
+	.jt-trust-grid-3,
+	.jt-track-stepper,
+	.jt-drawer-cta-grid {
 		grid-template-columns: 1fr;
-		flex-direction: column;
 	}
 	.jt-single-qty-pill {
 		width: 100%;
 	}
-	.jt-trust-grid {
-		grid-template-columns: 1fr;
-	}
-	.jt-drawer-cta-grid {
-		grid-template-columns: 1fr;
-	}
-	.jt-qb-body {
-		padding: 16px;
-	}
-	.jt-gallery-thumbs {
-		flex-wrap: wrap;
+	.jt-track-input-row,
+	.jt-footer-news-form {
+		flex-direction: column;
 	}
 }
 
-@media (max-width: 480px) {
-	.jt-grid-4 {
+@media (max-width: 460px) {
+	.jt-grid-4,
+	.jt-grid-3 {
 		grid-template-columns: 1fr;
-	}
-	.jt-announcement-bar {
-		font-size: 10.5px;
-		padding: 8px 10px;
-	}
-	.jt-product-actions {
-		grid-template-columns: 1fr 1fr;
-		gap: 6px;
 	}
 }
