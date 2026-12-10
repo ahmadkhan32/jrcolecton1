@@ -37,6 +37,131 @@ function jt_get_storefront_pages_config() {
 }
 
 /**
+ * Import/update a bundled theme brand image (logo.png or favicon.png) into the WordPress Media Library.
+ */
+function jt_import_brand_file_to_media_library( $src_path, $dest_filename, $asset_tag, $title ) {
+	if ( ! file_exists( $src_path ) ) {
+		return 0;
+	}
+
+	$existing = get_posts(
+		array(
+			'post_type'      => 'attachment',
+			'post_status'    => 'inherit',
+			'posts_per_page' => 1,
+			'fields'         => 'ids',
+			'meta_key'       => '_jt_brand_asset',
+			'meta_value'     => $asset_tag,
+		)
+	);
+
+	if ( ! empty( $existing ) ) {
+		$att_id   = (int) $existing[0];
+		$att_file = function_exists( 'get_attached_file' ) ? get_attached_file( $att_id ) : '';
+		if (
+			$att_file &&
+			file_exists( $att_file ) &&
+			( @filesize( $src_path ) !== @filesize( $att_file ) || @md5_file( $src_path ) !== @md5_file( $att_file ) )
+		) {
+			@copy( $src_path, $att_file );
+			if ( ! function_exists( 'wp_generate_attachment_metadata' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+				require_once ABSPATH . 'wp-admin/includes/image.php';
+				require_once ABSPATH . 'wp-admin/includes/media.php';
+			}
+			$regen = wp_generate_attachment_metadata( $att_id, $att_file );
+			if ( ! is_wp_error( $regen ) && ! empty( $regen ) ) {
+				wp_update_attachment_metadata( $att_id, $regen );
+			}
+		}
+		return $att_id;
+	}
+
+	$upload_dir = wp_upload_dir();
+	if ( ! empty( $upload_dir['error'] ) ) {
+		return 0;
+	}
+
+	$target_dir = trailingslashit( $upload_dir['basedir'] ) . 'jt-branding';
+	if ( ! file_exists( $target_dir ) ) {
+		wp_mkdir_p( $target_dir );
+	}
+
+	$dest_file = trailingslashit( $target_dir ) . $dest_filename;
+	@copy( $src_path, $dest_file );
+	if ( ! file_exists( $dest_file ) ) {
+		return 0;
+	}
+
+	$filetype  = wp_check_filetype( $dest_file, null );
+	$attach_id = wp_insert_attachment(
+		array(
+			'guid'           => trailingslashit( $upload_dir['baseurl'] ) . 'jt-branding/' . $dest_filename,
+			'post_mime_type' => $filetype['type'] ? $filetype['type'] : 'image/png',
+			'post_title'     => sanitize_text_field( $title ),
+			'post_content'   => '',
+			'post_status'    => 'inherit',
+		),
+		$dest_file
+	);
+
+	if ( ! $attach_id || is_wp_error( $attach_id ) ) {
+		return 0;
+	}
+
+	if ( ! function_exists( 'wp_generate_attachment_metadata' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+	}
+	$attach_data = wp_generate_attachment_metadata( $attach_id, $dest_file );
+	if ( ! is_wp_error( $attach_data ) && ! empty( $attach_data ) ) {
+		wp_update_attachment_metadata( $attach_id, $attach_data );
+	}
+	update_post_meta( $attach_id, '_jt_brand_asset', $asset_tag );
+	update_post_meta( $attach_id, '_wp_attachment_image_alt', sanitize_text_field( $title ) );
+
+	return (int) $attach_id;
+}
+
+/**
+ * Automatically import transparent HD logo.png and shield favicon.png into WP Media Library,
+ * Appearance -> Customize -> Site Identity (custom_logo) and Site Icon.
+ */
+function jt_sync_bundled_brand_assets_to_wp( $force = false ) {
+	$logo_id = jt_import_brand_file_to_media_library(
+		JT_THEME_DIR . '/assets/images/logo.png',
+		'jt-collections-logo-hd.png',
+		'hd-logo-v2',
+		'JT Collections — Your Identity, Our Design'
+	);
+	$fav_id  = jt_import_brand_file_to_media_library(
+		JT_THEME_DIR . '/assets/images/favicon.png',
+		'jt-collections-favicon-hd.png',
+		'hd-favicon-v2',
+		'JT Collections Shield Emblem'
+	);
+
+	$asset_sync_ver = get_option( 'jt_brand_asset_sync_ver', '' );
+	$cur_custom     = (int) get_theme_mod( 'custom_logo', 0 );
+	if ( $logo_id && ( $force || ! $cur_custom || '2.9.4' !== $asset_sync_ver ) ) {
+		set_theme_mod( 'custom_logo', $logo_id );
+		set_theme_mod( 'jt_prefer_bundled_logo', false );
+	}
+
+	$cur_icon = (int) get_option( 'site_icon', 0 );
+	if ( $fav_id && ( $force || ! $cur_icon || '2.9.4' !== $asset_sync_ver ) ) {
+		update_option( 'site_icon', $fav_id );
+	}
+
+	update_option( 'jt_brand_asset_sync_ver', '2.9.4' );
+	return array(
+		'logo_id' => $logo_id,
+		'fav_id'  => $fav_id,
+	);
+}
+
+/**
  * Helper: insert a WordPress nav menu item linked to an actual Page or Product Category (with URL fallback).
  */
 function jt_add_nav_menu_item_smart( $menu_id, $title, $url, $parent_id = 0, $page_id = 0, $tax_slug = '' ) {
@@ -235,6 +360,7 @@ function jt_provision_theme_defaults( $force = false ) {
 
 function jt_on_theme_switch() {
 	jt_provision_theme_defaults( false );
+	jt_sync_bundled_brand_assets_to_wp( true );
 }
 add_action( 'after_switch_theme', 'jt_on_theme_switch' );
 
@@ -281,6 +407,7 @@ function jt_maybe_auto_upgrade_theme() {
 	}
 
 	jt_provision_theme_defaults( false );
+	jt_sync_bundled_brand_assets_to_wp( false );
 
 	if ( function_exists( 'jt_attach_theme_product_image' ) ) {
 		foreach ( array( 'd-6717-khaddar-sage-coral-1.jpg', 'd-6717-khaddar-sage-coral-2.jpg', 'd-6848-khaddar-black-red.jpg' ) as $fname ) {
@@ -449,19 +576,20 @@ function jt_render_store_pages_admin_page() {
 
 function jt_render_theme_setup_page() {
 	if ( isset( $_POST['jt_reset_hd_logo'] ) && check_admin_referer( 'jt_resync_action', 'jt_resync_nonce' ) ) {
-		remove_theme_mod( 'custom_logo' );
-		set_theme_mod( 'jt_prefer_bundled_logo', true );
-		echo '<div class="notice notice-success is-dismissible"><p><strong>JT Collections:</strong> Header Logo switched cleanly to the bundled HD transparent <code>logo.png</code>!</p></div>';
+		jt_sync_bundled_brand_assets_to_wp( true );
+		echo '<div class="notice notice-success is-dismissible"><p><strong>JT Collections:</strong> Bundled transparent HD <code>logo.png</code> &amp; shield favicon imported into Media Library and assigned under Appearance &rarr; Customize!</p></div>';
 	}
 	if ( isset( $_POST['jt_resync_defaults'] ) && check_admin_referer( 'jt_resync_action', 'jt_resync_nonce' ) ) {
 		jt_provision_theme_defaults( true );
-		echo '<div class="notice notice-success is-dismissible"><p><strong>JT Collections:</strong> All Storefront Pages, Appearance Menus, and Unstitched Categories synced cleanly!</p></div>';
+		jt_sync_bundled_brand_assets_to_wp( true );
+		echo '<div class="notice notice-success is-dismissible"><p><strong>JT Collections:</strong> All Storefront Pages, Appearance Menus, HD Logo, and Unstitched Categories synced cleanly!</p></div>';
 	}
 	$locations   = get_nav_menu_locations();
 	$wc_active   = class_exists( 'WooCommerce' );
 	$counts      = $wc_active ? wp_count_posts( 'product' ) : null;
 	$wc_count    = ( $counts && isset( $counts->publish ) ) ? (int) $counts->publish : 0;
 	$batch_nonce = wp_create_nonce( 'jt_setup_batch_nonce' );
+	$active_logo = function_exists( 'jt_get_brand_logo_url' ) ? jt_get_brand_logo_url() : ( JT_THEME_URI . '/assets/images/logo.png' );
 	?>
 	<div class="wrap">
 		<h1>JT Collections — WordPress &amp; WooCommerce Complete Store Setup</h1>
@@ -471,8 +599,8 @@ function jt_render_theme_setup_page() {
 					<tr>
 						<td><strong>Active Header Brand Logo</strong></td>
 						<td style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-							<img src="<?php echo esc_url( JT_THEME_URI . '/assets/images/logo.png' ); ?>" alt="JT Collections Logo" style="height:40px;width:auto;object-fit:contain;background:#fff;padding:4px 8px;border:1px solid #E5DDD0;border-radius:6px;" />
-							<span class="description">Transparent HD <code>assets/images/logo.png</code></span>
+							<img src="<?php echo esc_url( $active_logo ); ?>" alt="JT Collections Logo" style="height:40px;width:auto;object-fit:contain;background:#fff;padding:4px 8px;border:1px solid #E5DDD0;border-radius:6px;" />
+							<span class="description">Synced with <strong>Appearance &rarr; Customize &rarr; Site Identity</strong></span>
 						</td>
 					</tr>
 					<tr><td><strong>Appearance &rarr; Menus Support</strong></td><td><?php echo current_theme_supports( 'menus' ) ? '✅ Enabled' : '❌ Missing'; ?></td></tr>

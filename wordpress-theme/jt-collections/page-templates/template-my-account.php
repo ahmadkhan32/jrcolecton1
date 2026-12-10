@@ -46,7 +46,7 @@ $banner_style = function_exists( 'jt_get_page_banner_style' ) ? jt_get_page_bann
 						<h2>Welcome, <?php echo esc_html( $user ? $user->display_name : 'JT Shopper' ); ?></h2>
 						<p>Email: <?php echo esc_html( $user ? $user->user_email : $email ); ?> &middot; WhatsApp: <?php echo esc_html( $phone ); ?></p>
 					</div>
-					<div class="jt-grid-3">
+					<div class="jt-grid-3 jt-stats-grid-3">
 						<div class="jt-stat-card"><span>Recent Orders</span><strong>Active COD Support</strong></div>
 						<div class="jt-stat-card"><span>Saved Wishlist</span><strong id="jt-acc-wish-count">0 Suits</strong></div>
 						<div class="jt-stat-card"><span>Customer Care</span><strong><?php echo esc_html( $phone ); ?></strong></div>

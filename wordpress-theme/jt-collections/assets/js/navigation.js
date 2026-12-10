@@ -53,6 +53,18 @@
 	if (mobileClose) mobileClose.addEventListener('click', () => setDrawerOpen(false));
 	if (mobileOverlay) mobileOverlay.addEventListener('click', () => setDrawerOpen(false));
 
+	const mobileFilterBtn = document.getElementById('jt-mobile-filter-toggle');
+	const shopSidebar = document.getElementById('jt-shop-sidebar');
+	if (mobileFilterBtn && shopSidebar) {
+		mobileFilterBtn.addEventListener('click', () => {
+			const nextOpen = !shopSidebar.classList.contains('is-open');
+			shopSidebar.classList.toggle('is-open', nextOpen);
+			mobileFilterBtn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+			const lbl = mobileFilterBtn.querySelector('span');
+			if (lbl) lbl.textContent = nextOpen ? 'Hide Filters' : 'Filter Suits (Category, Cut, Price, Color)';
+		});
+	}
+
 	document.querySelectorAll('.jt-mobile-submenu-toggle').forEach((btn) => {
 		btn.addEventListener('click', function () {
 			const item = this.closest('.jt-mobile-item');

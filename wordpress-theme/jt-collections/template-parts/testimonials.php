@@ -30,7 +30,7 @@ $avatars      = array(
 			</div>
 		</div>
 
-		<div class="jt-grid-3">
+		<div class="jt-grid-3 jt-editorial-grid-3">
 			<?php foreach ( array_slice( $testimonials, 0, 3 ) as $idx => $t ) : ?>
 				<article class="jt-testi-card">
 					<img src="<?php echo esc_url( $avatars[ $idx % count( $avatars ) ] ); ?>" alt="<?php echo esc_attr( $t['name'] ); ?>" loading="lazy" />

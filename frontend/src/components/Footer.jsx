@@ -30,7 +30,7 @@ export function Footer() {
             <img
               src="/logo.png"
               alt="JT Collections — Your Identity, Our Design"
-              className="h-14 w-auto max-w-[240px] object-contain bg-white rounded-xl px-3.5 py-2 shadow-sm"
+              className="h-14 w-auto max-w-[240px] object-contain bg-white/95 border border-gold-500/35 rounded-xl px-3.5 py-2 shadow-sm"
             />
             <span className="sr-only">JT Collections — Your Identity, Our Design</span>
           </Link>

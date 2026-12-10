@@ -6,14 +6,17 @@
 	.jt-grid-4 {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
+
 	.jt-menubar-flex {
 		grid-template-columns: minmax(96px, 1fr) auto minmax(96px, 1fr);
 		gap: 8px;
 	}
+
 	.jt-nav-link {
 		padding: 11px 10px;
 		font-size: 12.5px;
 	}
+
 	.jt-shop-layout {
 		grid-template-columns: 235px 1fr;
 		gap: 20px;
@@ -21,11 +24,13 @@
 }
 
 @media (max-width: 1024px) {
+
 	.jt-menubar-wrap,
 	.jt-header-search:not(.jt-header-search-mobile),
 	.jt-announcement-contact {
 		display: none;
 	}
+
 	/* Mathematically centered mobile logo row on EVERY page */
 	.jt-header-main-flex {
 		position: relative;
@@ -36,11 +41,13 @@
 		padding-top: 10px;
 		padding-bottom: 10px;
 	}
+
 	.jt-mobile-toggle {
 		display: flex;
 		position: relative;
 		z-index: 5;
 	}
+
 	.jt-brand-lockup {
 		position: absolute;
 		left: 50%;
@@ -49,6 +56,7 @@
 		z-index: 2;
 		justify-content: center;
 	}
+
 	.jt-brand-logo-sm,
 	.jt-custom-logo img,
 	img.custom-logo {
@@ -56,24 +64,38 @@
 		max-height: 38px !important;
 		max-width: 158px !important;
 	}
+
 	.jt-header-actions {
 		position: relative;
 		z-index: 5;
 		gap: 8px;
 	}
+
 	.jt-mobile-search-bar {
 		display: block;
 	}
+
 	.jt-shop-layout {
 		grid-template-columns: 1fr;
 	}
+
+	.jt-mobile-filter-bar {
+		display: flex;
+	}
+
 	.jt-shop-sidebar {
 		position: static;
+		display: none;
+	}
+
+	.jt-shop-sidebar.is-open {
+		display: grid;
 	}
 }
 
 /* Tablet Portrait (768px - 991px): 3-column product grids */
 @media (max-width: 991px) {
+
 	.jt-grid-4,
 	.jt-grid-3 {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -83,6 +105,7 @@
 
 /* Non-product page containers stack below 900px without breaking product grids */
 @media (max-width: 900px) {
+
 	.jt-hero-split-grid,
 	.jt-cat-hero-grid,
 	.jt-single-grid,
@@ -95,9 +118,11 @@
 	.jt-shipping-info-grid {
 		grid-template-columns: 1fr;
 	}
+
 	.jt-single-gallery-layout {
 		flex-direction: column-reverse;
 	}
+
 	.jt-gallery-thumbs-col {
 		width: 100%;
 		flex-direction: row;
@@ -111,21 +136,37 @@
 		padding-left: 16px;
 		padding-right: 16px;
 	}
-	.jt-grid-4,
-	.jt-grid-3 {
+
+	.jt-grid-4:not(.jt-benefits-grid-4),
+	.jt-grid-3:not(.jt-editorial-grid-3):not(.jt-stats-grid-3) {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 12px;
 	}
+
+	.jt-editorial-grid-3 {
+		grid-template-columns: 1fr;
+		gap: 16px;
+	}
+
+	.jt-benefits-grid-4,
+	.jt-stats-grid-3 {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 12px;
+	}
+
 	.jt-portrait-contain,
 	.jt-cat-media {
 		aspect-ratio: var(--jt-img-mobile-ratio, 3 / 4) !important;
 	}
+
 	.jt-portrait-contain img {
 		object-fit: var(--jt-img-mobile-fit, contain) !important;
 	}
+
 	.jt-product-hover-img {
 		display: none;
 	}
+
 	.jt-cart-label {
 		display: none;
 	}
@@ -135,35 +176,54 @@
 	.jt-container {
 		padding: 0 14px;
 	}
+
 	.jt-section {
 		padding: 44px 0;
 	}
+
 	.jt-form-row,
-	.jt-specs-dl > div,
+	.jt-specs-dl>div,
 	.jt-about-checks,
 	.jt-trust-grid-3,
 	.jt-track-stepper,
 	.jt-drawer-cta-grid {
 		grid-template-columns: 1fr;
 	}
+
 	.jt-single-qty-pill {
 		width: 100%;
 	}
+
 	.jt-track-input-row,
 	.jt-footer-news-form {
 		flex-direction: column;
 	}
+
 	.jt-slider-arrow {
 		display: none;
 	}
+
 	.jt-wa-float {
 		padding: 11px;
 		left: auto;
 		right: 12px;
 		bottom: 12px;
 	}
+
 	.jt-wa-label {
 		display: none;
+	}
+
+	.jt-prose-card,
+	.jt-track-card,
+	.jt-contact-form-card {
+		padding: 20px 14px;
+	}
+
+	.woocommerce table.shop_table {
+		display: block;
+		width: 100%;
+		overflow-x: auto;
 	}
 }
 
@@ -172,53 +232,66 @@
 	.jt-container {
 		padding: 0 12px;
 	}
-	.jt-grid-4,
-	.jt-grid-3 {
+
+	.jt-grid-4:not(.jt-benefits-grid-4),
+	.jt-grid-3:not(.jt-editorial-grid-3):not(.jt-stats-grid-3) {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 10px;
 	}
+
 	.jt-product-body {
 		padding: 11px;
 	}
+
 	.jt-product-badges {
 		top: 8px;
 		left: 8px;
 		right: 44px;
 	}
+
 	.jt-badge {
 		padding: 3px 8px;
 		font-size: 9px;
 	}
+
 	.jt-badge-photos {
 		display: none;
 	}
+
 	.jt-product-meta-row {
 		font-size: 10px;
 		gap: 4px;
 		margin-bottom: 4px;
 	}
+
 	.jt-product-title {
 		font-size: 13px;
 		line-height: 1.3;
 	}
+
 	.jt-product-fabric {
 		font-size: 11px;
 		margin-bottom: 6px;
 	}
+
 	.jt-product-price-row {
 		margin-bottom: 10px;
 		gap: 6px;
 		flex-wrap: wrap;
 	}
+
 	.jt-price-current {
 		font-size: 14px;
 	}
+
 	.jt-price-old {
 		font-size: 11px;
 	}
+
 	.jt-product-actions {
 		gap: 6px;
 	}
+
 	.jt-product-actions .jt-btn,
 	.jt-product-actions .jt-btn-sm {
 		padding: 8px 4px;
@@ -226,12 +299,15 @@
 		min-width: 0;
 		white-space: nowrap;
 	}
+
 	.jt-hero-title {
 		font-size: clamp(1.9rem, 8.2vw, 2.75rem);
 	}
+
 	.jt-auth-form-panel {
 		padding: 24px 18px;
 	}
+
 	.jt-pillar {
 		padding: 14px;
 	}
@@ -239,6 +315,7 @@
 
 /* Standard Mobile (360px - 430px) & Narrow Header */
 @media (max-width: 430px) {
+
 	.jt-brand-logo-sm,
 	.jt-custom-logo img,
 	img.custom-logo {
@@ -246,16 +323,26 @@
 		max-height: 36px !important;
 		max-width: 148px !important;
 	}
+
 	.jt-header-actions {
 		gap: 6px;
 	}
+
 	.jt-icon-btn {
 		width: 34px;
 		height: 34px;
 	}
+
 	.jt-cart-pill {
 		padding: 7px 10px;
 		gap: 5px;
+	}
+}
+
+@media (max-width: 479px) {
+	.jt-benefits-grid-4,
+	.jt-stats-grid-3 {
+		grid-template-columns: 1fr;
 	}
 }
 
@@ -263,6 +350,7 @@
 	.jt-wishlist-header-btn {
 		display: none;
 	}
+
 	.jt-product-actions {
 		grid-template-columns: 1fr;
 		gap: 5px;
@@ -274,11 +362,13 @@
 	.jt-container {
 		padding: 0 10px;
 	}
-	.jt-grid-4,
-	.jt-grid-3 {
+
+	.jt-grid-4:not(.jt-benefits-grid-4),
+	.jt-grid-3:not(.jt-editorial-grid-3):not(.jt-stats-grid-3) {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 8px;
 	}
+
 	.jt-brand-logo-sm,
 	.jt-custom-logo img,
 	img.custom-logo {
@@ -286,17 +376,21 @@
 		max-height: 27px !important;
 		max-width: 100px !important;
 	}
+
 	.jt-mobile-toggle {
 		width: 34px;
 		height: 34px;
 		padding: 0 7px;
 	}
+
 	.jt-product-body {
 		padding: 9px;
 	}
+
 	.jt-product-title {
 		font-size: 12.5px;
 	}
+
 	.jt-price-current {
 		font-size: 13px;
 	}

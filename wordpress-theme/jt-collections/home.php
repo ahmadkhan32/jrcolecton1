@@ -24,7 +24,7 @@ get_header();
 <section class="jt-section">
 	<div class="jt-container">
 		<?php if ( have_posts() ) : ?>
-			<div class="jt-grid-3">
+			<div class="jt-grid-3 jt-editorial-grid-3">
 				<?php
 				while ( have_posts() ) :
 					the_post();

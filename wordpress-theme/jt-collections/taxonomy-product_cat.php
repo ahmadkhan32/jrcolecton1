@@ -50,6 +50,12 @@ if ( ! $active_cat ) {
 }
 
 $products     = jt_get_catalog_products( array( 'category' => $active_cat['slug'], 'limit' => 100 ) );
+$sort_by      = isset( $_GET['orderby'] ) ? sanitize_key( wp_unslash( $_GET['orderby'] ) ) : 'featured';
+if ( 'price' === $sort_by ) {
+	usort( $products, function ( $a, $b ) { return ( $a['price'] ?? 999999 ) <=> ( $b['price'] ?? 999999 ); } );
+} elseif ( 'price-desc' === $sort_by ) {
+	usort( $products, function ( $a, $b ) { return ( $b['price'] ?? 0 ) <=> ( $a['price'] ?? 0 ); } );
+}
 $paged_raw    = get_query_var( 'paged' ) ? get_query_var( 'paged' ) : ( isset( $_GET['paged'] ) ? wp_unslash( $_GET['paged'] ) : 1 );
 $paged        = max( 1, absint( $paged_raw ) );
 $total_items  = count( $products );
@@ -100,16 +106,26 @@ $cat_hero_img = ! empty( $page_media['sectionImage'] ) ? $page_media['sectionIma
 <section class="jt-section" style="background:var(--jt-ivory-soft);padding:46px 0;" id="jt-products-grid" data-jt-mobile-page-size="<?php echo esc_attr( $per_page ); ?>" data-jt-total-items="<?php echo esc_attr( $total_items ); ?>">
 	<div class="jt-container">
 		<div class="jt-shop-toolbar-card">
-			<h2 class="jt-section-title" style="font-size:1.5rem;margin:0;">
-				Unstitched <?php echo esc_html( $active_cat['name'] ); ?> Suits
-			</h2>
-			<span class="jt-shop-count">
-				<?php if ( $total_pages > 1 && $total_items > 0 ) : ?>
-					Showing <strong><?php echo esc_html( $range_start . '–' . $range_end ); ?></strong> of <strong><?php echo esc_html( $total_items ); ?></strong> items
-				<?php else : ?>
-					<strong><?php echo esc_html( $total_items ); ?></strong> items
-				<?php endif; ?>
-			</span>
+			<div>
+				<h2 class="jt-section-title" style="font-size:1.5rem;margin:0;">
+					Unstitched <?php echo esc_html( $active_cat['name'] ); ?> Suits
+				</h2>
+				<span class="jt-shop-count">
+					<?php if ( $total_pages > 1 && $total_items > 0 ) : ?>
+						Showing <strong><?php echo esc_html( $range_start . '–' . $range_end ); ?></strong> of <strong><?php echo esc_html( $total_items ); ?></strong> items
+					<?php else : ?>
+						<strong><?php echo esc_html( $total_items ); ?></strong> items
+					<?php endif; ?>
+				</span>
+			</div>
+
+			<form method="get" action="<?php echo esc_url( $active_cat['url'] ); ?>" style="display:flex;gap:10px;align-items:center;">
+				<select name="orderby" onchange="this.form.submit()" class="jt-toolbar-select" aria-label="Sort collection">
+					<option value="featured" <?php selected( $sort_by, 'featured' ); ?>>Default sorting</option>
+					<option value="price" <?php selected( $sort_by, 'price' ); ?>>Price: Low to High</option>
+					<option value="price-desc" <?php selected( $sort_by, 'price-desc' ); ?>>Price: High to Low</option>
+				</select>
+			</form>
 		</div>
 
 		<div class="jt-grid-4">
@@ -121,7 +137,15 @@ $cat_hero_img = ! empty( $page_media['sectionImage'] ) ? $page_media['sectionIma
 		</div>
 		<?php
 		if ( function_exists( 'jt_render_product_pagination' ) ) {
-			jt_render_product_pagination( $total_items, $per_page, $current_page, $active_cat['url'], array() );
+			jt_render_product_pagination(
+				$total_items,
+				$per_page,
+				$current_page,
+				$active_cat['url'],
+				array(
+					'orderby' => 'featured' !== $sort_by ? $sort_by : '',
+				)
+			);
 		}
 		?>
 	</div>

@@ -36,28 +36,34 @@ $cart_count   = ( function_exists( 'WC' ) && WC() && WC()->cart ) ? WC()->cart->
 	<link rel="apple-touch-icon" href="<?php echo esc_url( JT_THEME_URI . '/assets/images/favicon.png' ); ?>" />
 	<?php wp_head(); ?>
 	<style id="jt-logo-inline-override">
-		img.custom-logo,
-		.custom-logo-link img,
-		.jt-custom-logo img,
-		.jt-site-header img.custom-logo,
-		.jt-site-header .custom-logo-link img,
-		header .custom-logo-link img,
-		.jt-brand-logo-sm {
-			height: 46px !important;
-			max-height: 48px !important;
-			width: auto !important;
-			max-width: 195px !important;
-			object-fit: contain !important;
-			display: block !important;
-			flex-shrink: 0 !important;
-		}
 		.jt-custom-logo,
 		.jt-custom-logo .custom-logo-link,
 		header .custom-logo-link {
 			display: inline-flex !important;
 			align-items: center !important;
-			max-height: 48px !important;
 			overflow: hidden !important;
+		}
+		@media (min-width: 1025px) {
+			img.custom-logo,
+			.custom-logo-link img,
+			.jt-custom-logo img,
+			.jt-site-header img.custom-logo,
+			.jt-site-header .custom-logo-link img,
+			header .custom-logo-link img,
+			.jt-brand-logo-sm {
+				height: 46px !important;
+				max-height: 48px !important;
+				width: auto !important;
+				max-width: 195px !important;
+				object-fit: contain !important;
+				display: block !important;
+				flex-shrink: 0 !important;
+			}
+			.jt-custom-logo,
+			.jt-custom-logo .custom-logo-link,
+			header .custom-logo-link {
+				max-height: 48px !important;
+			}
 		}
 	</style>
 </head>
@@ -176,7 +182,7 @@ $cart_count   = ( function_exists( 'WC' ) && WC() && WC()->cart ) ? WC()->cart->
 <aside class="jt-mobile-drawer" id="jt-mobile-drawer" aria-label="<?php esc_attr_e( 'Mobile Navigation', 'jt-collections' ); ?>" hidden>
 	<div class="jt-mobile-drawer-head">
 		<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="jt-mobile-brand" aria-label="JT Collections Home">
-			<img src="<?php echo esc_url( JT_THEME_URI . '/assets/images/logo.png' ); ?>" alt="JT Collections" class="jt-mobile-drawer-logo" />
+			<img src="<?php echo esc_url( function_exists( 'jt_get_brand_logo_url' ) ? jt_get_brand_logo_url() : ( JT_THEME_URI . '/assets/images/logo.png' ) ); ?>" alt="JT Collections" class="jt-mobile-drawer-logo" />
 		</a>
 		<button type="button" class="jt-mobile-close" id="jt-mobile-menu-close" aria-label="<?php esc_attr_e( 'Close Menu', 'jt-collections' ); ?>">&times;</button>
 	</div>

@@ -37,7 +37,7 @@ $articles = array(
 	),
 );
 ?>
-<div class="jt-grid-3">
+<div class="jt-grid-3 jt-editorial-grid-3">
 	<?php foreach ( $articles as $art ) : ?>
 		<article class="jt-post-card">
 			<a href="<?php echo esc_url( $art['link'] ); ?>" class="jt-post-thumb">

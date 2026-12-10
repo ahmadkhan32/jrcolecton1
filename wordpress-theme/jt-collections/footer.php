@@ -23,7 +23,7 @@ $email     = get_theme_mod( 'jt_contact_email', 'tayyabjavaid71@gmail.com' );
 	<div class="jt-container jt-footer-grid">
 		<div class="jt-footer-brand-col">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="jt-footer-logo-wrap" aria-label="JT Collections — Your Identity, Our Design">
-				<img src="<?php echo esc_url( JT_THEME_URI . '/assets/images/logo.png' ); ?>" alt="JT Collections — Your Identity, Our Design" class="jt-footer-logo" />
+				<img src="<?php echo esc_url( function_exists( 'jt_get_brand_logo_url' ) ? jt_get_brand_logo_url() : ( JT_THEME_URI . '/assets/images/logo.png' ) ); ?>" alt="JT Collections — Your Identity, Our Design" class="jt-footer-logo" />
 				<span class="screen-reader-text">JT Collections — Your Identity, Our Design</span>
 			</a>
 			<p class="jt-footer-tagline">

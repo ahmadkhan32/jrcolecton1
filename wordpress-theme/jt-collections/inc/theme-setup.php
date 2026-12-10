@@ -193,6 +193,20 @@ function jt_collections_customize_register( $wp_customize ) {
 add_action( 'customize_register', 'jt_collections_customize_register' );
 
 /**
+ * Return active brand logo URL (WordPress Customizer Custom Logo or bundled HD transparent logo.png).
+ */
+function jt_get_brand_logo_url() {
+	if ( ! get_theme_mod( 'jt_prefer_bundled_logo', false ) && has_custom_logo() ) {
+		$logo_id  = (int) get_theme_mod( 'custom_logo' );
+		$logo_src = $logo_id ? wp_get_attachment_image_url( $logo_id, 'full' ) : '';
+		if ( $logo_src ) {
+			return $logo_src;
+		}
+	}
+	return JT_THEME_URI . '/assets/images/logo.png';
+}
+
+/**
  * Fallback Site Icon to bundled transparent JT shield favicon.png when Customizer icon is unset.
  */
 function jt_site_icon_fallback( $url ) {
@@ -207,7 +221,7 @@ add_filter( 'get_site_icon_url', 'jt_site_icon_fallback' );
  * Brand WordPress wp-login.php with JT Collections HD transparent logo & navy/gold styling.
  */
 function jt_custom_login_branding() {
-	$logo_url = esc_url( JT_THEME_URI . '/assets/images/logo.png' );
+	$logo_url = esc_url( jt_get_brand_logo_url() );
 	$icon_url = esc_url( JT_THEME_URI . '/assets/images/favicon.png' );
 	echo '<link rel="icon" type="image/png" href="' . $icon_url . '" />';
 	echo '<style>

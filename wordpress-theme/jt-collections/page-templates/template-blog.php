@@ -29,7 +29,7 @@ $banner_style = function_exists( 'jt_get_page_banner_style' ) ? jt_get_page_bann
 		$blog_q = new WP_Query( array( 'post_type' => 'post', 'posts_per_page' => 9 ) );
 		if ( $blog_q->have_posts() ) :
 			?>
-			<div class="jt-grid-3">
+			<div class="jt-grid-3 jt-editorial-grid-3">
 				<?php
 				while ( $blog_q->have_posts() ) :
 					$blog_q->the_post();

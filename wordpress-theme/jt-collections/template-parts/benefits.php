@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 $phone = get_theme_mod( 'jt_contact_phone', '+92 334 8829157' );
 ?>
 <section class="jt-benefits-band">
-	<div class="jt-container jt-grid-4">
+	<div class="jt-container jt-grid-4 jt-benefits-grid-4">
 		<div class="jt-benefit-item">
 			<div class="jt-benefit-icon">
 				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
