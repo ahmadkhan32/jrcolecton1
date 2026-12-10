@@ -19,6 +19,15 @@
 	--jt-white: #ffffff;
 	--jt-radius: 14px;
 	--jt-shadow: 0 12px 32px -12px rgba(7, 31, 53, 0.14);
+	--jt-img-fit: contain;
+	--jt-img-mobile-fit: contain;
+	--jt-cat-img-fit: contain;
+	--jt-gallery-fit: contain;
+	--jt-img-ratio: 3 / 4;
+	--jt-img-mobile-ratio: 3 / 4;
+	--jt-img-align: center center;
+	--jt-frame-pad: 0px;
+	--jt-card-gap: 20px;
 }
 
 *,
@@ -817,13 +826,15 @@ button, input, select, textarea {
 .jt-grid-3 {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 22px;
+	gap: var(--jt-card-gap, 20px);
+	align-items: stretch;
 }
 
 .jt-grid-4 {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: 20px;
+	gap: var(--jt-card-gap, 20px);
+	align-items: stretch;
 }
 
 /* ==========================================================================
@@ -845,16 +856,18 @@ button, input, select, textarea {
 
 .jt-cat-media {
 	position: relative;
-	aspect-ratio: 3 / 4;
+	aspect-ratio: var(--jt-img-ratio, 3 / 4);
 	overflow: hidden;
 	background: var(--jt-ivory-soft);
+	padding: var(--jt-frame-pad, 0px);
 }
 
 .jt-cat-media img {
 	width: 100%;
 	height: 100%;
-	object-fit: cover;
-	object-position: top center;
+	display: block;
+	object-fit: var(--jt-cat-img-fit, contain);
+	object-position: var(--jt-img-align, center center);
 	transition: transform 0.5s ease;
 }
 
@@ -995,15 +1008,21 @@ button, input, select, textarea {
    Product Cards & Portrait Fitting
    ========================================================================== */
 .jt-portrait-contain {
-	aspect-ratio: 3 / 4 !important;
-	background: var(--jt-white) !important;
-	padding: 6px;
+	aspect-ratio: var(--jt-img-ratio, 3 / 4) !important;
+	background: var(--jt-ivory-soft) !important;
+	padding: var(--jt-frame-pad, 0px);
 }
 
 .jt-portrait-contain img {
 	width: 100%;
 	height: 100%;
-	object-fit: contain !important;
+	display: block;
+	object-fit: var(--jt-img-fit, contain) !important;
+	object-position: var(--jt-img-align, center center);
+}
+
+.jt-gallery-main.jt-portrait-contain img {
+	object-fit: var(--jt-gallery-fit, contain) !important;
 }
 
 .jt-product-card {
@@ -3232,7 +3251,14 @@ button, input, select, textarea {
 	background: #041526;
 }
 
-.jt-hero-media-frame img,
+.jt-hero-media-frame img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	object-position: var(--jt-img-align, center center);
+	display: block;
+}
+
 .jt-hero-media-frame video {
 	width: 100%;
 	height: 100%;

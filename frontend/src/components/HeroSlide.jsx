@@ -118,7 +118,7 @@ export function HeroSlide({ slide, categories = [], productCount = 34, isFirst =
               alt={slide.heading || 'JT Collections Exclusive Ensemble'}
               loading={isFirst ? 'eager' : 'lazy'}
               style={{ objectPosition: focal }}
-              className="w-full h-auto object-cover"
+              className="w-full h-auto object-contain"
             />
           </picture>
         </div>

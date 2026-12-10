@@ -66,6 +66,16 @@
 	}
 }
 
+@media (max-width: 768px) {
+	.jt-portrait-contain,
+	.jt-cat-media {
+		aspect-ratio: var(--jt-img-mobile-ratio, 3 / 4) !important;
+	}
+	.jt-portrait-contain img {
+		object-fit: var(--jt-img-mobile-fit, contain) !important;
+	}
+}
+
 @media (max-width: 640px) {
 	.jt-container {
 		padding: 0 14px;

@@ -32,13 +32,36 @@ function jt_collections_enqueue_assets() {
 		JT_THEME_VERSION
 	);
 
-	// Dynamic Customizer colors (Navy #071F35 & Gold #C99A45).
+	// Dynamic Customizer colors (Navy #071F35 & Gold #C99A45) + Image Framing settings.
 	$primary_color = get_theme_mod( 'jt_primary_color', '#071F35' );
 	$gold_color    = get_theme_mod( 'jt_gold_color', '#C99A45' );
-	$inline_css    = sprintf(
-		':root { --jt-primary: %s; --jt-gold: %s; }',
+	$img_cfg       = function_exists( 'jt_get_image_settings' )
+		? jt_get_image_settings()
+		: array(
+			'productFit'        => 'contain',
+			'mobileProductFit'  => 'contain',
+			'categoryFit'       => 'contain',
+			'galleryFit'        => 'contain',
+			'aspectRatio'       => '3 / 4',
+			'mobileAspectRatio' => '3 / 4',
+			'alignment'         => 'center center',
+			'framePadding'      => '0px',
+			'cardGap'           => '20px',
+		);
+
+	$inline_css = sprintf(
+		':root { --jt-primary: %s; --jt-gold: %s; --jt-img-fit: %s; --jt-img-mobile-fit: %s; --jt-cat-img-fit: %s; --jt-gallery-fit: %s; --jt-img-ratio: %s; --jt-img-mobile-ratio: %s; --jt-img-align: %s; --jt-frame-pad: %s; --jt-card-gap: %s; }',
 		esc_attr( $primary_color ),
-		esc_attr( $gold_color )
+		esc_attr( $gold_color ),
+		esc_attr( $img_cfg['productFit'] ),
+		esc_attr( $img_cfg['mobileProductFit'] ),
+		esc_attr( $img_cfg['categoryFit'] ),
+		esc_attr( $img_cfg['galleryFit'] ),
+		esc_attr( $img_cfg['aspectRatio'] ),
+		esc_attr( $img_cfg['mobileAspectRatio'] ),
+		esc_attr( $img_cfg['alignment'] ),
+		esc_attr( $img_cfg['framePadding'] ),
+		esc_attr( $img_cfg['cardGap'] )
 	);
 	wp_add_inline_style( 'jt-collections-theme', $inline_css );
 

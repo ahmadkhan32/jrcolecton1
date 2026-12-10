@@ -56,3 +56,34 @@
 .animate-marquee:hover {
   animation-play-state: paused;
 }
+
+/* WordPress-Manageable Responsive Image Frame (Zero Crop & Zero Blank Padding) */
+.jt-img-frame {
+  aspect-ratio: var(--jt-img-ratio, 3 / 4);
+  padding: var(--jt-frame-pad, 0px);
+}
+
+.jt-img-frame img.jt-frame-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: var(--jt-img-fit, contain);
+  object-position: var(--jt-img-align, center center);
+}
+
+.jt-img-frame[data-mode="category"] img.jt-frame-img {
+  object-fit: var(--jt-cat-img-fit, contain);
+}
+
+.jt-img-frame[data-mode="gallery"] img.jt-frame-img {
+  object-fit: var(--jt-gallery-fit, contain);
+}
+
+@media (max-width: 768px) {
+  .jt-img-frame {
+    aspect-ratio: var(--jt-img-mobile-ratio, 3 / 4);
+  }
+  .jt-img-frame img.jt-frame-img {
+    object-fit: var(--jt-img-mobile-fit, contain);
+  }
+}

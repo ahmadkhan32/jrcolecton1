@@ -177,11 +177,12 @@ export async function fetchStorefrontData() {
   }
 
   try {
-    const [catalogRes, menusRes, sliderRes, pagesRes] = await Promise.all([
+    const [catalogRes, menusRes, sliderRes, pagesRes, imgSettingsRes] = await Promise.all([
       fetchWithTimeout(`${WP_BASE_URL}/wp-json/jt/v1/catalog`),
       fetchWithTimeout(`${WP_BASE_URL}/wp-json/jt/v1/menus`).catch(() => null),
       fetchWithTimeout(`${WP_BASE_URL}/wp-json/jt/v1/slider`).catch(() => null),
       fetchWithTimeout(`${WP_BASE_URL}/wp-json/jt/v1/pages-media`).catch(() => null),
+      fetchWithTimeout(`${WP_BASE_URL}/wp-json/jt/v1/image-settings`).catch(() => null),
     ]);
 
     if (!catalogRes || !catalogRes.ok) {
@@ -192,6 +193,7 @@ export async function fetchStorefrontData() {
     const menusJson = menusRes && menusRes.ok ? await menusRes.json() : null;
     const sliderJson = sliderRes && sliderRes.ok ? await sliderRes.json() : null;
     const pagesJson = pagesRes && pagesRes.ok ? await pagesRes.json() : null;
+    const imgSettingsJson = imgSettingsRes && imgSettingsRes.ok ? await imgSettingsRes.json() : null;
 
     const mappedMenu =
       menusJson && Array.isArray(menusJson.primary) && menusJson.primary.length > 0
@@ -288,12 +290,20 @@ export async function fetchStorefrontData() {
           ? catalogJson.pages_media
           : {};
 
+    const resolvedImageSettings =
+      imgSettingsJson && typeof imgSettingsJson === 'object'
+        ? imgSettingsJson
+        : catalogJson.image_settings && typeof catalogJson.image_settings === 'object'
+          ? catalogJson.image_settings
+          : null;
+
     return {
       categories: mergedCategories,
       products: allProducts,
       navMenu: mappedMenu,
       sliderData: resolvedSlider,
       pagesMedia: resolvedPagesMedia,
+      imageSettings: resolvedImageSettings,
       source: 'wordpress',
     };
   } catch {

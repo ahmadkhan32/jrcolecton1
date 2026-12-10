@@ -15,6 +15,7 @@ import { AboutPage } from './pages/AboutPage.jsx';
 import { ContactPage } from './pages/ContactPage.jsx';
 import { BlogPage, SingleBlogPage } from './pages/BlogPage.jsx';
 import { ForgotPasswordPage, LoginPage } from './pages/AuthPages.jsx';
+import { PolicyPage } from './pages/PolicyPage.jsx';
 import { NotFoundPage } from './pages/NotFoundPage.jsx';
 
 export function App() {
@@ -57,6 +58,16 @@ export function App() {
           <Route path="/register/" element={<LoginPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/forgot-password/" element={<ForgotPasswordPage />} />
+          <Route path="/faq" element={<PolicyPage pageType="faq" />} />
+          <Route path="/faq/" element={<PolicyPage pageType="faq" />} />
+          <Route path="/shipping-policy" element={<PolicyPage pageType="shipping-policy" />} />
+          <Route path="/shipping-policy/" element={<PolicyPage pageType="shipping-policy" />} />
+          <Route path="/returns-policy" element={<PolicyPage pageType="returns-policy" />} />
+          <Route path="/returns-policy/" element={<PolicyPage pageType="returns-policy" />} />
+          <Route path="/refund-policy" element={<PolicyPage pageType="returns-policy" />} />
+          <Route path="/refund-policy/" element={<PolicyPage pageType="returns-policy" />} />
+          <Route path="/privacy-policy" element={<PolicyPage pageType="privacy-policy" />} />
+          <Route path="/privacy-policy/" element={<PolicyPage pageType="privacy-policy" />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
         <CartDrawer />

@@ -176,6 +176,7 @@ function jt_rest_get_catalog() {
 			'slides'          => function_exists( 'jt_get_hero_slides' ) ? jt_get_hero_slides( array( 'only_active' => true, 'respect_mode' => true ) ) : array(),
 			'slider_settings' => function_exists( 'jt_get_slider_settings' ) ? jt_get_slider_settings() : array(),
 			'pages_media'     => function_exists( 'jt_get_all_page_media' ) ? jt_get_all_page_media() : array(),
+			'image_settings'  => function_exists( 'jt_get_image_settings' ) ? jt_get_image_settings() : array(),
 		)
 	);
 }

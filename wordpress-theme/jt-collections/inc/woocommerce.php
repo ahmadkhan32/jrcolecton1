@@ -417,6 +417,11 @@ function jt_register_virtual_routes() {
 	add_rewrite_rule( '^track-order/?$', 'index.php?jt_route=track-order', 'top' );
 	add_rewrite_rule( '^login/?$', 'index.php?jt_route=login', 'top' );
 	add_rewrite_rule( '^forgot-password/?$', 'index.php?jt_route=forgot-password', 'top' );
+	add_rewrite_rule( '^faq/?$', 'index.php?jt_route=faq', 'top' );
+	add_rewrite_rule( '^shipping-policy/?$', 'index.php?jt_route=shipping-policy', 'top' );
+	add_rewrite_rule( '^returns-policy/?$', 'index.php?jt_route=returns-policy', 'top' );
+	add_rewrite_rule( '^refund-policy/?$', 'index.php?jt_route=returns-policy', 'top' );
+	add_rewrite_rule( '^privacy-policy/?$', 'index.php?jt_route=privacy-policy', 'top' );
 
 	if ( ! class_exists( 'WooCommerce' ) ) {
 		add_rewrite_rule( '^shop/?$', 'index.php?jt_route=shop', 'top' );
@@ -442,6 +447,10 @@ function jt_virtual_template_include( $template ) {
 		'my-account'      => 'page-templates/template-my-account.php',
 		'login'           => 'page-templates/template-login.php',
 		'forgot-password' => 'page-templates/template-forgot-password.php',
+		'faq'             => 'page-templates/template-policy.php',
+		'shipping-policy' => 'page-templates/template-policy.php',
+		'returns-policy'  => 'page-templates/template-policy.php',
+		'privacy-policy'  => 'page-templates/template-policy.php',
 	);
 	if ( isset( $map[ $route ] ) ) {
 		return locate_template( $map[ $route ] ) ?: $template;

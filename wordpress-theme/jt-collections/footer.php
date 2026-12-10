@@ -82,8 +82,10 @@ $email     = get_theme_mod( 'jt_contact_email', 'tayyabjavaid71@gmail.com' );
 					<li><a href="<?php echo esc_url( home_url( '/track-order/' ) ); ?>">Track Order</a></li>
 					<li><a href="<?php echo esc_url( home_url( '/wishlist/' ) ); ?>">My Wishlist</a></li>
 					<li><a href="<?php echo esc_url( home_url( '/my-account/' ) ); ?>">My Account</a></li>
-					<li><a href="<?php echo esc_url( home_url( '/cart/' ) ); ?>">Shopping Cart</a></li>
-					<li><a href="<?php echo esc_url( home_url( '/checkout/' ) ); ?>">Checkout</a></li>
+					<li><a href="<?php echo esc_url( home_url( '/faq/' ) ); ?>">FAQ &amp; Care Guide</a></li>
+					<li><a href="<?php echo esc_url( home_url( '/shipping-policy/' ) ); ?>">Shipping Policy</a></li>
+					<li><a href="<?php echo esc_url( home_url( '/returns-policy/' ) ); ?>">Returns &amp; Exchange</a></li>
+					<li><a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>">Privacy Policy</a></li>
 				</ul>
 				<?php
 			}

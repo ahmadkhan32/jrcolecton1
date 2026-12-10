@@ -34,6 +34,17 @@ export function StoreProvider({ children }) {
   const [navMenu, setNavMenu] = useState(DEFAULT_NAV_MENU);
   const [sliderData, setSliderData] = useState(DEFAULT_SLIDER_DATA);
   const [pagesMedia, setPagesMedia] = useState({});
+  const [imageSettings, setImageSettings] = useState({
+    productFit: 'contain',
+    mobileProductFit: 'contain',
+    categoryFit: 'contain',
+    galleryFit: 'contain',
+    aspectRatio: '3 / 4',
+    mobileAspectRatio: '3 / 4',
+    alignment: 'center center',
+    framePadding: '0px',
+    cardGap: '20px',
+  });
   const [dataSource, setDataSource] = useState('local');
 
   const [cart, setCart] = useState(() => {
@@ -112,12 +123,26 @@ export function StoreProvider({ children }) {
       setNavMenu(res.navMenu);
       if (res.sliderData) setSliderData(res.sliderData);
       if (res.pagesMedia) setPagesMedia(res.pagesMedia);
+      if (res.imageSettings) setImageSettings((prev) => ({ ...prev, ...res.imageSettings }));
       setDataSource(res.source);
     });
     return () => {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined' || !imageSettings) return;
+    const root = document.documentElement.style;
+    root.setProperty('--jt-img-fit', imageSettings.productFit || 'contain');
+    root.setProperty('--jt-img-mobile-fit', imageSettings.mobileProductFit || 'contain');
+    root.setProperty('--jt-cat-img-fit', imageSettings.categoryFit || 'contain');
+    root.setProperty('--jt-gallery-fit', imageSettings.galleryFit || 'contain');
+    root.setProperty('--jt-img-ratio', imageSettings.aspectRatio || '3 / 4');
+    root.setProperty('--jt-img-mobile-ratio', imageSettings.mobileAspectRatio || '3 / 4');
+    root.setProperty('--jt-img-align', imageSettings.alignment || 'center center');
+    root.setProperty('--jt-frame-pad', imageSettings.framePadding || '0px');
+  }, [imageSettings]);
 
   useEffect(() => {
     try {
@@ -410,6 +435,7 @@ export function StoreProvider({ children }) {
         navMenu,
         sliderData,
         pagesMedia,
+        imageSettings,
         getPageMedia,
         dataSource,
         cart,

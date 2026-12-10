@@ -30,6 +30,10 @@ function jt_get_manageable_page_slugs() {
 		'my-account'      => 'My Account (/my-account/)',
 		'login'           => 'Login / Register (/login/)',
 		'forgot-password' => 'Forgot Password (/forgot-password/)',
+		'faq'             => 'FAQ (/faq/)',
+		'shipping-policy' => 'Shipping Policy (/shipping-policy/)',
+		'returns-policy'  => 'Returns Policy (/returns-policy/)',
+		'privacy-policy'  => 'Privacy Policy (/privacy-policy/)',
 	);
 }
 

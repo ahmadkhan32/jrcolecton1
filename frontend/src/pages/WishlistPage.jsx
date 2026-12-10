@@ -3,6 +3,7 @@ import { Heart, ShoppingBag, Trash2 } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { PageBanner } from '../components/BrandOrnament';
+import { ImageFrame } from '../components/ImageFrame';
 import { useStore } from '../hooks/useStore';
 import { formatPKR } from '../data/catalog';
 
@@ -42,16 +43,15 @@ export function WishlistPage() {
                 {wishlistProducts.map((product) => (
                   <article
                     key={product.id}
-                    className="bg-white border border-stone-border rounded-2xl overflow-hidden flex flex-col shadow-xs"
+                    className="bg-white border border-stone-border rounded-2xl overflow-hidden flex flex-col h-full shadow-xs"
                   >
-                    <div className="relative aspect-[3/4] bg-white p-2 border-b border-stone-border/60">
-                      <Link to={`/product/${product.slug}/`} className="block w-full h-full">
-                        <img
-                          src={product.image_urls[0]}
-                          alt={product.name}
-                          className="w-full h-full object-contain"
-                        />
-                      </Link>
+                    <ImageFrame
+                      src={product.image_urls[0]}
+                      alt={product.name}
+                      to={`/product/${product.slug}/`}
+                      mode="product"
+                      className="border-b border-stone-border/60"
+                    >
                       <button
                         type="button"
                         onClick={() => toggleWishlist(product)}
@@ -60,7 +60,7 @@ export function WishlistPage() {
                       >
                         <Heart size={15} className="fill-red-500 text-red-500" />
                       </button>
-                    </div>
+                    </ImageFrame>
                     <div className="p-4 flex flex-col flex-1">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-gold-600 mb-1">
                         {product.code} &middot; {product.category}

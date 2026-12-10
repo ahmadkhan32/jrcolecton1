@@ -26,6 +26,10 @@ function jt_provision_theme_defaults( $force = false ) {
 		'my-account'      => array( 'title' => 'My Account', 'content' => '[woocommerce_my_account]', 'template' => 'page-templates/template-my-account.php' ),
 		'login'           => array( 'title' => 'Login', 'content' => '', 'template' => 'page-templates/template-login.php' ),
 		'forgot-password' => array( 'title' => 'Forgot Password', 'content' => '', 'template' => 'page-templates/template-forgot-password.php' ),
+		'faq'             => array( 'title' => 'FAQ', 'content' => '', 'template' => 'page-templates/template-policy.php' ),
+		'shipping-policy' => array( 'title' => 'Shipping Policy', 'content' => '', 'template' => 'page-templates/template-policy.php' ),
+		'returns-policy'  => array( 'title' => 'Returns Policy', 'content' => '', 'template' => 'page-templates/template-policy.php' ),
+		'privacy-policy'  => array( 'title' => 'Privacy Policy', 'content' => '', 'template' => 'page-templates/template-policy.php' ),
 	);
 
 	$page_ids = array();
@@ -156,11 +160,13 @@ function jt_provision_theme_defaults( $force = false ) {
 		'footer_company'    => array(
 			'name'  => 'JT Customer Care',
 			'items' => array(
-				'Track Order' => home_url( '/track-order/' ),
-				'My Wishlist' => home_url( '/wishlist/' ),
-				'My Account'  => home_url( '/my-account/' ),
-				'Cart'        => home_url( '/cart/' ),
-				'Checkout'    => home_url( '/checkout/' ),
+				'Track Order'     => home_url( '/track-order/' ),
+				'My Wishlist'     => home_url( '/wishlist/' ),
+				'My Account'      => home_url( '/my-account/' ),
+				'FAQ'             => home_url( '/faq/' ),
+				'Shipping Policy' => home_url( '/shipping-policy/' ),
+				'Returns Policy'  => home_url( '/returns-policy/' ),
+				'Privacy Policy'  => home_url( '/privacy-policy/' ),
 			),
 		),
 	);

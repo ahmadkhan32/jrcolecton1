@@ -99,9 +99,10 @@ export function ProductGallery({
           ))}
         </div>
 
-        {/* Large Main 3:4 Media Box */}
+        {/* Large Main Responsive Media Box (Zero Blank Bottom Gap) */}
         <div
-          className="flex-1 relative aspect-[3/4] rounded-2xl overflow-hidden border border-stone-border bg-white p-2"
+          data-mode="gallery"
+          className="jt-img-frame flex-1 relative rounded-2xl overflow-hidden border border-stone-border bg-ivory-soft"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
@@ -144,7 +145,7 @@ export function ProductGallery({
                 src={safeImages[activeImageIdx] || safeImages[0]}
                 alt={`${product.code} — ${product.name}`}
                 onClick={() => setZoomOpen(true)}
-                className="w-full h-full object-contain cursor-zoom-in"
+                className="jt-frame-img cursor-zoom-in"
               />
               {safeImages.length > 1 && (
                 <>

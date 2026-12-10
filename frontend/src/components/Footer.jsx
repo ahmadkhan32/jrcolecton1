@@ -85,8 +85,10 @@ export function Footer() {
             <li><Link to="/track-order/" className="hover:text-gold-400 transition-colors">Track Order</Link></li>
             <li><Link to="/wishlist/" className="hover:text-gold-400 transition-colors">My Wishlist</Link></li>
             <li><Link to="/my-account/" className="hover:text-gold-400 transition-colors">My Account</Link></li>
-            <li><Link to="/cart/" className="hover:text-gold-400 transition-colors">Shopping Cart</Link></li>
-            <li><Link to="/checkout/" className="hover:text-gold-400 transition-colors">Checkout</Link></li>
+            <li><Link to="/faq/" className="hover:text-gold-400 transition-colors">FAQ &amp; Care Guide</Link></li>
+            <li><Link to="/shipping-policy/" className="hover:text-gold-400 transition-colors">Shipping Policy</Link></li>
+            <li><Link to="/returns-policy/" className="hover:text-gold-400 transition-colors">Returns &amp; Exchange</Link></li>
+            <li><Link to="/privacy-policy/" className="hover:text-gold-400 transition-colors">Privacy Policy</Link></li>
           </ul>
         </div>
 
@@ -126,9 +128,11 @@ export function Footer() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
           <p>&copy; {new Date().getFullYear()} JT Collections. All Rights Reserved.</p>
           <div className="flex flex-wrap items-center gap-4">
-            <Link to="/about-us/" className="hover:text-gold-400">14-Day Exchange Policy</Link>
+            <Link to="/returns-policy/" className="hover:text-gold-400">14-Day Exchange Policy</Link>
             <span>&middot;</span>
-            <span>Nationwide Cash on Delivery</span>
+            <Link to="/privacy-policy/" className="hover:text-gold-400">Privacy Policy</Link>
+            <span>&middot;</span>
+            <Link to="/shipping-policy/" className="hover:text-gold-400">Nationwide Cash on Delivery</Link>
             <span>&middot;</span>
             <span>{dataSource === 'wordpress' ? 'WooCommerce Sync Active' : 'JT Boutique'}</span>
           </div>

@@ -57,6 +57,17 @@ function jt_register_slider_admin_menu() {
 			'jt_render_catalog_manager_page'
 		);
 	}
+
+	if ( function_exists( 'jt_render_image_settings_page' ) ) {
+		add_submenu_page(
+			'jt-slider-manager',
+			__( 'Image Settings', 'jt-collections' ),
+			__( 'Image Settings', 'jt-collections' ),
+			'manage_options',
+			'jt-image-settings',
+			'jt_render_image_settings_page'
+		);
+	}
 }
 add_action( 'admin_menu', 'jt_register_slider_admin_menu' );
 

@@ -3,6 +3,7 @@ import { Heart, MessageCircle, ShoppingBag } from 'lucide-react';
 import { useStore } from '../hooks/useStore';
 import { formatPKR } from '../data/catalog';
 import { STORE_CONTACT } from '../data/editorial';
+import { ImageFrame } from './ImageFrame';
 
 export function ProductCard({ product }) {
   const { addToCart, openQuickBuy, toggleWishlist, isInWishlist } = useStore();
@@ -19,25 +20,16 @@ export function ProductCard({ product }) {
   };
 
   return (
-    <article className="group bg-white border border-stone-border rounded-2xl overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-gold-400">
-      <div className="relative aspect-[3/4] bg-white p-1.5 border-b border-stone-border/60 overflow-hidden">
-        <Link to={`/product/${product.slug}/`} className="block w-full h-full relative">
-          <img
-            src={images[0]}
-            alt={`${product.code} - ${product.name}`}
-            className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
-            loading="lazy"
-          />
-          {images.length > 1 && (
-            <img
-              src={images[1]}
-              alt=""
-              className="hidden sm:block absolute inset-0 w-full h-full object-contain bg-white opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-              loading="lazy"
-            />
-          )}
-        </Link>
-
+    <article className="group bg-white border border-stone-border rounded-2xl overflow-hidden flex flex-col h-full transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:border-gold-400">
+      <ImageFrame
+        src={images[0]}
+        hoverSrc={images.length > 1 ? images[1] : undefined}
+        alt={`${product.code} - ${product.name}`}
+        to={`/product/${product.slug}/`}
+        mode="product"
+        className="border-b border-stone-border/60"
+        imgClassName="transition-transform duration-500 group-hover:scale-[1.03]"
+      >
         <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5 pointer-events-none">
           <span className="bg-navy-950/90 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
             {product.pieces}
@@ -61,7 +53,7 @@ export function ProductCard({ product }) {
         >
           <Heart size={15} className={wishlisted ? 'fill-red-500 text-red-500' : ''} />
         </button>
-      </div>
+      </ImageFrame>
 
       <div className="p-4 flex flex-col flex-1">
         <div className="flex items-center justify-between gap-2 text-[11px] mb-1">
